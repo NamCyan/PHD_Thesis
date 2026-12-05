@@ -2,7 +2,7 @@ PWD /Users/namcyan/Downloads/luan-an-latex/thesis-en
 INPUT /usr/local/texlive/2026/texmf.cnf
 INPUT /usr/local/texlive/2026/texmf-dist/web2c/texmf.cnf
 INPUT /usr/local/texlive/2026/texmf-var/web2c/xetex/xelatex.fmt
-INPUT main.tex
+INPUT /Users/namcyan/Downloads/luan-an-latex/thesis-en/main.tex
 OUTPUT main.log
 INPUT ./hustthesis.cls
 INPUT hustthesis.cls
@@ -295,6 +295,7 @@ INPUT ./chapters/introduction.tex
 INPUT ./chapters/introduction.tex
 INPUT ./chapters/introduction.tex
 INPUT chapters/introduction.tex
+INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm
 INPUT ./chapters/chapter1.tex
 INPUT ./chapters/chapter1.tex
 INPUT ./chapters/chapter1.tex
