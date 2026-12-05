@@ -1,0 +1,407 @@
+%% Chapter 1: overview. Everything that Chapters 2--4 share is introduced here ONCE:
+%% problem formulations, notation, background tools, literature, benchmarks, metrics.
+\chapter{Overview}\label{ch:overview}
+
+This chapter establishes the theoretical and methodological foundations of the dissertation. It begins by introducing the two information extraction tasks investigated in this work, namely event detection and relation extraction, and tracing the evolution of the field from candidate-based classification towards the generation of complete structured records (Section~\ref{sec:c1-ie}). It then presents the fundamental concepts of continual learning, with particular emphasis on memory-based approaches (Section~\ref{sec:c1-cl}), before integrating these concepts into a unified formulation of continual information extraction. The resulting formulation and notation provide a consistent foundation for the subsequent chapters (Section~\ref{sec:c1-cie}). Section~\ref{sec:c1-found} reviews the technical foundations and methods employed throughout the dissertation. Finally, Section~\ref{sec:c1-review} surveys the relevant literature, and Section~\ref{sec:c1-gaps} identifies the research gaps and open challenges that motivate the problems addressed in this dissertation.
+
+%% ==========================================================================================
+\section{Information extraction}\label{sec:c1-ie}
+
+Information extraction (IE) aims to transform unstructured text into structured knowledge by identifying relevant information and organizing it according to a predefined schema \cite{grishman2019}. The extracted information supports a wide range of downstream applications, including knowledge base construction, question answering, and document analysis across various domains, such as news, medicine, law, and finance. Rather than constituting a single task, IE encompasses a family of related tasks, including named entity recognition, relation extraction, event extraction, entity linking, and coreference resolution \cite{zhang2025survey}.
+
+Over the past several decades, IE has undergone substantial methodological evolution. Early approaches primarily relied on manually constructed patterns and dictionaries \cite{hearst1992}. Although effective within specific domains, these approaches required considerable human effort and exhibited limited generalizability across domains. The emergence of statistical learning methods, such as conditional random fields \cite{lafferty2001}, shifted the focus from manually designed rules towards learning from annotated data, although these methods still depended heavily on handcrafted features. Subsequently, neural networks reduced the reliance on manual feature engineering by enabling automatic representation learning \cite{yang2022iesurvey}. Pre-trained Transformer-based language models, particularly BERT \cite{devlin2019}, further advanced the field by providing contextualized representations learned from large-scale corpora. More recently, generative approaches have reformulated IE as a sequence generation problem, enabling models to directly produce structured outputs \cite{lu2021text2event,paolini2021,lu2022uie}. The emergence of large language models (LLMs) has further extended this paradigm towards general-purpose information extraction \cite{xu2024large}. Despite these methodological advances, conventional supervised IE approaches predominantly operate under the assumption that the extraction schema remains fixed and that annotated data for all target classes are available before training. This dissertation investigates IE beyond this assumption, focusing on scenarios in which the extraction schema evolves over time.
+
+This dissertation focuses on two representative IE tasks: event detection and relation extraction. Both tasks require models to interpret textual information within its context and distinguish among potentially fine-grained and semantically similar labels. Moreover, their extraction schemas may evolve as new information needs arise in real-world applications. The two tasks also present complementary learning challenges. Event detection requires models to determine whether a candidate span expresses an event and, if so, identify its event type, typically resulting in a substantial imbalance between event and background instances. Relation extraction, on the other hand, requires models to identify the semantic relation between a given pair of entities and is frequently investigated under few-shot learning settings, where only a limited number of annotated examples are available for each relation.
+
+Figure~\ref{fig:c1-tasks} illustrates the two tasks on short examples, together with the end-to-end form in which the candidates are not given. The three columns are explained in turn in the following subsections.
+
+\begin{figure}[!htbp]
+  \centering
+  %% The trim removes the caption and the summary table drawn inside the image (cf. Table tab:c1-forms).
+  \includegraphics[width=\textwidth,trim=14.0bp 246.0bp 10.0bp 12.0bp,clip]{figures/ch1_task_examples.png}
+  \caption{Examples of event detection, relation extraction and end-to-end extraction}\label{fig:c1-tasks}
+\end{figure}
+
+\subsection{Event detection}\label{sec:c1-ed}
+An event refers to an occurrence or a change of state described in a text. The word or phrase that most explicitly conveys the event is referred to as its \emph{trigger}. Event detection (ED) aims to identify event triggers in a text and classify each trigger into a predefined event type \cite{lai2022survey}. For example, in the sentence ``Google acquired YouTube in 2006'', the word ``acquired'' serves as the trigger for an event of type \textit{Acquisition} (Figure~\ref{fig:c1-tasks}, left). When the task is extended to identify the event participants and their corresponding roles (e.g., who performed the acquisition, what was acquired, and when it occurred), it is referred to as \emph{event extraction}.
+
+Let $w_{1:L}=(w_1,\dots,w_L)$ denote a sentence consisting of $L$ tokens. In the classification-based formulation of ED, which serves as the foundation for most existing work on continual ED, each input is represented as a pair $x=\bigl(w_{1:L},(s,e)\bigr)$, where $s$ and $e$ denote the starting and ending positions of a candidate event span, respectively. The corresponding label $y$ belongs to the event type set $\mathcal{Y}$ or takes the special value \texttt{NA} (``not any'') when the candidate span does not correspond to an event trigger. 
+
+A pre-trained encoder $f_\theta$, parameterized by $\theta$, transforms the input tokens into contextualized representations $\mathbf{u}_{1:L}=f_\theta(w_{1:L})$. The representations of the two span boundaries are then concatenated to obtain the instance representation $\mathbf{h}_x$. A multi-layer perceptron (MLP) followed by a softmax layer maps this representation to a probability distribution over the event classes:
+
+\begin{equation}\label{eq:c2-ed}
+  \mathbf{h}_x=[\mathbf{u}_s;\mathbf{u}_e],\qquad
+  p_\theta(\cdot\mid x)=\operatorname{softmax}\bigl(\mathrm{MLP}(\mathbf{h}_x)\bigr).
+\end{equation}
+Given a labelled dataset $\mathcal{D}$, the model is optimized using the cross-entropy loss:
+
+\begin{equation}\label{eq:c2-ce}
+  \mathcal{L}_{\mathrm{CE}}(\mathcal{D})=-\frac{1}{|\mathcal{D}|}\sum_{(x,y)\in\mathcal{D}}\log p_\theta(y\mid x).
+\end{equation}
+Since the majority of candidate spans in a text do not correspond to event triggers, instances assigned the background label typically constitute a disproportionately large fraction of the training data, sometimes exceeding the number of positive instances by more than an order of magnitude. To mitigate this class imbalance, following \cite{yu2021}, the two groups of instances are assigned separate cross-entropy losses, which are then combined using a weighting coefficient $\nu\in(0,1)$:
+
+\begin{equation}\label{eq:c2-ed-loss}
+  \mathcal{L}_{\mathrm{ED}}(\mathcal{D})=\nu\,\mathcal{L}_{\mathrm{CE}}(\mathcal{D}_{\texttt{NA}})+(1-\nu)\,\mathcal{L}_{\mathrm{CE}}(\mathcal{D}\setminus\mathcal{D}_{\texttt{NA}}),
+\end{equation}
+where $\mathcal{D}_{\texttt{NA}}\subset\mathcal{D}$ denotes the subset of instances assigned the \texttt{NA} label.
+\subsection{Relation extraction}\label{sec:c1-re}
+Relation extraction (RE) identifies the semantic relation that a text expresses between two entities \cite{han2020more}. From ``Steve Jobs co-founded Apple'' one extracts the triple (\textit{Steve Jobs}, \textit{co-founder}, \textit{Apple}), as shown in the middle of Figure~\ref{fig:c1-tasks}. RE is the main instrument for populating knowledge graphs, and it supports question answering as well as specialised applications such as the collection of gene--disease or drug--drug relations from the biomedical literature.
+
+In the classification-based formulation, the two entities are provided as input, and the objective is to determine the relation that holds between them. Formally, an input is represented as a triple $x=(w_{1:L},e_{\mathrm{h}},e_{\mathrm{t}})$, where $w_{1:L}$ denotes the input sentence, $e_{\mathrm{h}}$ denotes the span corresponding to the head entity (i.e., the subject of the relation), and $e_{\mathrm{t}}$ denotes the span corresponding to the tail entity (i.e., its object). The output label $y\in\mathcal{Y}$ specifies the relation expressed between the two entities in the sentence. Entity pairs are inherently ordered, as the relation may not hold in the reverse direction. For instance, in the example above, \textit{co-founder} holds from \textit{Steve Jobs} to \textit{Apple}, but not vice versa. A single sentence may therefore generate multiple input instances when it contains several entity pairs. Depending on the dataset, pairs that do not express any relation defined in the schema may also be included. For example, TACRED \cite{zhang2017} assigns such pairs a background label, commonly denoted as \texttt{NA}, analogous to the corresponding label in ED. In contrast, datasets such as FewRel \cite{han2018} include only entity pairs that express a predefined relation.
+
+Similar to ED, a pre-trained encoder $f_\theta$ transforms the input tokens into contextualized representations. Unlike events, however, relations do not have an explicit trigger span with identifiable boundaries. Instead, a relation may be conveyed through a verb, a noun, a preposition, or even the syntactic construction of the entire sentence. Consequently, the model needs explicit information about the two entities involved in the relation, together with a suitable representation of the entity pair. Two widely adopted approaches address this requirement, both of which are illustrated in Figure~\ref{fig:c1-tasks}.
+
+\begin{itemize}
+  \item With \emph{entity markers}, special tokens are inserted around the two entities, as in ``[H]~Steve Jobs~[/H] co-founded [T]~Apple~[/T]''. The encoder reads the marked sentence, so that the vector at an opening marker summarises the entity in its context. The vectors at the two opening markers are concatenated,
+  \begin{equation}\label{eq:c1-re-marker}
+    \mathbf{h}_x=[\mathbf{u}_{\mathrm{[H]}};\mathbf{u}_{\mathrm{[T]}}],
+  \end{equation}
+  where $\mathbf{u}_{\mathrm{[H]}}$ and $\mathbf{u}_{\mathrm{[T]}}$ are the contextual vectors at these markers. The construction is the counterpart of Equation~\eqref{eq:c2-ed}, with the two entities in the place of the two boundaries of a span.
+  \item With a \emph{prompt}, the sentence and the two entities are placed in a template that has a mask token where the name of the relation would stand, for instance ``Steve Jobs co-founded Apple. Steve Jobs \texttt{[MASK]} Apple''. The vector at the mask represents the pair,
+  \begin{equation}\label{eq:c1-re-prompt}
+    \mathbf{h}_x=\mathbf{u}_{\texttt{[MASK]}}.
+  \end{equation}
+  This reuses the task for which a masked language model was pre-trained, which is useful when examples are few. Chapter~\ref{ch:three} adopts it, with learnable tokens in the template.
+\end{itemize}
+
+The relation label is determined from $\mathbf{h}_x$ using one of two approaches. The first is a \emph{classifier}, which applies an MLP followed by a softmax layer, as defined in Equation~\eqref{eq:c2-ed}, and is optimized using the cross-entropy loss in Equation~\eqref{eq:c2-ce}. When the dataset includes a background class, the weighted loss in Equation~\eqref{eq:c2-ed-loss} can be adopted to account for class imbalance. The second approach is a \emph{nearest-prototype} classifier, which represents each relation $r$ by the centroid of the representations of its labelled examples and assigns the input to the relation with the closest prototype:
+
+\begin{equation}\label{eq:c1-re-proto}
+  \bar{\mathbf{h}}_r=\frac{1}{|\{x:y=r\}|}\sum_{x:\,y=r}\mathbf{h}_x,\qquad
+  \hat y=\operatorname*{arg\,min}_{r\in\mathcal{Y}}\ d\bigl(\mathbf{h}_x,\bar{\mathbf{h}}_r\bigr),
+\end{equation}
+where $\{x:y=r\}$ denotes the set of training instances belonging to class $r$, and $|\{x:y=r\}|$ is its cardinality (i.e., the number of instances in that class). The prototype $\bar{\mathbf{h}}_r$ is therefore computed as the mean representation of all available instances belonging to class $r$. Here, $d$ denotes a distance metric, such as Euclidean or cosine distance. Since this approach does not require an output layer whose dimensions must be adjusted as new relations are introduced, it is particularly suitable for continual and few-shot learning scenarios. However, prototype estimates based on only a few examples can be unreliable, an issue further investigated in Chapter~\ref{ch:three}. 
+
+Once an instance has been encoded as $\mathbf{h}_x$, the two extraction tasks share fundamental learning challenges: preserving the representations associated with previously learned labels and distinguishing between labels with closely related semantics. Consequently, the primary differences between ED and RE lie in the construction of $\mathbf{h}_x$ and the role of the background class. This shared representation-level perspective provides a common basis for formulating the methods developed in this dissertation, which can subsequently be instantiated for either extraction task.
+
+\subsection{From candidate classification to end-to-end extraction}\label{sec:c1-e2e}
+The classification form presupposes that the candidate spans or the entity pairs are known. This is a convenient abstraction but it removes a real part of the task, since a deployed system receives raw text. \emph{End-to-end} extraction takes only the text and returns all the records in it. In its generative form \cite{lu2021text2event,paolini2021,lu2022uie}, a language model reads an instruction together with the text and writes a linearised list of records, for instance in JSON, each with all of its fields: trigger, type, arguments and roles for an event; subject, relation and object for a relation. The right column of Figure~\ref{fig:c1-tasks} shows the record obtained in this way for the sentence used above to illustrate ED: the trigger and its type are accompanied by the arguments and their roles. Identification and classification are then performed by the same model in one pass, multi-token spans need no special treatment, and a new type is merely a new string in the output.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{The two forms of the extraction problem considered in the dissertation}\label{tab:c1-forms}
+  \small
+  \begin{tabular}{@{}p{3.1cm}p{6cm}p{5cm}@{}}
+    \toprule
+    & Candidate classification & End-to-end generation\\
+    \midrule
+    Input & Text and a candidate (span or entity pair) & Text only\\
+    Output & One label & List of complete records\\
+    Non-events, non-relations & Explicit background label \texttt{NA} & Nothing is written\\
+    What is learned & Classification & Identification, classification and arguments, jointly\\
+    Typical model & Encoder with a classifier or prototypes & Decoder-only LLM\\
+    Chapters & \ref{ch:two} and~\ref{ch:three} & \ref{ch:four}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:c1-forms} contrasts the two forms. Chapters~\ref{ch:two} and~\ref{ch:three} work with the first, in which most of the continual learning literature is set, so that the learning issues can be isolated. Chapter~\ref{ch:four} works with the second.
+
+
+%% ==========================================================================================
+\section{Continual learning}\label{sec:c1-cl}
+
+\subsection{Problem and challenges}\label{sec:c1-clproblem}
+Continual learning (CL), also referred to as lifelong or incremental learning, investigates how models can learn from a sequence of tasks while retaining previously acquired knowledge, even when data from earlier tasks are no longer available or can only be accessed to a limited extent \cite{thrun1995,chen2018lifelong}. Consider a sequence of tasks $\mathcal{T}_1,\dots,\mathcal{T}_T$, where each task $\mathcal{T}_t$ provides a dataset $\mathcal{D}_t$. Given the model parameters $\theta_{t-1}$ learned from the preceding task, the learner must update them using only the newly available data $\mathcal{D}_t$ to obtain $\theta_t$, while maintaining high performance across all tasks encountered up to step $t$. Ideally, this objective would be achieved by minimizing the joint risk over all observed tasks:
+
+\begin{equation}\label{eq:c1-joint}
+  \min_{\theta}\ \sum_{i=1}^{t}\mathbb{E}_{(x,y)\sim\mathcal{D}_i}\bigl[\mathcal{L}(x,y;\theta)\bigr],
+\end{equation}
+
+However, under the continual learning setting, only the risk associated with the current task can be directly estimated from the available training data, as the data from previous tasks are assumed to be inaccessible. Although retraining on the union of all task datasets would provide a straightforward solution, it is generally impractical due to computational costs, storage constraints, and privacy regulations that may prohibit long-term data retention. Consequently, joint training on all task data is commonly adopted as an upper-bound reference in continual learning experiments.
+
+Optimizing exclusively for the current task leads to \emph{catastrophic forgetting}, whereby parameter updates overwrite knowledge acquired from previous tasks, resulting in a substantial degradation in their performance \cite{mccloskey1989,french1999}. Conversely, freezing the model parameters entirely prevents catastrophic forgetting but also restricts the model's ability to acquire new knowledge. Continual learning methods must therefore strike a balance between two competing objectives: \emph{stability}, which refers to the preservation of previously acquired knowledge, and \emph{plasticity}, which denotes the ability to learn new knowledge.
+
+Following \cite{vandeven2019}, continual learning is commonly categorized into three scenarios. In task-incremental learning, task identity is provided at inference time, allowing the model to identify the task to which an input belongs. In domain-incremental learning, the label space remains unchanged while the input distribution varies across tasks. In contrast, \emph{class-incremental learning} introduces new classes with each successive task, requiring the model to distinguish among all classes encountered so far without access to task identity at inference time. Among these three scenarios, class-incremental learning poses the most challenging setting and closely matches the requirements of information extraction with an evolving label schema. Accordingly, this dissertation adopts the class-incremental learning setting throughout.
+\subsection{Families of methods}\label{sec:c1-families}
+The classical taxonomy of continual learning methods, as summarized by \cite{delange2021}, comprises three main categories:
+
+\begin{itemize}
+  \item \emph{Regularisation-based methods} mitigate forgetting by constraining parameter updates or model outputs. One group penalizes changes to parameters deemed important for previously learned tasks, as exemplified by elastic weight consolidation \cite{kirkpatrick2017}, synaptic intelligence \cite{zenke2017}, and memory aware synapses \cite{aljundi2018}. Another group preserves previous model behaviour through knowledge distillation, as in learning without forgetting \cite{li2017lwf}. These methods do not require storing previous training examples; however, their constraints may accumulate or become less effective as the task sequence grows.
+  
+  \item \emph{Architecture-based methods} allocate dedicated parameters to individual tasks, either by learning parameter masks \cite{serra2018} or by progressively expanding the network architecture \cite{li2019grow}. By isolating task-specific parameters, these methods reduce interference between tasks. However, this comes at the cost of increasing model complexity as new tasks arrive and, in some approaches, requiring task-specific parameter selection at inference time.
+  
+  \item \emph{Memory-based methods}, also known as replay-based methods, retain a limited collection of examples from previous tasks and combine them with current-task data during training \cite{rebuffi2017,chaudhry2019}. Alternatively, stored examples can be used to impose constraints on gradient updates, as in gradient episodic memory and its extensions \cite{lopezpaz2017,chaudhry2018}. When retaining original examples is impractical or undesirable, generative models can instead produce synthetic samples to approximate the previous data distribution \cite{shin2017}.
+\end{itemize}
+
+More recent surveys, such as by \citet{wang2024clsurvey}, extend this taxonomy with two additional categories. \emph{Optimisation-based methods} seek to improve continual adaptation by controlling update directions or identifying favourable regions of the loss landscape. In contrast, \emph{representation-based methods} aim to learn features that remain discriminative and robust to subsequent updates, for example, through contrastive learning objectives \cite{cha2021} or prompt-based adaptation of frozen pre-trained models \cite{wang2022l2p,wang2022dualprompt,wang2024hide}. These categories are not mutually exclusive, as individual methods may combine multiple strategies. The methods developed in this dissertation primarily follow a memory-based framework, while incorporating ideas from the two additional categories. Specifically, Chapter~\ref{ch:two} focuses on optimisation, Chapter~\ref{ch:three} integrates representation learning with optimisation, and Chapter~\ref{ch:four} investigates the design of training signals. Thus, rather than introducing entirely separate CL paradigms, the contributions build upon the replay-based framework to address complementary challenges in continual learning.
+
+\subsection{Memory-based continual learning}\label{sec:c1-memory}
+Replay has emerged as one of the most reliable approaches to continual learning in natural language processing, forming the foundation of nearly all existing continual information extraction methods. At task $t$, the learner maintains a memory buffer $\mathcal{M}_{<t}=\bigcup_{i<t}\mathcal{M}_i$, which stores at most $m$ examples for each previously encountered class. The general replay procedure is outlined in Algorithm~\ref{alg:c1-replay}.
+
+% \begin{algorithm}[!htbp]
+% \caption{Generic memory-based continual learning}\label{alg:c1-replay}
+% \begin{algorithmic}[1]
+% \Require task stream $\mathcal{D}_1,\dots,\mathcal{D}_T$; initial parameters $\theta_0$; memory budget $m$ per class; learning rate $\eta$
+% \Ensure parameters $\theta_T$
+% \State $\mathcal{M}_{<1}\gets\emptyset$
+% \For{$t=1,\dots,T$}
+%   \State $\theta\gets\theta_{t-1}$
+%   \Repeat
+%     \State draw a mini-batch $B$ from $\mathcal{D}_t$ and a mini-batch $B'$ from $\mathcal{M}_{<t}$
+%     \State compute the losses on new data and on stored data, and combine them into $\mathcal{L}$
+%     \State $\theta\gets\theta-\eta\nabla_\theta\mathcal{L}$
+%   \Until{convergence}
+%   \State $\theta_t\gets\theta$; select $m$ examples per new class as $\mathcal{M}_t$ and set $\mathcal{M}_{<t+1}\gets\mathcal{M}_{<t}\cup\mathcal{M}_t$
+% \EndFor
+% \end{algorithmic}
+% \end{algorithm}
+
+\begin{algorithm}[!htbp]
+\caption{Generic Memory-Based Continual Learning}\label{alg:c1-replay}
+\begin{algorithmic}[1]
+\Require Task stream $\mathcal{D}_1,\dots,\mathcal{D}_T$; initial parameters $\theta_0$; memory budget $m$ per class; learning rate $\eta$
+\Ensure Final parameters $\theta_T$
+\State $\mathcal{M}_{<1}\gets\emptyset$
+\For{$t=1,\dots,T$}
+    \State $\theta\gets\theta_{t-1}$
+    \Repeat
+        \State Sample a mini-batch $B$ from $\mathcal{D}_t$
+        \If{$\mathcal{M}_{<t}\neq\emptyset$}
+            \State Sample a mini-batch $B'$ from $\mathcal{M}_{<t}$
+            \State Compute $\mathcal{L}_{\mathrm{new}}$ on $B$ and $\mathcal{L}_{\mathrm{replay}}$ on $B'$
+            \State Combine the losses into $\mathcal{L}$
+        \Else
+            \State Compute $\mathcal{L}\gets\mathcal{L}_{\mathrm{new}}(B)$
+        \EndIf
+        \State $\theta\gets\theta-\eta\nabla_\theta\mathcal{L}$
+    \Until{the training stopping criterion is met}
+    \State $\theta_t\gets\theta$
+    \State Select up to $m$ examples per new class from $\mathcal{D}_t$ to construct $\mathcal{M}_t$
+    \State $\mathcal{M}_{<t+1}\gets\mathcal{M}_{<t}\cup\mathcal{M}_t$
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+Three characteristics of this procedure are particularly relevant to the dissertation. First, the loss-combination step in line~6 involves a design choice: multiple objectives associated with current and replayed data must be integrated into a single optimization objective, typically through a weighted sum with fixed coefficients. Second, the memory buffer is considerably smaller than the current-task dataset, resulting in an inherently imbalanced training distribution. This imbalance can cause the model to overfit the limited replay examples. Third, the representations of previously learned classes rely on only a small number of stored examples, making them potentially unreliable and sensitive to the selection of replay instances. These limitations motivate the research directions explored in the subsequent chapters, each of which addresses one or more of these challenges.
+
+Two additional objectives are commonly incorporated into the training framework for continual information extraction: knowledge distillation and knowledge transfer. 
+
+\emph{Knowledge distillation} (KD) is a widely adopted approach for transferring knowledge from a previously trained model to its updated counterpart. Let $\theta_{t-1}$ and $\theta_t$ denote the model parameters before and after learning the $t$-th task, respectively. For each instance $x$ sampled from the memory buffer $\mathcal{M}_{<t}$, both models produce probability distributions over the event classes, denoted by $p_{\theta_{t-1}}$ and $p_{\theta_t}$. The KD objective encourages the current model to preserve the predictions of the previous model on these replayed instances. Accordingly, the distillation loss is defined as:
+
+\begin{equation}\label{eq:c2-kd}
+  \mathcal{L}_{\mathrm{KD}}=-\frac{1}{|\mathcal{M}_{<t}|}\sum_{x\in\mathcal{M}_{<t}}\ \sum_{c\in\mathcal{Y}_{<t}}p_{\theta_{t-1}}(c\mid x)\,\log p_{\theta_t}(c\mid x),
+\end{equation}
+where $\mathcal{Y}_{<t}$ denotes the set of classes encountered in previous tasks.
+
+\emph{Knowledge transfer} (KT), in contrast, extends this distillation principle to instances from the current task. Specifically, it encourages the current model to align its predictions with those of the previous model, whose output distribution is softened using a temperature parameter $\tau$. The resulting target distribution is denoted by $q_{t-1}\propto p_{\theta_{t-1}}^{1/\tau}$. Based on this distribution, the KT loss is formulated as:
+
+% \emph{Knowledge transfer} (KT) \cite{yu2021}, in contrast, applies a similar distillation principle to current-task data. The previous model processes the newly arriving instances, and its predictions over the old classes are softened using a temperature parameter $\tau_{\mathrm{kt}}$, yielding the distribution $q_{t-1}\propto p_{\theta_{t-1}}^{1/\tau_{\mathrm{kt}}}$. This distribution serves as a set of soft targets, allowing the current model to retain information about previously learned classes even when processing new data. However, instances classified as background by the previous model provide little useful information for transferring knowledge about old classes. Such instances are therefore filtered out, resulting in the subset $\mathcal{D}'_t$. The KT objective is then defined as:
+\begin{equation}\label{eq:c2-kt}
+  \mathcal{L}_{\mathrm{KT}}=-\frac{1}{|\mathcal{D}'_t|}\sum_{x\in\mathcal{D}'_t}\ \sum_{c\in\mathcal{Y}_{<t}}q_{t-1}(c\mid x)\,\log p_{\theta_t}(c\mid x).
+\end{equation}
+where $\mathcal{D}'_t$ denotes the filtered training set for the $t$-th task. Following \citet{yu2021}, instances for which the previous model assigns a high probability to the background (\texttt{NA}) class are excluded from knowledge transfer, as they provide limited information about the previously learned event classes. Specifically, $\mathcal{D}'_t$ is constructed by removing instances whose predicted probability for the \texttt{NA} class under the previous model $\theta_{t-1}$ exceeds a predefined threshold. This filtering step focuses the transfer objective on instances that are more likely to contain information relevant to the old classes.
+
+%% ==========================================================================================
+\section{Continual information extraction}\label{sec:c1-cie}
+
+\subsection{A common formulation}\label{sec:c1-common}
+The continual information extraction settings investigated in this dissertation can be described within a unified formulation. Consider a sequence of tasks $\mathcal{T}_1,\dots,\mathcal{T}_T$, where each task $\mathcal{T}_t$ introduces a set of new labels $\mathcal{Y}_t$, corresponding to either event types or relations, together with an associated dataset $\mathcal{D}_t$. Following the class-incremental learning setting, the label sets introduced by different tasks are mutually disjoint, i.e., $\mathcal{Y}_t\cap\mathcal{Y}_{t'}=\emptyset$ for $t\ne t'$. After learning task $\mathcal{T}_t$, the model is expected to recognize all labels in the \emph{accumulated schema}, defined as
+\begin{equation}\label{eq:c2-ontology}
+  \mathcal{Y}_{\le t}=\bigcup_{i=1}^{t}\mathcal{Y}_i,\qquad \mathcal{Y}_{<t}=\mathcal{Y}_{\le t-1},
+\end{equation}
+where $\mathcal{Y}_{<t}$ denotes the set of labels introduced before the current task. The model is evaluated on the combined test sets of all tasks encountered so far, $\bigcup_{i\le t}\mathcal{D}^{\mathrm{test}}_i$, without access to task identity at inference time. During the learning of task $\mathcal{T}_t$, access to training data is restricted to the current-task dataset $\mathcal{D}_t$ and the memory buffer $\mathcal{M}_{<t}$ containing selected examples from previous tasks. Figure~\ref{fig:c1-streams} illustrates this sequential learning process for both event detection and relation extraction.
+
+% \begin{figure}[!htbp]
+%   \centering
+%   \begin{minipage}[c]{0.52\textwidth}\centering
+%     \includegraphics[width=\linewidth]{figures/ch1_ced_stream.pdf}\\[2pt]{\small (a)}
+%   \end{minipage}\hfill
+%   \begin{minipage}[c]{0.45\textwidth}\centering
+%     \includegraphics[width=\linewidth]{figures/ch1_cre_stream.pdf}\\[2pt]{\small (b)}
+%   \end{minipage}
+%   \caption{Continual information extraction: (a) event detection (source: \pubref{mozila}); (b) relation extraction (source: \pubref{pragas})}\label{fig:c1-streams}
+% \end{figure}
+
+\begin{figure}[!htbp]
+  \centering
+  %% The trim removes the caption and the summary table drawn inside the image (cf. Table tab:c1-forms).
+  \includegraphics[width=\textwidth,trim=600.0bp 10bp 10.0bp 12.0bp,clip]{figures/ch1_CIE.png}
+  \caption{Illustration of the continual learning setting for event detection (ED) and relation extraction (RE)}\label{fig:c1-streams}
+\end{figure}
+
+\subsection{Continual event detection}\label{sec:c2-ced}
+In continual event detection (CED) the labels are event types and the inputs are candidate spans \cite{cao2020,yu2021}. The label \texttt{NA} belongs to every task. Its meaning shifts over time: at task $t$ it covers genuine non-events, but also mentions of types that will be introduced later. Evaluation follows the same convention: after task $t$ the complete test set is used, and mentions of types not yet learned count as negatives. This is the \emph{oracle-negative} protocol of \cite{yu2021}, adopted in Chapter~\ref{ch:two} and in the event experiments of Chapter~\ref{ch:three}. CED is characterised by the large background class, by long-tailed type frequencies, and by many types that are near in meaning.
+
+\subsection{Continual and few-shot continual relation extraction}\label{sec:c1-cre}
+Continual relation extraction (CRE) replaces event types by relations and spans by entity pairs \cite{wang2019lre,han2020emar,cui2021}. In the standard setting every relation has hundreds of examples and the memory keeps about ten of them. \emph{Few-shot continual relation extraction} (FCRE) \cite{qin2022} models the more realistic case in which new relations are annotated sparsely. After a first task with sufficient data, every task is an $N$-way $K$-shot problem: $N$ new relations with $K$ labelled sentences each, so that $\mathcal{D}_t=\{(x_i,y_i)\}_{i=1}^{NK}$. The memory usually holds a single exemplar per relation, $m=1$, the smallest budget that still permits replay. An analogous few-shot setting has been defined for events \cite{zhang2024hanet}.
+
+\subsection{Continual generative extraction}\label{sec:c1-cgie}
+In the end-to-end form the same stream is kept but the output changes. The \emph{complete annotation} of a text $x$ is the set $y$ of all its records. A record $z$ carries a label $\mathrm{lab}(z)$, and at task $t$ the annotators mark only the records of the new labels,
+\begin{equation}\label{eq:c4-taskwise}
+  y_t=\{z\in y:\ \mathrm{lab}(z)\in\mathcal{Y}_t\}.
+\end{equation}
+In the classification form this \emph{task-wise annotation} is harmless to state, since every candidate not belonging to $\mathcal{Y}_t$ is either \texttt{NA} or absent from the data. In the generative form it has a consequence that has been overlooked, which is the subject of Chapter~\ref{ch:four}.
+
+\subsection{Benchmarks}\label{sec:c1-data}
+Table~\ref{tab:c1-data} summarises the benchmarks. ACE 2005 \cite{walker2006,doddington2004} is the classical event corpus, with a moderate schema. MAVEN \cite{wang2020maven} is a large general-domain corpus with fine-grained types. RAMS \cite{ebner2020} consists of long multi-sentence inputs, each with one annotated event, and has many types of nearly the same meaning. GENEVA \cite{parekh2023} has a broad schema annotated by experts and, unlike the others, a background class that is only slightly larger than the event class. Other event corpora were considered for CED but have fewer than $40$ types, which is too few for a demanding stream. For relations, FewRel \cite{han2018} is balanced by construction, whereas TACRED \cite{zhang2017} is imbalanced and noisier, so the two cover different difficulties.
+
+\begin{table}[!htbp]
+  \centering
+  \caption[Benchmarks used in the dissertation]{Benchmarks used in the dissertation. For events, the number of sentences (inputs), event mentions and negative candidates of the training part are given after the preprocessing of \cite{yu2021}}\label{tab:c1-data}
+  \small
+  \begin{tabular}{l l r r r r l}
+    \toprule
+    Task & Benchmark & Types & Inputs & Mentions & Negatives & Used in\\
+    \midrule
+    Events & ACE 2005 & 33 & 18,246 & 4,088 & 261,027 & Ch.~\ref{ch:two}, \ref{ch:three}, \ref{ch:four}\\
+    & MAVEN & 168 & 27,983 & 67,637 & 280,151 & Ch.~\ref{ch:two}, \ref{ch:three}, \ref{ch:four}\\
+    & RAMS & 139 & 7,327 & 7,327 & 28,886 & Ch.~\ref{ch:two}, \ref{ch:four}\\
+    & GENEVA & 115 & 1,968 & 4,170 & 5,038 & Ch.~\ref{ch:two}, \ref{ch:four}\\
+    \midrule
+    Relations & FewRel & 80 of 100 & 56,000 & \multicolumn{2}{c}{one relation per instance} & Ch.~\ref{ch:three}, \ref{ch:four}\\
+    & TACRED & 41 of 42 & 106,264 & \multicolumn{2}{c}{one relation per instance} & Ch.~\ref{ch:three}, \ref{ch:four}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Evaluation measures}\label{sec:c3-eval}
+The three main chapters share one set of measures. Let $a_{j,i}$ be the score on the labels of task $i$ measured after training on task $j$ (with $j\ge i$), and let $A_j$ be the score over all labels $\mathcal{Y}_{\le j}$ at that moment. For CED and for generative extraction the score is the micro-averaged F1, and $A_j$ is computed on the pooled predictions; for FCRE the score is accuracy, and $A_j=\frac1j\sum_{i\le j}a_{j,i}$. From these quantities we derive
+\begin{equation}\label{eq:c3-acc}
+  \mathrm{Last}=A_T,\qquad \mathrm{Avg}=\frac1T\sum_{j=1}^{T}A_j,
+\end{equation}
+and the average forgetting \cite{chaudhry2019}
+\begin{equation}\label{eq:c3-fgt}
+  F=\frac{1}{T-1}\sum_{i=1}^{T-1}\Bigl(\max_{i\le j\le T-1}a_{j,i}-a_{T,i}\Bigr),
+\end{equation}
+which averages, over the earlier tasks, what has been lost since each of them was mastered best. $\mathrm{Last}$ tells how good the final system is, $\mathrm{Avg}$ describes the whole trajectory, and $F$ isolates stability. $F$ has to be read together with $\mathrm{Last}$, since a model that never learned the old tasks well has little to forget. Because the order of tasks influences the results, every experiment is repeated over several orders or random seeds and averages are reported.
+
+%% ==========================================================================================
+\section{Technical foundations}\label{sec:c1-found}
+
+This section recalls the tools on which more than one chapter depends. Tools that serve a single chapter are introduced there.
+
+\subsection{Pre-trained language models}\label{sec:c1-plm}
+An encoder such as BERT \cite{devlin2019} is pre-trained to recover masked words. It consists of the stack of transformer layers $f_\theta$ and of a \emph{language-modelling head} (LMH), which maps a contextual vector to a probability distribution over the vocabulary $V$. When the encoder is fine-tuned for classification, the head is normally thrown away. It nevertheless stores, in an explicit form, what the model knows about the words that could stand at a position, and Chapter~\ref{ch:two} exploits it.
+
+Decoder-only LLMs \cite{brown2020,dubey2024,qwen3} generate text token by token: given a prompt $P(x)$, the probability of an output $\mathbf{y}=(w_1,\dots,w_L)$ factorises as $\prod_j p_\theta(w_j\mid P(x),\mathbf{y}_{<j})$, and the model is trained with
+\begin{equation}\label{eq:c4-ce}
+  \mathcal{L}_{\mathrm{CE}}=-\sum_{j=1}^{L}\log p_\theta\bigl(w_j\mid P(x),\mathbf{y}_{<j}\bigr).
+\end{equation}
+They may also be converted into encoders \cite{behnamghader2024}, as done in some experiments of Chapter~\ref{ch:three}. Fine-tuning all their weights is expensive, and parameter-efficient techniques update only a small part. Low-rank adaptation (LoRA) \cite{hu2022lora}, used in Chapter~\ref{ch:four}, freezes a weight matrix $W$ and learns an additive correction of low rank, which can afterwards be merged into $W$ at no inference cost.
+
+\subsection{Knowledge distillation}\label{sec:c1-kd}
+In knowledge distillation a student model is trained to agree with a teacher. Two notions of agreement are used in the dissertation. \emph{Output} distillation compares the predicted distributions, as in Equation~\eqref{eq:c2-kd}; for LLMs the comparison is made at every position of the output, with various divergences \cite{ko2024distillm,shin2026amid}. \emph{Relational} distillation \cite{park2019} compares geometry: it requires that distances and angles among a set of vectors be the same in the student as in the teacher, so the vectors are free to move as long as their configuration is preserved. In CL the teacher is most often the previous model $\theta_{t-1}$. Relational distillation is used in two roles below, as a \emph{measure} of drift in Chapter~\ref{ch:three} and as a \emph{loss} in Chapter~\ref{ch:four}.
+
+\subsection{Contrastive learning}\label{sec:c1-cl-contrast}
+Contrastive learning shapes the representation space by attracting the representations of similar instances and repelling the others. In the supervised version, instances of the same label are positives. For an anchor $i$ in a batch $I$ with positives $P(i)$ and temperature $\tau$,
+\begin{equation}\label{eq:c1-supcon}
+  \mathcal{L}(i)=-\frac{1}{|P(i)|}\sum_{p\in P(i)}\log\frac{\exp\bigl(\cos(\mathbf{h}_i,\mathbf{h}_p)/\tau\bigr)}{\sum_{a\in I\setminus\{i\}}\exp\bigl(\cos(\mathbf{h}_i,\mathbf{h}_a)/\tau\bigr)}.
+\end{equation}
+The InfoNCE bound \cite{oord2018} has the same form, and maximising it raises a lower bound on the mutual information between two views. Contrastive objectives are popular in FCRE since they give compact clusters from little supervision, after which a test instance is assigned to the nearest class prototype.
+
+\subsection{Multi-task learning as multi-objective optimisation}\label{sec:c2-moo}
+Suppose several losses $\{\mathcal{L}_i\}_{i\in\mathcal{I}}$ share the parameters $\theta$. Multi-objective optimisation (MOO) treats them as a vector to be minimised:
+\begin{equation}\label{eq:c2-moo}
+  \min_{\theta}\ \bigl(\mathcal{L}_i(\theta)\bigr)_{i\in\mathcal{I}}.
+\end{equation}
+A solution $\theta$ \emph{dominates} $\theta'$ if it is no worse on every objective and strictly better on at least one. The solutions that nothing dominates are Pareto optimal, and together they form the Pareto front \cite{sener2018}. Gradient-based methods compute $\mathbf{g}_i=\nabla_\theta\mathcal{L}_i(\theta)$ and turn these gradients into one update through an aggregation rule $\mathcal{A}$,
+\begin{equation}\label{eq:c2-aggr}
+  \mathcal{A}\bigl(\{\mathbf{g}_i\}_{i\in\mathcal{I}}\bigr)=\sum_{i\in\mathcal{I}}w_i\,\mathbf{g}_i .
+\end{equation}
+The rules differ in the choice of the weights. Let $G$ be the matrix with columns $\mathbf{g}_i$, and $\mathbf{w}$ the vector of the $w_i$.
+\begin{itemize}
+  \item \emph{PCGrad} \cite{yu2020pcgrad} detects conflicting pairs, $\mathbf{g}_i^{\top}\mathbf{g}_j<0$, and removes from $\mathbf{g}_i$ its component along $\mathbf{g}_j$.
+  \item \emph{IMTL} \cite{liu2021imtl} requires the update to have equal projections on all the individual gradients, so that no objective is favoured.
+  \item \emph{NashMTL} \cite{navon2022} models the objectives as players who bargain over the update. The solution satisfies, element by element,
+  \begin{equation}\label{eq:c2-nash}
+    G^{\top}G\,\mathbf{w}=1/\mathbf{w}.
+  \end{equation}
+  \item \emph{FairGrad} \cite{ban2024fairgrad} imports the notion of $\gamma_{\mathrm{f}}$-fair utility from network resource allocation and replaces the right-hand side,
+  \begin{equation}\label{eq:c2-fair}
+    G^{\top}G\,\mathbf{w}=\mathbf{w}^{-1/\gamma_{\mathrm{f}}},\qquad \gamma_{\mathrm{f}}>0,\ \gamma_{\mathrm{f}}\neq1 .
+  \end{equation}
+  \item \emph{ExcessMTL} \cite{he2024excessmtl} estimates how far each objective is from convergence through an excess risk $\mathcal{E}_i=\mathbf{g}_i^{\top}H_i^{-1}\mathbf{g}_i$, where $H_i$ is a diagonal curvature estimate, and raises the weights of the lagging objectives, $w_i\leftarrow w_i\exp(\eta_{w}\mathcal{E}_i)$ with step size $\eta_w$.
+\end{itemize}
+All of these rules were designed for tasks that are learned \emph{simultaneously}. Their behaviour when the objectives refer to tasks learned at different times is the question of Chapter~\ref{ch:two}.
+
+\subsection{Flat minima and sharpness-aware minimisation}\label{sec:c3-sam}
+A minimum is called flat if the loss stays low in its neighbourhood. Flatness has been associated with generalisation, and in CL it has a further meaning: learning a new task displaces the parameters, and the loss of an old task grows little if its minimum is flat \cite{mirzadeh2020}. Sharpness-aware minimisation (SAM) \cite{foret2021} looks for flat minima by minimising the worst loss inside a ball of radius $\rho$,
+\begin{equation}\label{eq:c2-sam}
+  \min_\theta\ \max_{\|\boldsymbol{\epsilon}\|_2\le\rho}\ \mathcal{L}(\theta+\boldsymbol{\epsilon}).
+\end{equation}
+A first-order expansion solves the inner problem approximately, and the gradient is then taken at the perturbed point:
+\begin{equation}\label{eq:c2-sam-eps}
+  \boldsymbol{\epsilon}^{*}=\rho\,\frac{\nabla_\theta\mathcal{L}(\theta)}{\|\nabla_\theta\mathcal{L}(\theta)\|_2},\qquad
+  \theta\leftarrow\theta-\eta\,\nabla_\theta\mathcal{L}(\theta+\boldsymbol{\epsilon}^{*}).
+\end{equation}
+Each step needs two gradient computations. Two variants matter below. \emph{Adaptive} SAM (ASAM) \cite{kwon2021} scales the neighbourhood by the magnitude of each parameter, which makes it invariant to a rescaling of the weights,
+\begin{equation}\label{eq:c3-asam}
+  \boldsymbol{\epsilon}^{*}=\rho\,\frac{\theta^{2}\odot\nabla_\theta\mathcal{L}(\theta)}{\|\theta\odot\nabla_\theta\mathcal{L}(\theta)\|_2},
+\end{equation}
+where $\odot$ and the square are element-wise. \emph{Trust-region-aware} minimisation (TRAM) \cite{sherborne2023} replaces the fixed radius by a quantity that depends on how much the function computed by the model has changed. In multi-task learning, Phan et al.\ \cite{phan2022} showed that looking for flat regions separately for each task improves gradient-based MOO.
+
+\subsection{Optimal transport}\label{sec:c2-ot}
+Optimal transport (OT) compares two distributions $\mathbf{p}\in\Delta^{n}$ and $\mathbf{q}\in\Delta^{n'}$ that may live on different supports, where $\Delta^{n}$ is the probability simplex with $n$ entries. With a cost matrix $\mathbf{M}\in\mathbb{R}_{\ge0}^{n\times n'}$, one looks for the cheapest plan $\mathbf{P}$ among the set $U(\mathbf{p},\mathbf{q})$ of non-negative matrices with marginals $\mathbf{p}$ and $\mathbf{q}$. Adding an entropy term \cite{cuturi2013} yields the Sinkhorn distance
+\begin{equation}\label{eq:c2-sinkhorn}
+  s_{\mathbf{M}}(\mathbf{p},\mathbf{q})=\min_{\mathbf{P}\in U(\mathbf{p},\mathbf{q})}\langle\mathbf{P},\mathbf{M}\rangle-H(\mathbf{P}),\qquad H(\mathbf{P})=-\sum_{i,j}P_{ij}\bigl(\log P_{ij}-1\bigr),
+\end{equation}
+with $\langle\cdot,\cdot\rangle$ the Frobenius inner product, which is computed by a few matrix scalings on a GPU.
+
+%% ==========================================================================================
+\section{Review of related work}\label{sec:c1-review}
+
+\subsection{Continual event detection}\label{sec:c1-rw-ced}
+The first study of incremental event detection \cite{cao2020} combined replay with distillation and gave prototypes a role in the selection of what to rehearse. KT \cite{yu2021} added the transfer loss of Equation~\eqref{eq:c2-kt} and initialised the classifier of new types from related old ones; its protocol and code became the reference of the field. Later systems enrich one of the ingredients. EMP \cite{liu2022emp} attaches learnable prompts to the input to carry memory of the old types. ESCO \cite{qin2024esco} works in the embedding space: new data are pushed away from old types while replayed data are compacted around their prototypes. SCR \cite{wang2023scr} attacks semantic confusion with pseudo-labels and treats the long tail explicitly. HANet \cite{zhang2024hanet} transfers the problem to the few-shot regime.
+
+Two works of the research group to which the author belongs are the immediate predecessors of Chapter~\ref{ch:two}. LEDOT \cite{dao2024} uses optimal transport to keep the event classifier in accordance with the language-modelling head, and SharpSeq \cite{le2024sharpseq} brings gradient-based MOO and SAM to CED. Each looks at one side of the problem, representation or optimisation, with one alignment in the former and three aggregation rules in the latter. Chapter~\ref{ch:two} unifies and generalises them; what is inherited and what is new is stated there.
+
+\subsection{Continual relation extraction}\label{sec:c1-rw-cre}
+CRE started with embedding alignment under replay \cite{wang2019lre} and with the alternation of memory activation and reconsolidation \cite{han2020emar}. RP-CRE \cite{cui2021} refines the embeddings of samples by means of relation prototypes. CRL \cite{zhao2022} keeps the embedding space consistent through supervised contrastive learning and distillation, and CRECL \cite{hu2022} contrasts an instance with the prototypes of all stored relations. Classifier bias is treated by decomposition \cite{xia2023}. Attention has also been paid to relations of close meaning, through adversarial class augmentation \cite{wang2022adv} and through prototypes that are insensitive to the memory, together with focal distillation \cite{zhao2023}.
+
+Nearly all of these methods have at least two losses and add them with fixed weights. CREST \cite{le2024crest}, proposed in the same research group, is the first to question the sum in CRE: it casts the replay of old relations and the learning of new ones as two objectives and designs an aggregation rule that respects the magnitudes of their gradients. Its findings are important for the scope of Chapter~\ref{ch:two} and are discussed in detail there.
+
+In the few-shot regime, ERDA \cite{qin2022} regularises the embedding space and adds self-supervised augmentation; SCKD \cite{wang2023serial} distils several levels of the model in series with contrastive learning on pseudo-samples; ConPL \cite{chen2023} combines prototypes, prompts and a focal loss; CPL \cite{ma2024} learns contrastively with prompts and lets a chat model write additional memory. CPL\_MI \cite{tran2024} preserves the language-modelling head through mutual information. Two works of the author, which are part of this dissertation, exploit label descriptions to find and separate similar relations \pubref{sirus} and replace estimated prototypes by a fixed frame \pubref{minion}; they are presented in Chapter~\ref{ch:three}.
+
+\subsection{Combining objectives in continual learning}\label{sec:c1-rw-moo}
+Interference between old and new tasks has been expressed in terms of gradients since GEM \cite{lopezpaz2017} and its efficient variant A-GEM \cite{chaudhry2018}, which project the update so that the loss on the memory does not increase. MER \cite{riemer2018} maximises the alignment of gradients between examples, and CUBER \cite{lin2022cuber} permits the modification of old knowledge whenever tasks are positively correlated. Studies of the loss landscape show that training regimes leading to wide minima reduce forgetting \cite{mirzadeh2020} and that multi-task and continual solutions may be joined by a path of low loss \cite{mirzadeh2020lmc}. Independently of CL, MOO has matured into a rich set of aggregation rules (Section~\ref{sec:c2-moo}), and \cite{phan2022} connected it with flat minima.
+
+What is missing is the meeting point. MOO methods aim at the Pareto front of objectives that are present together; they offer no criterion to tell which of the points on the front will forget less when the next task comes, and they assume that each objective is estimated from comparable amounts of data. Apart from \cite{le2024crest,le2024sharpseq}, continual IE has not used them.
+
+\subsection{Sparse data, similar classes and augmentation}\label{sec:c1-rw-sparse}
+When a class has five examples its prototype is an average of five vectors. Such prototypes are unstable, because they mirror the contexts that happened to be sampled \cite{li2024lyu}, and methods that use them to discover similar classes \cite{wang2022adv,zhao2023} inherit the instability. Two kinds of remedy have been tried. The first adds data, either by asking an external model to write sentences \cite{ma2024}, which is costly and tends to imitate the few examples it is shown, or by perturbing existing examples \cite{qin2022,wei2019eda}. The second adds class-level information that does not depend on the examples, such as textual descriptions \pubref{sirus} or a fixed geometric frame for the prototypes \pubref{minion}. A third possibility, recombining the available examples with each other so as to create new \emph{supervision} and not only new inputs, has received little attention. In parallel, SAM and its descendants \cite{foret2021,kwon2021,du2021,mordido2023,sherborne2023} have been assessed on large data sets; how they behave when the gradient comes from a handful of examples has not been examined.
+
+\subsection{Large language models and continual extraction}\label{sec:c1-rw-llm}
+Generative IE has been surveyed in \cite{xu2024large,zhang2025survey}. The few continual studies in this form address neighbouring problems: LPT \cite{liang2023lpt} learns schema prompts across data sets, and MoLE-CIE \cite{wang2025mole} routes experts across different extraction tasks while receiving candidate words in the input. On the side of LLMs, continual fine-tuning has concentrated on the weights. O-LoRA \cite{wang2023olora} keeps the adapters of different tasks orthogonal, InfLoRA \cite{liang2024inflora} designs the subspace of the adapter so as not to disturb old tasks, TreeLoRA \cite{qian2025treelora} organises adapters by gradient similarity, GainLoRA \cite{liang2025gainlora} gates their integration, EPI \cite{wang2023epi} isolates parameters and MIGU \cite{du2024migu} updates them according to magnitudes. These methods take the training targets as given.
+
+In the end-to-end continual setting, however, the targets are incomplete: they contain only the records of the current task. The analogous effect for dense prediction is known as background shift in semantic segmentation \cite{cermelli2020} and in sequence labelling for named entities \cite{zheng2022}, and is treated there by re-interpreting the background label or by pseudo-labelling. A generator has no background label to re-interpret. Distillation of LLMs has moved to sequences sampled from the student \cite{agarwal2024}, and self-distillation conditioned on a reference answer has been reported to reduce forgetting \cite{shenfeld2026}, but the reference is assumed to be correct and complete. How to learn continually, end to end, from incomplete targets is open.
+
+% \subsection{Research in Vietnam}\label{sec:c1-rw-vn}
+% To the best of the author's knowledge, continual learning is pursued in Vietnam mainly by two groups. The group at Hanoi University of Science and Technology, in which this work was carried out, has contributed Bayesian and variational approaches \cite{van2022,hai2024}, prompt-based CL viewed as a mixture of experts \cite{le2024moe}, and continual IE \cite{le2024crest,le2024sharpseq,dao2024,tran2024}. The group at the University of Engineering and Technology, Vietnam National University, Hanoi, works, among other topics, on prototype-based online learning \cite{pham2024}. The use of LLMs in continual IE, in particular end to end, has not yet been explored in depth, and the present dissertation contributes to filling that gap.
+
+%% ==========================================================================================
+\section{Open problems and research questions}\label{sec:c1-gaps}
+
+The review leads to three problems.
+
+\paragraph{Problem 1: learning several objectives in a stream.} Continual extractors have several learning signals: new data, replayed data, predictions of the previous model. They are added with fixed weights, although their gradients differ in size and direction and are estimated from very unequal amounts of data. MOO appears to be the natural tool, but it was conceived for simultaneous tasks. It is not known whether it helps in a stream, what stands in its way, and which point of the Pareto front a continual learner should prefer. Moreover, the representation that the objectives act upon is rebuilt from a few stored examples while the linguistic knowledge in the pre-trained head is discarded. \emph{Chapter~\ref{ch:two} asks: how can multi-task learning be made effective for memory-based continual extraction?}
+
+\paragraph{Problem 2: representation and similar classes under sparse data.} When every class has a handful of examples, the encoder overfits, replay is almost absent, and classes of close meaning collapse onto each other. The remedies of Problem~1 presuppose enough data to fit a generator and to obtain reliable gradients. External augmentation is costly, and prototypes are unreliable. \emph{Chapter~\ref{ch:three} asks: how can discriminative and stable representations be learned from the few available examples, and how should the search for flat minima be adapted to data so sparse?}
+
+\paragraph{Problem 3: continual extraction end to end.} In the first two problems the candidates are given. Once the model has to find them, and an LLM does so by writing records, task-wise annotation yields incomplete targets, with effects that have been neither analysed nor treated. \emph{Chapter~\ref{ch:four} asks: how should continual learning be formulated and carried out for an end-to-end extractor based on an LLM?}
+
+Problems 2 and 3 correspond to the goals of the research plan concerning representation learning with language models, data augmentation and similar classes; they have been regrouped according to the setting in which they occur. The three problems form a progression, summarised in Table~\ref{tab:c1-map}: the assumptions on the data are relaxed one at a time, from sufficient data with given candidates, to sparse data with given candidates, to no given candidates. At each step the diagnosis of the preceding chapter is reused. Chapter~\ref{ch:two} shows that flatness must be sought only where gradients are reliable; Chapter~\ref{ch:three} explains this by data density and makes the search adaptive by comparing the geometry of two consecutive models; Chapter~\ref{ch:four} turns the same geometric comparison into a training loss.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Organisation of the dissertation: assumptions, weakness addressed and main ideas of each chapter}\label{tab:c1-map}
+  \small
+  \begin{tabular}{@{}p{2.2cm}p{3.9cm}p{3.9cm}p{4.1cm}@{}}
+    \toprule
+    & Chapter~\ref{ch:two} & Chapter~\ref{ch:three} & Chapter~\ref{ch:four}\\
+    \midrule
+    Data & Sufficient, imbalanced & Few-shot, one exemplar per class & Sufficient, incomplete annotation\\
+    Candidates & Given & Given & Found by the model\\
+    Model & Encoder with classifier & Encoder with contrastive learning & Decoder-only LLM\\
+    Main task (further evidence) & ED (RE through \cite{le2024crest}) & RE (ED) & ED with arguments, and RE\\
+    Weakness addressed & Summation of objectives; lost linguistic knowledge & Poor representation; similar classes & Omission and structural drift of old records\\
+    Main ideas & Sharpness-aware MOO, head preservation, synthetic representations & Pairwise augmentation, guided sharpness-aware minimisation & Verified pseudo-labels, self-distillation, structure-preserving distillation\\
+    Main publication & \pubref{mozila} & \pubref{pragas} & \pubref{midas}\\
+    Supporting publications & \pubref{discord} (optimal transport) & \pubref{sirus}, \pubref{minion} (similar labels) & \pubref{eventkd}, \pubref{discord} (distillation)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%% ==========================================================================================
+\section{Conclusions of the chapter}\label{sec:c1-summary}
+The chapter presented event detection and relation extraction in their classification and generative forms, the class-incremental continual learning problem, and a formulation that covers the settings of the following chapters with one notation and one set of measures. The review showed that memory-based learning is the common skeleton of continual IE, and that three aspects of it remain open: how to combine the objectives it creates, how to learn good representations when data are scarce and classes are similar, and how to proceed when the extractor has to find the records by itself. The next three chapters take up these aspects in turn.

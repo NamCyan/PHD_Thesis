@@ -1,0 +1,81 @@
+%% Summary of the dissertation: A5 (140x210 mm), Times New Roman 11, 2 cm margins,
+%% at most 24 pages printed double-sided. Build: latexmk -xelatex summary.tex
+\documentclass[summary]{hustthesis}
+\input{info}
+
+\begin{document}
+
+% ---- Cover 1 (Appendix 2), no page number
+\begin{titlepage}
+\hustborder
+\centering
+{\large\bfseries \Ministry\par}
+{\large\bfseries \University\par}
+\vspace*{1.5cm}
+{\large\bfseries \ThesisAuthor\par}
+\vspace*{2cm}
+{\large\bfseries \ThesisTitle\par}
+\vspace*{1.5cm}
+{\large\bfseries Major: \ThesisMajor\par}
+{\large\bfseries Code: \ThesisMajorCode\par}
+\vspace*{1.5cm}
+{\large\bfseries SUMMARY OF DOCTORAL DISSERTATION\\IN \MakeUppercase{\ThesisMajor}\par}
+\vfill
+{\large\bfseries \ThesisPlace\ $-$ \ThesisYear\par}
+\end{titlepage}
+
+% ---- Cover 2 (Appendix 2): leave the three reviewers blank until the University-level defence decision
+\begin{titlepage}
+\hustborder
+\setlength\parindent{0pt}
+\vspace*{0.8cm}
+\textbf{The dissertation was completed at:}\\
+\University
+
+\vspace{0.6cm}
+\textbf{Scientific supervisors:}\\
+1.~\SupervisorA\\
+\ifdefempty{\SupervisorB}{}{2.~\SupervisorB}
+
+\vspace{0.6cm}
+\textbf{Reviewer 1:} \dotfill\\[4pt]
+\textbf{Reviewer 2:} \dotfill\\[4pt]
+\textbf{Reviewer 3:} \dotfill
+
+\vspace{0.6cm}
+The dissertation will be defended before the Examination Board at \DefenceVenue, at \DefenceTime.
+
+\vspace{0.6cm}
+\textbf{The dissertation can be found at:}\\
+1. Ta Quang Buu Library, Hanoi University of Science and Technology\\
+2. Vietnam National Library
+\end{titlepage}
+
+% ---- body (page numbers start here)
+\pagenumbering{arabic}\setcounter{page}{1}
+
+\chapter*{Introduction}
+Summary of the Introduction of the dissertation.
+
+\chapter*{Chapter 1. Overview}
+Summary of Chapter 1. Numbers of tables, figures and equations must match the dissertation.
+
+\chapter*{Chapter 2. Title}
+Summary of Chapter 2.
+
+\chapter*{Chapter 3. Results and Discussion}
+Summary of Chapter 3.
+
+\chapter*{Conclusions and Recommendations}
+Copy the full text of the Conclusions of the dissertation here.
+
+% ---- back cover: list of publications, with border
+\begin{titlepage}
+\hustborder
+\vspace*{0.8cm}
+\begin{center}{\large\bfseries LIST OF PUBLICATIONS OF THE DISSERTATION}\end{center}
+\vspace{0.5cm}
+\input{publications-list}
+\end{titlepage}
+
+\end{document}

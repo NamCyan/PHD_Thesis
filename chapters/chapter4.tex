@@ -1,0 +1,476 @@
+%% Chapter 4: end-to-end continual extraction with LLMs and distillation (main paper: Midas; supporting: EventKD, Discord).
+%% Background, notation and related work are in Chapter 1 and are not repeated here.
+\chapter{Continual End-to-End Information Extraction with Large Language Models and Distillation}\label{ch:four}
+
+In Chapters~\ref{ch:two} and~\ref{ch:three} the candidates were given: a span that might be a trigger, or a pair of entities. This chapter removes the assumption and addresses the third problem of the dissertation. How should continual learning be formulated for an extractor that finds spans, labels and arguments by itself? What new kind of forgetting arises there, and can its cause be described precisely? How can a large language model (LLM) be updated along a stream of schemas without ceasing to write the records of earlier labels? The chapter defines \emph{continual generative information extraction} (CGIE), identifies the phenomenon of \emph{label stripping}, and proposes \textsc{Midas} \pubref{midas}, which restores the training signal by pseudo-labelling and protects it by distillation.
+
+%% ==========================================================================================
+\section{Introduction}\label{sec:c4-intro}
+
+What users of an extraction system receive is a list of records. The experiments of the preceding chapters measure an essential part of the ability to produce it, the classification of a candidate, but not the remainder: the candidate had to be found, its boundaries determined, and, for events, its arguments attached. Detection by enumeration of spans covers this remainder only superficially. The gold trigger is always among the candidates, so it can be misclassified but never overlooked, spans are limited to a few tokens, and argument extraction is left to a separate model that does not learn continually. In such a setting one cannot even ask whether a system goes on \emph{finding} the mentions of an old type.
+
+LLMs make the question practical. They read an instruction and the text and write complete records (Section~\ref{sec:c1-e2e}), and a new label requires no change of architecture. The results of Section~\ref{sec:c3-llm} showed that strong pre-trained representations are not immune to forgetting, so the problem does not vanish with scale. But its nature changes, for the following reason.
+
+In a stream only the labels of the current task are annotated. A classifier meets an old-type mention in the new data as a candidate labelled \texttt{NA}. The effect is undesirable but at least visible, and methods can correct it, since the candidate is there. A generator has no \texttt{NA}. The old record is simply missing from the target (Figure~\ref{fig:c4-stripping}), and the training loss rewards the model for ending the list without it. We call this \emph{label stripping}. To the extractor, every training input of the new task is evidence that the old records need not be written. Besides this \emph{omission}, a second form of forgetting is possible: the record is written, but the relations among its fields have been damaged by the learning of new labels, for example a role is attached to the wrong argument. We call it \emph{structural drift}.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/ch4_prompt.pdf}
+  \caption{Prompt, response format and label stripping: the input mentions events of old types (\textit{Attack}, \textit{Injure}), but the target of the current task contains only the new type (\textit{Arrest}) (source: \pubref{midas})}\label{fig:c4-stripping}
+\end{figure}
+
+The two forms call for different treatment. Omission stems from the targets and is countered at the level of the training signal: the targets are repaired, and the decision to stop is supervised where the model takes it. Drift stems from shared parameters and is countered by distillation, in which the notion of relational geometry used in Chapter~\ref{ch:three} as a measuring instrument becomes a loss. The contributions are as follows.
+\begin{itemize}
+  \item A formulation of CGIE that covers events with arguments and relations, with separate measures of identification and classification (Section~\ref{sec:c4-problem}).
+  \item An analysis of label stripping, which shows how it acts on a classifier and on a generator and predicts the direction of its effect (Section~\ref{sec:c4-analysis}).
+  \item The \textsc{Midas} framework, composed of verified pseudo-labelling, on-policy self-distillation with an omission mask, and structure-preserving distillation (Section~\ref{sec:c4-method}).
+  \item Experiments on four event and two relation benchmarks against fourteen methods, with ablations, a study of the memory, and three language models (Section~\ref{sec:c4-exp}).
+  \item Supporting evidence on distillation between different models, for the structure of events \pubref{eventkd} and across vocabularies \pubref{discord} (Section~\ref{sec:c4-eventkd}).
+\end{itemize}
+
+%% ==========================================================================================
+\section{Continual generative information extraction}\label{sec:c4-problem}
+
+\subsection{Records and targets}\label{sec:c4-formal}
+The stream and the disjoint label sets are those of Section~\ref{sec:c1-common}; only the output changes. The \emph{complete annotation} of a text $x$ is the set $y$ of all its records. A record $z$ has a label $\mathrm{lab}(z)$ and an \emph{anchor} $\mathrm{anc}(z)$, the part that identifies it in the text. At task $t$ the annotators mark only the records of the new labels,
+\begin{equation}\label{eq:c4-taskwise}
+  y_t=\{z\in y:\ \mathrm{lab}(z)\in\mathcal{Y}_t\}.
+\end{equation}
+In the classification form this \emph{task-wise annotation} is harmless, since every candidate not belonging to $\mathcal{Y}_t$ is either \texttt{NA} or absent from the data. In the generative form it has a consequence that is examined in Section~\ref{sec:c4-analysis}.
+\begin{itemize}
+  \item In continual event extraction (CEE), $z=(b,c,\{(a_n,\varrho_n)\}_n)$, where $b$ is the trigger, $c$ the event type, and each $a_n$ an argument that fills the role $\varrho_n$. The trigger $b$ serves as the anchor.
+  \item In generative CRE, $z=(s,c,o)$ states that the relation $c$ links the subject $s$ to the object $o$. The pair $(s,o)$ serves as the anchor.
+\end{itemize}
+The types of events and relations are divided among the tasks. Argument roles, such as \textit{Place}, recur in many types, so they are not divided.
+
+The model receives a prompt $P(x)$, an instruction followed by the text (Figure~\ref{fig:c4-stripping}), and writes a JSON list. The instruction asks for every record and does not enumerate the labels of the current task. A set of records is serialised by a function $\mathrm{lin}(\cdot)$ in the order of the source annotation, and the model is trained with the loss~\eqref{eq:c4-ce}. Adaptation uses LoRA, and the adapter is merged into the weights after each task. The memory $\mathcal{M}_{<t}$ keeps up to $m$ inputs per old label, annotated with all the labels seen so far. It is a condition of the experiments, granted to all the methods, and not part of the proposal; Section~\ref{sec:c4-memory} examines what happens without it.
+
+\subsection{Measures}\label{sec:c4-eval}
+Because complete records are written, several levels can be scored. A trigger is \emph{identified} if its span is correct, and an event is correctly \emph{classified} if span and type are correct; an argument counts if, besides its own span and role, the trigger and the type of its event are right. A relation triple counts if both spans and the relation match, and entity identification is scored separately. Spans are compared as strings. On each level, $\mathrm{Last}$, $\mathrm{Avg}$ and $\mathrm{FGT}$ of Section~\ref{sec:c3-eval} are computed from micro-F1. Identification is of special interest, since it is undefined where candidates are given, and omission shows itself there.
+
+%% ==========================================================================================
+\section{Analysis of label stripping}\label{sec:c4-analysis}
+
+\subsection{Effect on a classifier}\label{sec:c4-encoder}
+The classifier case helps to fix ideas. A candidate whose true label is $e\in\mathcal{Y}_{<t}$ appears in $\mathcal{D}_t$ with the label \texttt{NA}.
+
+\begin{proposition}\label{prop:c4-strip}
+Let $\mathbf{q}=\operatorname{softmax}(\boldsymbol{\ell})$ be the output of a classifier, with logits $\boldsymbol{\ell}$, for a candidate of true label $e\in\mathcal{Y}_{<t}$ that is labelled \textup{\texttt{NA}}. A gradient step of size $\eta$ on the cross-entropy with respect to the logits lowers $\ell_e$ by $\eta\,q_e$.
+\end{proposition}
+\begin{proof}
+The loss is $-\log q_{\texttt{NA}}$, and $e\neq\texttt{NA}$, so that its derivative with respect to $\ell_e$ is $q_e$. The step subtracts $\eta q_e>0$ from $\ell_e$.
+\end{proof}
+The better the model still recognises the old label (large $q_e$), the more strongly it is pushed to give it up. Task-wise annotation does not merely fail to rehearse old labels; it trains against them.
+
+\subsection{Effect on a generator}\label{sec:c4-strip-gen}
+In the generative case the same push acts on the next-token distribution. Let $z\in y$ be an old record in the input, $\mathrm{lab}(z)\in\mathcal{Y}_{<t}$. Compare the actual target $\mathbf{y}_t=\mathrm{lin}(y_t)$ with the target $\mathbf{y}^{+z}=\mathrm{lin}(y_t\cup\{z\})$ that would contain it, and let $j^{*}$ be the first position where they differ. There $\mathbf{y}^{+z}$ has some token $v_z$, with which the record $z$ would proceed, while the actual target has a token $w_{j^{*}}\ne v_z$, be it the end of the list or the continuation with another record. For the logits at that position,
+\begin{equation}\label{eq:c4-grad}
+  \frac{\partial\mathcal{L}_{\mathrm{CE}}}{\partial\ell_{j^*,v}}=p_\theta(v\mid P(x),\mathbf{y}_{t,<j^*})-\mathbb{1}[v=w_{j^*}] .
+\end{equation}
+The gradient on $v_z$ equals its current probability: the logit is pushed down, and the harder, the more the model still wants to write $z$. Any token that is not the target receives a push of this kind; what distinguishes label stripping is that it is \emph{systematic}. No target of $\mathcal{D}_t$ contains an old record. To the extent that the model fits these targets, it prefers on each input the list without old records, including inputs whose target is empty. Only the memory shows old records in its targets, and a few inputs per label may be fitted as exceptions without preserving the general habit of writing them. The analysis predicts a direction, towards omission; it does not imply that all old records are lost.
+
+\subsection{Extent of the phenomenon}\label{sec:c4-extent}
+Forgetting of an old gold record $z$ can now be divided precisely. It is an \emph{omission} if no predicted record has the anchor of $z$, and a \emph{structural drift} if a record with this anchor is predicted but its label, arguments or roles are wrong.
+
+Figure~\ref{fig:c4-stripstat} shows how often stripping occurs. The rate follows the number of records per input, as only an input with records of several tasks can be stripped. MAVEN has $2.6$ events per input on average, and more than $70\%$ of its inputs contain at least two, so stripping is pervasive. RAMS has one annotated event per input; stripping is limited to inputs without any new event, whose target is empty. In FewRel only $669$ of $32{,}864$ training sentences have more than one triple. One should therefore expect the benefit of a repair to be largest on MAVEN and smallest on FewRel.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/ch4_stripping_stats.pdf}
+  \caption{Share of training inputs affected by label stripping and of old records removed from the targets, averaged over the tasks after the first and over task orders (source: \pubref{midas})}\label{fig:c4-stripstat}
+\end{figure}
+
+%% ==========================================================================================
+\section{The Midas framework}\label{sec:c4-method}
+
+\subsection{Overview}\label{sec:c4-overview}
+At the beginning of task $t$ the parameters are $\theta_{t-1}$. \textsc{Midas} acts at three places (Figure~\ref{fig:c4-overview}): on the \emph{data}, by restoring the stripped records of which the previous model is sure (Section~\ref{sec:c4-vpl}); on the model's \emph{own outputs}, by supervising them where the decision to omit is taken (Section~\ref{sec:c4-sd}); and on the \emph{representations} of old records, by keeping their distributions and their internal geometry (Section~\ref{sec:c4-ptd}). The first two address omission and the third structural drift.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ch4_overview.pdf}
+  \caption{Overview of \textsc{Midas}, with the new type \textit{Arrest} and the old types \textit{Attack} and \textit{Injure}: (a) verified pseudo-labelling; (b) self-distillation with an omission mask; (c) structure-preserving distillation (source: \pubref{midas})}\label{fig:c4-overview}
+\end{figure}
+
+\subsection{Verified pseudo-labelling}\label{sec:c4-vpl}
+The previous model has learned the old labels, so it can recover part of what was stripped. Before task $t$ it decodes every input of $\mathcal{D}_t$ greedily; the records with old labels form the candidates $G_t(x)$. With a classifier one would assign labels to existing candidates. A generator also invents the spans, and may write a record that has no basis in the text. Verification is therefore essential:
+\begin{equation}\label{eq:c4-vpl}
+  \mathcal{V}_t(x)=\bigl\{z\in G_t(x):\ \mathrm{grd}(z,x)\ \wedge\ \mathrm{sc}(z)\ge\gamma_t\bigr\}.
+\end{equation}
+\begin{itemize}
+  \item \emph{Grounding.} $\mathrm{grd}(z,x)$ holds if the anchor occurs literally in $x$: the trigger of an event, or both entities of a triple. Arguments of an accepted event that are not found in the text, or whose role is not allowed for the type, are deleted while the event is kept.
+  \item \emph{Confidence.} $\mathrm{sc}(z)$ is the mean log-probability that $\theta_{t-1}$ gave to the tokens of anchor and label, a by-product of decoding. The threshold $\gamma_t$ retains the best $q\%$ of the grounded candidates of the task. Candidates whose anchor collides with a record of $y_t$ or with a better candidate are rejected.
+\end{itemize}
+The repaired target is $\tilde y=y_t\cup\mathcal{V}_t(x)$, serialised as $\tilde{\mathbf{y}}=\mathrm{lin}(\tilde y)$ with the pseudo-labels after the annotated records. Inputs of the memory retain their own targets.
+
+The two possible errors are not of equal weight. A stripped record that is not recovered leaves the situation as it was, and the mask described below prevents it from being penalised further. A false record teaches the model something untrue, reappears in its outputs, and is passed on, because $\theta_t$ will annotate task $t+1$. The thresholds are chosen accordingly, giving precision priority over recall.
+
+\subsection{Self-distillation on sampled outputs with an omission mask}\label{sec:c4-sd}
+Repaired targets improve what the model sees, but cross-entropy evaluates it on gold prefixes only, whereas at test time it continues its own \cite{bengio2015,ranzato2016}. Omission is a decision of exactly this kind: having written some records, the model closes the list. Teacher forcing never visits that prefix. In addition, a set of records has no natural order, yet cross-entropy accepts only the one in which it was serialised.
+
+The second module therefore supervises the model on sequences that it produces. The current model, as student, samples a response $\hat{\mathbf{y}}\sim p_\theta(\cdot\mid P(x))$. A teacher reads the same prefix, but with a prompt $P^{+}(x,\tilde y)$ that shows the repaired target as a reference. When the student is about to close the list too early, the teacher, who knows what is missing, assigns probability to opening a further record. The teacher's parameters $\bar\theta$ are an exponential moving average (EMA) of the student's \cite{tarvainen2017}, $\bar\theta\leftarrow\beta\bar\theta+(1-\beta)\theta$ with momentum $\beta$. With the mask values $M_j\in\{0,1\}$ defined below, the loss is
+\begin{equation}\label{eq:c4-sd}
+  \mathcal{L}_{\mathrm{SD}}=\frac{\sum_{j}M_j\,\operatorname{KL}\bigl(p_{\bar\theta}(\cdot\mid P^{+}(x,\tilde y),\hat{\mathbf{y}}_{<j})\,\big\|\,p_\theta(\cdot\mid P(x),\hat{\mathbf{y}}_{<j})\bigr)}{\sum_j M_j},
+\end{equation}
+where no gradient passes through the teacher or the sampling. The forward direction of the divergence is deliberate: its gradient with respect to the logits is the difference $p_\theta-p_{\bar\theta}$, so that tokens which the teacher favours and the student underrates are raised, among them the one that opens an omitted record.
+
+The design follows from the requirements of the stream. The teacher must know the \emph{new} labels, which excludes $\theta_{t-1}$, and must not fluctuate with each update, which excludes the student itself; the moving average fulfils both. The reference must be $\tilde y$: a teacher shown the stripped target $y_t$ would itself omit the old records and would strengthen the very behaviour to be corrected. And a teacher is preferable to a rule that aligns the sample with $\tilde y$ and prescribes the next token. Such a rule would have to decide what to prescribe when the sample deviates from the order of $\tilde y$ or contains a span unknown to it; the teacher provides a distribution for every prefix, and if the student has opened an old record before a new one, it evaluates the rest of that record instead of forcing the student back to the reference order.
+
+\paragraph{Omission mask.} Some old records escape pseudo-labelling. If the student writes one of them, the teacher, who does not find it in the reference, would discourage it. The mask prevents this: $M_j=0$ for the tokens, including the opening one, of a record with an old label whose anchor occurs in $x$ but not in $\tilde y$, and $M_j=1$ otherwise. Errors on anchors that are present in $\tilde y$ are never masked.
+
+\subsection{Structure-preserving distillation}\label{sec:c4-ptd}
+The third module distils the previous model, which is reliable on old records and on nothing else. The distillation is therefore confined to the \emph{old region} $\mathcal{A}^{\mathrm{old}}$ of the response: all positions if the input comes from the memory, and the positions of records with old labels if it comes from the current task. Outside the region $\theta_{t-1}$ would transmit its ignorance of the new labels, or bring in old records that were rejected in the verification.
+
+\paragraph{Token level.} Let $\tilde p_\theta^{\,j}=p_\theta(\cdot\mid P(x),\tilde{\mathbf{y}}_{<j})$. The loss is a skewed forward divergence \cite{ko2024distillm} with skew $\varpi\in(0,1)$,
+\begin{equation}\label{eq:c4-kd}
+  \mathcal{L}_{\mathrm{KD}}=\frac{1}{|\mathcal{A}^{\mathrm{old}}|}\sum_{j\in\mathcal{A}^{\mathrm{old}}}\operatorname{KL}\bigl(\tilde p_{\theta_{t-1}}^{\,j}\,\big\|\,\varpi\,\tilde p_{\theta_{t-1}}^{\,j}+(1-\varpi)\,\tilde p_\theta^{\,j}\bigr).
+\end{equation}
+
+\paragraph{Span level.} Matching tokens one by one ignores that the fields of a record define each other: an argument is what it is through its trigger and its role, a relation through its two entities. To preserve these dependencies we compare the geometry of the fields. Let $S_1,S_2,\dots$ be the field spans in the old region of the response: triggers, types, arguments, roles and type descriptions, or subjects, relations and objects. At layer $l$ a span is represented by a weighted mean of its hidden states $\mathbf{H}^{(l)}_j$,
+\begin{equation}\label{eq:c4-spanrep}
+  \mathbf{U}^{(l)}_k(\theta)=\frac{\sum_{j\in S_k}a^{(l)}_j(\theta)\,\mathbf{H}^{(l)}_j(\theta)}{\sum_{j\in S_k}a^{(l)}_j(\theta)} .
+\end{equation}
+The weight $a^{(l)}_j$ expresses the importance of token $j$ and plays the part of the salience of Equation~\eqref{eq:c3-salience}, computed here from the hidden states without gradients. Let $\hat{\mathbf{H}}^{(l)}_j$ be the state divided by the standard deviation of its components, which removes differences of scale, and $d$ its dimension. Then
+\begin{equation}\label{eq:c4-importance}
+  a^{(l)}_j=\frac1{n}\sum_{i=1}^{n}\pi^{(l)}_{i\to j},\qquad
+  \pi^{(l)}_{i\to j}=\frac{\exp\bigl((\hat{\mathbf{H}}^{(l)}_{i})^{\top}\hat{\mathbf{H}}^{(l)}_{j}/\sqrt d\bigr)}{\sum_{u\neq i}\exp\bigl((\hat{\mathbf{H}}^{(l)}_{i})^{\top}\hat{\mathbf{H}}^{(l)}_{u}/\sqrt d\bigr)}\quad(i\ne j),
+\end{equation}
+with $\pi^{(l)}_{i\to i}=0$, the sums running over the $n$ tokens that are not padding. Tokens that many others attend to, such as the head of a trigger, dominate their span. With the pairwise distance $d^{(l)}_{ik}(\theta)=1-\cos\bigl(\mathbf{U}^{(l)}_i(\theta),\mathbf{U}^{(l)}_k(\theta)\bigr)$ and a set $\Lambda$ of layers,
+\begin{equation}\label{eq:c4-span}
+\begin{aligned}
+  \mathcal{L}_{\mathrm{span}}&=\frac{1}{|\Lambda|}\sum_{l\in\Lambda}\frac{\sum_{i<k}\omega^{(l)}_{ik}\bigl(d^{(l)}_{ik}(\theta_{t-1})-d^{(l)}_{ik}(\theta)\bigr)^2}{\sum_{i<k}\omega^{(l)}_{ik}},\\
+  \omega^{(l)}_{ik}&=\omega^{(l)}_i\omega^{(l)}_k,\qquad \omega^{(l)}_i=\sum_{j\in S_i}a^{(l)}_j(\theta_{t-1}).
+\end{aligned}
+\end{equation}
+The loss was first developed for the compression of event extractors \pubref{eventkd} (Section~\ref{sec:c4-eventkd}). As in Chapter~\ref{ch:three}, distances rather than vectors are compared. The representations may move to make room for new labels, provided that the configuration of an old record, seen from inside, stays the same. The difference lies in the use: there the drift was measured to adapt the optimiser, because in the few-shot setting penalising it would have impeded learning; here it is penalised, but only on the old region.
+
+\subsection{Training procedure}\label{sec:c4-objective}
+The complete objective is
+\begin{equation}\label{eq:c4-total}
+  \mathcal{L}=\mathcal{L}_{\mathrm{CE}}+\lambda_{\mathrm{KD}}\mathcal{L}_{\mathrm{KD}}+\lambda_{\mathrm{span}}\mathcal{L}_{\mathrm{span}}+\lambda_{\mathrm{SD}}\mathcal{L}_{\mathrm{SD}} .
+\end{equation}
+Each step (Algorithm~\ref{alg:c4-train}) makes two passes. The gold pass, on repaired targets, carries the first three terms, and the sampled pass carries the last. The two teachers are never applied to the same sequence: $\theta_{t-1}$ is consulted on old records in gold targets, and the moving average on sampled sequences, where new labels occur too. The objectives are summed. The aggregation rules of Chapter~\ref{ch:two} and the optimiser of Chapter~\ref{ch:three} could be applied in principle, but the analysis above locates the main cause of forgetting in the training signal, and a separate gradient for every objective would be costly with an LLM; the combination is left to future work.
+
+\begin{algorithm}[!htbp]
+\caption{Training of \textsc{Midas} on task $\mathcal{T}_t$}\label{alg:c4-train}
+\begin{algorithmic}[1]
+\Require previous model $\theta_{t-1}$; data $\mathcal{D}_t$ with targets $y_t$; memory $\mathcal{M}_{<t}$; weights $\lambda_{\mathrm{KD}},\lambda_{\mathrm{span}},\lambda_{\mathrm{SD}}$; EMA momentum $\beta$; percentile $q$
+\Ensure merged model $\theta_t$; updated memory $\mathcal{M}_t$
+\For{$x\in\mathcal{D}_t$}
+  \State decode $\mathrm{Gen}_{\theta_{t-1}}(P(x))$ greedily; keep the records with old labels as $G_t(x)$
+  \State keep the grounded records of $G_t(x)$ and, over $\mathcal{D}_t$, the top $q\%$ by confidence \Comment{Equation~\eqref{eq:c4-vpl}}
+  \State reject conflicts and set $\tilde y\gets y_t\cup\mathcal{V}_t(x)$
+\EndFor
+\State $\bar\theta\gets\theta\gets\theta_{t-1}$ (LoRA adapter initialised)
+\For{each training step}
+  \State \textbf{gold pass:} compute $\mathcal{L}_{\mathrm{CE}}$ on $\tilde y$ (and on $\mathcal{M}_{<t}$), $\mathcal{L}_{\mathrm{KD}}$ and $\mathcal{L}_{\mathrm{span}}$ on the old region against $\theta_{t-1}$
+  \State \textbf{sampled pass:} sample $\hat{\mathbf{y}}\sim p_\theta(\cdot\mid P(x))$; compute the mask $M$; compute $\mathcal{L}_{\mathrm{SD}}$ against the EMA teacher $\bar\theta$ with prompt $P^{+}(x,\tilde y)$
+  \State update $\theta$ with $\mathcal{L}=\mathcal{L}_{\mathrm{CE}}+\lambda_{\mathrm{KD}}\mathcal{L}_{\mathrm{KD}}+\lambda_{\mathrm{span}}\mathcal{L}_{\mathrm{span}}+\lambda_{\mathrm{SD}}\mathcal{L}_{\mathrm{SD}}$
+  \State $\bar\theta\gets\beta\bar\theta+(1-\beta)\theta$
+\EndFor
+\State merge the adapter into the backbone to obtain $\theta_t$; add $m$ inputs per label of $\mathcal{Y}_t$ to $\mathcal{M}_t$
+\end{algorithmic}
+\end{algorithm}
+
+%% ==========================================================================================
+\section{Experiments}\label{sec:c4-exp}
+
+\subsection{Settings}\label{sec:c4-settings}
+\paragraph{Streams.} CEE uses ACE 2005, MAVEN, RAMS and GENEVA in five tasks. For ACE and MAVEN the division is the one used in Chapter~\ref{ch:two}; for RAMS and GENEVA the types are shuffled and each is assigned to the task with the fewest instances so far. CRE uses TACRED ($40$ relations, at most $320$ training and $40$ test instances each) and FewRel ($80$ relations) in ten tasks of equal size, following \cite{cui2021}. Instances that share a sentence are merged, so that an input may have several triples. A task consists of the inputs with at least one record of its labels and, for events, a sample of inputs without any, up to a tenth as many. The memory keeps $m=10$ inputs per label. Arguments are extracted on ACE and GENEVA; MAVEN and RAMS are scored on triggers only. Results are means over five task orders.
+
+It should be noted that the numbers cannot be compared with those of Chapters~\ref{ch:two} and~\ref{ch:three}. There, for example, ACE offers each span of up to three tokens as a candidate; here the sentence is all that the model sees. The streams are the same, but the task is harder.
+
+\paragraph{Compared methods.} \emph{Continual LoRA methods}: incremental LoRA without further measures (IncLoRA), O-LoRA \cite{wang2023olora}, TreeLoRA \cite{qian2025treelora}, InfLoRA \cite{liang2024inflora}, EPI \cite{wang2023epi}, MIGU \cite{du2024migu}, and GainLoRA \cite{liang2025gainlora} on O-LoRA and on InfLoRA. \emph{Distillation methods}, which add to the cross-entropy a token-level distillation of $\theta_{t-1}$ with different divergences: FKL \cite{hinton2015}, SFKL, SRKL and DistiLLM \cite{ko2024distillm}, CSD \cite{kim2026csd} and AMiD \cite{shin2026amid}. All use the same memory.
+
+\paragraph{Implementation.} The main model is Qwen3-0.6B \cite{qwen3}, trained for five epochs per task with LoRA of rank $16$ and scaling $64$, learning rate $2\cdot10^{-4}$ and effective batch size $32$. The defaults of \textsc{Midas} are $q=80$ and $\lambda_{\mathrm{SD}}=1$.
+
+\subsection{Classification of events and arguments}\label{sec:c4-main}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold}\label{tab:c4-cee}
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{l cc cc cc cc}
+    \toprule
+    & \multicolumn{2}{c}{MAVEN} & \multicolumn{2}{c}{RAMS} & \multicolumn{2}{c}{ACE} & \multicolumn{2}{c}{GENEVA}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+    Method & Last & Avg & Last & Avg & Last & Avg & Last & Avg\\
+    \midrule
+    IncLoRA & 23.75 & 40.19 & 29.80 & 44.60 & 51.95 & 60.61 & 41.71 & 51.59\\
+    O-LoRA & 23.89 & 40.20 & 29.93 & 44.33 & 51.68 & 60.58 & 40.88 & 50.52\\
+    TreeLoRA & 23.70 & 40.20 & 29.99 & 44.37 & 53.22 & 61.06 & 41.03 & 50.97\\
+    InfLoRA & 25.35 & 40.90 & 28.55 & 42.68 & 51.61 & 62.80 & 39.78 & 49.80\\
+    EPI & 28.70 & 43.17 & 24.74 & 39.11 & 48.69 & 58.40 & 36.16 & 46.87\\
+    MIGU & 24.56 & 41.21 & 30.43 & 45.53 & 47.04 & 58.03 & 42.90 & 52.83\\
+    GainLoRA (O-LoRA) & 24.15 & 39.56 & 29.16 & 42.45 & 45.41 & 52.93 & 36.34 & 43.99\\
+    GainLoRA (InfLoRA) & 25.83 & 39.03 & 26.79 & 39.24 & 44.41 & 53.76 & 33.82 & 37.87\\
+    \midrule
+    FKL & 24.71 & 39.86 & 27.53 & 41.23 & 52.53 & 60.95 & 39.29 & 47.86\\
+    SFKL & 23.69 & 39.44 & 29.97 & 44.13 & 52.82 & 60.17 & 40.63 & 48.72\\
+    SRKL & 24.32 & 39.55 & 28.63 & 43.60 & 52.56 & 60.51 & 39.89 & 47.22\\
+    CSD & 24.50 & 40.30 & 26.43 & 40.30 & 54.19 & 62.07 & 38.02 & 47.10\\
+    DistiLLM & 24.09 & 39.47 & 29.62 & 42.95 & 51.13 & 59.87 & 40.47 & 47.97\\
+    AMiD & 24.19 & 39.50 & 30.56 & 44.67 & 51.94 & 59.87 & 42.29 & 50.00\\
+    \midrule
+    \textsc{Midas} & \textbf{44.60} & \textbf{53.85} & \textbf{33.39} & \textbf{48.07} & \textbf{60.15} & \textbf{64.70} & \textbf{44.50} & \textbf{56.18}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:c4-cee} reports the classification of events. \textsc{Midas} has the highest $\mathrm{Last}$ and $\mathrm{Avg}$ on all four corpora, and the pattern of the margins matches the analysis. On MAVEN, where stripping is most severe, it ends at $44.60$ against $28.70$ for the best competitor, $15.9$ points more. On ACE the margin is $5.96$ points, on RAMS $2.83$ and on GENEVA $1.60$. The distances among the competitors are much smaller than this margin on MAVEN, and no method or group is consistently ahead: the best competitor is EPI on MAVEN, AMiD on RAMS, CSD on ACE and MIGU on GENEVA. Neither constraints on the adapters nor the choice of a divergence makes up for targets that say old records should not be written.
+
+Arguments are classified better as well: \textsc{Midas} reaches $33.98$ ($\mathrm{Last}$) and $36.21$ ($\mathrm{Avg}$) on ACE, and $29.79$ and $36.38$ on GENEVA, where the best competitors in each column have $29.63$ and $34.55$, and $26.87$ and $31.50$. Figure~\ref{fig:c4-pertask} follows the types of each task along the stream.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ch4_pertask.pdf}
+  \caption{Classification F1 of events (solid) and arguments (dashed) on ACE and GENEVA, for the types introduced at each task, along the stream (source: \pubref{midas})}\label{fig:c4-pertask}
+\end{figure}
+
+\subsection{Identification}\label{sec:c4-ident}
+Omission is visible in identification (Table~\ref{tab:c4-ident}). On MAVEN the best competitor still finds triggers with an F1 of $40.32$ after the last task, and \textsc{Midas} with $59.13$, a difference of $18.81$ points, which exceeds even the one in classification. On ACE, RAMS and GENEVA the differences are $5.06$, $3.45$ and $1.28$ points; for arguments on GENEVA it is $2.51$, and for entities $0.75$ on TACRED and $0.68$ on FewRel. Once more the size follows the frequency of stripping, with one reservation: GENEVA is stripped often, but the gain there is moderate. The result supports the interpretation that the modules recover the ability to \emph{find} old mentions and not only to label them.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Identification F1 (\%) after the last task. The best competitor may differ from column to column}\label{tab:c4-ident}
+  \small
+  \setlength{\tabcolsep}{4.5pt}
+  \begin{tabular}{l cccc c cc}
+    \toprule
+    & \multicolumn{4}{c}{Trigger} & Argument & \multicolumn{2}{c}{Entity}\\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}
+    Method & MAVEN & RAMS & ACE & GENEVA & GENEVA & TACRED & FewRel\\
+    \midrule
+    IncLoRA & 31.50 & 75.81 & 60.22 & 46.67 & 31.19 & 70.80 & 71.82\\
+    Best competitor & 40.32 & 77.70 & 61.23 & 47.92 & 31.19 & 70.80 & 71.82\\
+    \textsc{Midas} & \textbf{59.13} & \textbf{81.15} & \textbf{66.29} & \textbf{49.20} & \textbf{33.70} & \textbf{71.55} & \textbf{72.50}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Relation extraction}\label{sec:c4-cre}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B}\label{tab:c4-cre}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{TACRED} & \multicolumn{2}{c}{FewRel}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Method & Last & Avg & Last & Avg\\
+    \midrule
+    IncLoRA & 66.35 & 73.23 & 69.20 & 76.86\\
+    O-LoRA & 65.65 & 74.25 & 67.66 & 76.45\\
+    TreeLoRA & 66.56 & 75.05 & 68.68 & 76.62\\
+    InfLoRA & 62.73 & 73.87 & 65.66 & 75.43\\
+    EPI & 55.62 & 68.61 & 58.52 & 70.03\\
+    MIGU & 44.33 & 56.93 & 41.75 & 55.82\\
+    GainLoRA (O-LoRA) & 60.13 & 67.85 & 63.14 & 71.71\\
+    GainLoRA (InfLoRA) & 59.68 & 66.09 & 62.34 & 65.14\\
+    \midrule
+    FKL & 64.53 & 74.73 & 67.38 & 76.43\\
+    SFKL & 60.69 & 70.69 & 67.19 & 76.14\\
+    SRKL & 61.26 & 70.39 & 66.93 & 75.63\\
+    CSD & 65.40 & 75.17 & 67.10 & 77.69\\
+    DistiLLM & 62.16 & 70.94 & 66.94 & 75.82\\
+    AMiD & 62.62 & 72.14 & 66.73 & 75.46\\
+    \midrule
+    \textsc{Midas} & \textbf{67.28} & \textbf{77.03} & \textbf{69.80} & \textbf{78.68}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For relations (Table~\ref{tab:c4-cre}) \textsc{Midas} is again the best in all columns, with smaller margins: in $\mathrm{Last}$ $0.72$ points on TACRED and $0.60$ on FewRel, which lie within the standard deviations over task orders (between $1.3$ and $3.0$ points), and in $\mathrm{Avg}$ $1.86$ and $0.99$. This is what the statistics of Section~\ref{sec:c4-extent} lead one to expect, as an input with one triple offers nothing to strip. It is plausible that the remaining benefit on relations comes from the distillation of old records rather than from the repair of targets, but the two were not separated on these benchmarks.
+
+\subsection{Forgetting}\label{sec:c4-forget}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Average forgetting $\mathrm{FGT}$ (lower is better) of event classification, next to $\mathrm{Last}$, for \textsc{Midas}, the method with the lowest $\mathrm{FGT}$ on each corpus, and IncLoRA}\label{tab:c4-fgt}
+  \small
+  \begin{tabular}{l cc cc cc cc}
+    \toprule
+    & \multicolumn{2}{c}{MAVEN} & \multicolumn{2}{c}{RAMS} & \multicolumn{2}{c}{ACE} & \multicolumn{2}{c}{GENEVA}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+    Method & $\mathrm{FGT}$ & Last & $\mathrm{FGT}$ & Last & $\mathrm{FGT}$ & Last & $\mathrm{FGT}$ & Last\\
+    \midrule
+    IncLoRA & 56.05 & 23.75 & 26.07 & 29.80 & 20.10 & 51.95 & 22.09 & 41.71\\
+    EPI & 38.02 & 28.70 & 16.93 & 24.74 & \textbf{11.42} & 48.69 & 9.63 & 36.16\\
+    CSD & 53.18 & 24.50 & \textbf{11.54} & 26.43 & 18.47 & 54.19 & 6.16 & 38.02\\
+    SRKL & 54.28 & 24.32 & 15.79 & 28.63 & 19.87 & 52.56 & \textbf{5.49} & 39.89\\
+    \textsc{Midas} & \textbf{31.39} & \textbf{44.60} & 20.69 & \textbf{33.39} & 12.92 & \textbf{60.15} & 6.80 & \textbf{44.50}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:c4-fgt} compares forgetting. \textsc{Midas} has the lowest $\mathrm{FGT}$ on MAVEN and the second lowest on ACE. Wherever another method forgets less, it ends with a much lower $\mathrm{Last}$: CSD on RAMS and SRKL on GENEVA lose little because they learn the new types less well. The same holds for relations: on FewRel GainLoRA (InfLoRA) has $\mathrm{FGT}=5.35$ with $\mathrm{Last}=62.34$, against $9.19$ and $69.80$ for \textsc{Midas}; on TACRED the lowest $\mathrm{FGT}$ is $9.76$ (TreeLoRA), $1.15$ points below \textsc{Midas}. \textsc{Midas} does not buy stability with plasticity.
+
+\subsection{Ablation}\label{sec:c4-ablation}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks}\label{tab:c4-abl}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{Trigger} & \multicolumn{2}{c}{Argument}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Setting & Last & Avg & Last & Avg\\
+    \midrule
+    \textsc{Midas} (full) & \textbf{60.15} & \textbf{64.70} & \textbf{33.98} & \textbf{36.21}\\
+    \midrule
+    \multicolumn{5}{l}{\textit{Removing a module}}\\
+    \quad $-$ verified pseudo-labelling & 52.06 & 61.98 & 27.92 & 34.03\\
+    \quad $-\mathcal{L}_{\mathrm{SD}}$ & 57.70 & 62.47 & 33.21 & 34.06\\
+    \quad $-\mathcal{L}_{\mathrm{KD}}$ & 51.35 & 62.06 & 28.41 & 34.69\\
+    \quad $-\mathcal{L}_{\mathrm{span}}$ & 50.62 & 60.78 & 27.67 & 34.42\\
+    \midrule
+    \multicolumn{5}{l}{\textit{Pseudo-label filter}}\\
+    \quad Unfiltered & 50.14 & 57.02 & 26.72 & 31.07\\
+    \quad Grounding only & 55.46 & 60.75 & 31.83 & 33.87\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:c4-abl} removes the modules one at a time on ACE. All contribute. The largest losses in the final trigger F1 are those without span-level distillation ($9.53$ points), without token-level distillation ($8.80$) and without pseudo-labels ($8.09$); they are of similar size, which shows that repairing the targets and protecting the representation are both necessary and that neither replaces the other. Self-distillation contributes $2.45$ points. Its weight has a monotone effect in the range tested: $57.70$, $58.92$ and $60.15$ for $\lambda_{\mathrm{SD}}=0$, $0.3$ and $1$.
+
+The lower part of the table concerns the verification. Pseudo-labels without any filter are \emph{harmful}: with $50.14$ they fall below the model without pseudo-labels ($52.06$). Grounding alone raises the score to $55.46$, and the confidence check does the rest. Table~\ref{tab:c4-q} shows the trade-off behind the threshold. A strict threshold ($q=30$) gives a precision of $82\%$ but recovers a quarter of the stripped records; at $q=100$ the precision is $55\%$ and the trigger F1 falls by $4.69$ points. Precision is paramount, as argued, but not at the price of recovering next to nothing.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records}\label{tab:c4-q}
+  \begin{tabular}{c cc cc}
+    \toprule
+    $q$ & Trigger & Argument & Precision & Recall\\
+    \midrule
+    30 & 58.12 & 32.15 & 82.37 & 23.64\\
+    50 & 59.24 & 33.06 & 75.28 & 34.46\\
+    80 & \textbf{60.15} & \textbf{33.98} & 70.63 & 55.71\\
+    100 & 55.46 & 31.83 & 55.18 & 60.37\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Role of the memory}\label{sec:c4-memory}
+The memory used so far is annotated with all the seen labels, and is hence an unstripped source of supervision. Table~\ref{tab:c4-memory} removes it. The LoRA methods collapse to about $24$ points, which shows how much of their performance rests on these few inputs. \textsc{Midas} retains $51.47$, nearly as much as they have \emph{with} the memory: pseudo-labels and distillation together with the previous model supervise the old labels even when no old input is available. The method is thus useful in situations where storing data is prohibited.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label}\label{tab:c4-memory}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{$m=0$} & \multicolumn{2}{c}{$m=10$}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Method & Last & Avg & Last & Avg\\
+    \midrule
+    IncLoRA & 23.59 & 38.63 & 51.95 & 60.61\\
+    O-LoRA & 24.84 & 39.56 & 51.68 & 60.58\\
+    TreeLoRA & 24.66 & 39.50 & 53.22 & 61.06\\
+    \textsc{Midas} & \textbf{51.47} & \textbf{61.27} & \textbf{60.15} & \textbf{64.70}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Combination, other models and cost}\label{sec:c4-backbones}
+
+\paragraph{Combination with continual LoRA.} \textsc{Midas} changes the training signal, whereas the continual LoRA methods change the parametrisation, so that the two can be combined (Table~\ref{tab:c4-integr}). Added to IncLoRA, O-LoRA and TreeLoRA, the losses of \textsc{Midas} improve the final event F1 on ACE by $6.61$ to $7.93$ points and the argument F1 by $4.13$ to $4.81$. The three results are then practically equal, which indicates that the signal matters more than the parametrisation.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{\textsc{Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task}\label{tab:c4-integr}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{Trigger} & \multicolumn{2}{c}{Argument}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Method & Base & + \textsc{Midas} & Base & + \textsc{Midas}\\
+    \midrule
+    IncLoRA & 51.95 & 59.88 (+7.93) & 29.21 & 33.88 (+4.67)\\
+    O-LoRA & 51.68 & 59.56 (+7.88) & 28.68 & 33.49 (+4.81)\\
+    TreeLoRA & 53.22 & 59.83 (+6.61) & 29.23 & 33.36 (+4.13)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Other language models.} Table~\ref{tab:c4-backbones} repeats the experiment on GENEVA with two other model families and unchanged hyperparameters. \textsc{Midas} is the best in all columns: in the final trigger F1 by $3.28$ points with Llama and $3.22$ with Gemma.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm{FGT}$) and argument classification F1 after the last task}\label{tab:c4-backbones}
+  \small
+  \begin{tabular}{l cccc}
+    \toprule
+    Method & Trigger Last & Trigger Avg & $\mathrm{FGT}$ & Argument Last\\
+    \midrule
+    \multicolumn{5}{l}{\textit{Llama-3.2-1B-Instruct}}\\
+    IncLoRA & 44.59 & 54.54 & 22.43 & 26.64\\
+    MIGU & 41.43 & 54.27 & 28.48 & 21.63\\
+    DistiLLM & 42.47 & 52.50 & 8.50 & 24.23\\
+    AMiD & 44.45 & 53.46 & 11.85 & 25.94\\
+    \textsc{Midas} & \textbf{47.87} & \textbf{55.65} & \textbf{5.91} & \textbf{27.54}\\
+    \midrule
+    \multicolumn{5}{l}{\textit{Gemma-3-1b-it}}\\
+    IncLoRA & 40.07 & 50.54 & 22.42 & 24.14\\
+    MIGU & 40.80 & 53.15 & 25.68 & 24.27\\
+    DistiLLM & 40.27 & 49.21 & 7.82 & 23.00\\
+    AMiD & 41.92 & 50.29 & 11.20 & 24.64\\
+    \textsc{Midas} & \textbf{45.14} & \textbf{55.35} & \textbf{5.59} & \textbf{26.16}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Cost.} An update of $32$ examples takes $16.2$\,s on GENEVA and $14.9$\,s on TACRED on one NVIDIA B200, compared with $1.10$ and $0.97$\,s for IncLoRA and $2.44$ and $2.16$\,s for the slowest competitor, GainLoRA (InfLoRA). Sampling the responses is responsible for almost all of it: without self-distillation the times are $2.41$ and $2.06$\,s, at the cost of the $2.45$ points reported above. When training time is critical, the version without self-distillation is a reasonable choice. Inference is not affected.
+
+%% ==========================================================================================
+\section{Distillation between different language models}\label{sec:c4-eventkd}
+
+In \textsc{Midas} the teacher is the model's own past. Two further works of the author examine distillation from a \emph{different} and larger model, in the static setting. They support the choices made above and supply the step that precedes continual updating, the construction of the small extractor that is to be updated.
+
+\subsection{Structure of events}\label{sec:c4-eventkd2}
+The span loss~\eqref{eq:c4-span} only needs spans that correspond to each other in teacher and student. \textsc{EventKD} \pubref{eventkd}, from which it was adapted, distils a fine-tuned LLM of four billion parameters (Qwen3-4B) into a small one (Qwen3-0.6B) for the extraction of events, with a token-level divergence and the alignment of pairwise span distances at selected layers.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{\textsc{EventKD}: F1 (\%) of the student trained alone, of the student distilled and of the teacher, for two families of models (source: \pubref{eventkd})}\label{tab:c4-eventkd}
+  \begin{tabular}{l ccc cc}
+    \toprule
+    & \multicolumn{3}{c}{Trigger} & \multicolumn{2}{c}{Argument}\\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-6}
+    Model & ACE & MAVEN & GENEVA & ACE & GENEVA\\
+    \midrule
+    \multicolumn{6}{l}{\textit{Qwen3-4B to Qwen3-0.6B}}\\
+    Student alone & 60.57 & 57.11 & 43.08 & 31.34 & 23.57\\
+    \textsc{EventKD} & \textbf{67.12} & \textbf{62.17} & \textbf{55.27} & \textbf{43.46} & \textbf{37.08}\\
+    Teacher & 72.31 & 62.49 & 63.46 & 46.45 & 45.57\\
+    \midrule
+    \multicolumn{6}{l}{\textit{Llama-3-8B to Llama-3.2-1B}}\\
+    Student alone & 66.30 & 61.10 & 52.64 & 38.00 & 31.29\\
+    \textsc{EventKD} & \textbf{72.75} & \textbf{63.05} & \textbf{66.30} & \textbf{46.84} & \textbf{42.74}\\
+    Teacher & 77.23 & 63.35 & 70.60 & 52.46 & 47.27\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:c4-eventkd} shows that the student recovers a large part of the distance to its teacher. The span loss on its own adds $2.25$ points for triggers and $5.32$ for arguments on ACE to what a token-level loss achieves, and $2.61$ and $3.48$ on GENEVA. Arguments, which depend most on the relations among fields, profit more, in agreement with the ablation of Section~\ref{sec:c4-ablation}. On ACE the Qwen student keeps $93\%$ of the F1 of the teacher with $6.7$ times fewer parameters and $1.74$ times the throughput.
+
+\subsection{Different vocabularies}\label{sec:c4-discord}
+The layers of the student and the teacher could be matched above because both belong to one family and share a tokeniser. If they do not, their outputs have different lengths and their vocabularies are different, and divergences between token distributions are not defined. \textsc{Discord} \pubref{discord} treats the case with the tool that Chapter~\ref{ch:two} used for a similar mismatch, optimal transport. The tokens of the two outputs form two discrete distributions with uniform weights, the cost between two tokens is derived from a cross-attention between their representations after a learned projection, and the transport cost of whole sequences is minimised at the embedding and at the final layer. In addition, the teacher writes a chain of thought, and the student is aligned both with the corresponding outputs of the teacher and crosswise, its direct answers with the teacher's reasoned ones and conversely.
+
+On four instruction-following data sets, the average ROUGE score rises from $26.66$ for the strongest of the compared methods, DSKD, to $27.48$ when Qwen1.5-1.8B is distilled into GPT2-120M, and from $29.69$ to $31.38$ when Mistral-7B is distilled into TinyLLaMA-1.1B. The tasks are general ones and no extraction task is among them, so the result supports the tool and not the extractor: it indicates that the teacher of an extractor need not come from the family of its student.
+
+\subsection{A pipeline for maintaining an extractor}\label{sec:c4-pipeline}
+Taken together, the three works on distillation in this chapter say that a student profits when what it reproduces is the configuration of a record or of a whole sequence and not merely the next token, be the teacher a larger model, a model of another family, or the model of yesterday. In practice they suggest a chain for maintaining an extractor: take the knowledge from a large LLM, compress it into a deployable model, and update this model along the stream with \textsc{Midas}. The chain as a whole has not been evaluated.
+
+%% ==========================================================================================
+\section{Discussion}\label{sec:c4-discussion}
+
+\paragraph{Training signal and forgetting.} The common view attributes forgetting to interference among parameters. The results of this chapter qualify it for end-to-end extraction. Methods that reduce interference in the weights are, by and large, on the level of simple fine-tuning with replay, while repairing the signal gives gains of up to $15.9$ points; and where stripping is rare the gains are small. A prediction made from the analysis, that the benefit follows the frequency of stripping, was confirmed on the two extremes, MAVEN and FewRel.
+
+\paragraph{Events and relations.} Both tasks were treated with one formulation and one method, which the generative form makes natural. The difference in gain between them is due to the number of records per input and not to the task; RE corpora with many triples per sentence would be a more demanding test.
+
+\paragraph{Limitations.} The shares of omission and structural drift in the residual errors were not measured separately, so that the attribution of the gains to the two modes rests on the ablation and on identification scores. Pseudo-labels can only restore what the previous model can still write, and their errors may accumulate on long streams. The cost of sampled training is high. The models have at most about a billion parameters. String comparison does not distinguish repeated mentions of the same span.
+
+%% ==========================================================================================
+\section{Conclusions of the chapter}\label{sec:c4-summary}
+The chapter took continual extraction from the classification of given candidates to the generation of complete records by an LLM. It formulated the problem for events with arguments and for relations, and identified label stripping, the absence of old records from task-wise targets, as a cause of forgetting specific to this form: the training loss systematically favours lists without old records. \textsc{Midas} counters omission by verified pseudo-labels and by self-distillation on the model's own outputs, and structural drift by distillation restricted to old records, on tokens and on the geometry of fields. On six benchmarks it obtains the best final and average F1, with a margin of up to $15.9$ points, and keeps most of its performance without any memory.
+
+With this chapter the progression set out in the Introduction is complete: from sufficient to sparse data, and from given candidates to raw text. Three threads run through it. Old knowledge must be present in the training signal in sufficient density before any balancing or optimisation is of use: by generated representations, by composites, by pseudo-labels. Stability is sought where the estimates are reliable: flatness on current data, distillation on the old region. And what has to be preserved is less the value of a representation than its relations to others.

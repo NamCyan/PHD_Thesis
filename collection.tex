@@ -1,0 +1,99 @@
+%% Collection of published works of the dissertation, A4 printed on one side.
+%% Build: latexmk -xelatex collection.tex
+\documentclass{hustthesis}
+\usepackage{tabularx,pdfpages}
+\input{info}
+
+\newif\ifprintnotes \printnotestrue   % set \printnotesfalse for the official print (removes Notes)
+
+\begin{document}
+
+% ---- 1. Cover (Appendix 3)
+\begin{titlepage}
+\hustborder
+\centering
+{\large\bfseries \Ministry\par}
+{\large\bfseries \University\par}
+\vspace*{3cm}
+{\large\bfseries \ThesisAuthor\par}
+\vspace*{3.5cm}
+{\large\bfseries COLLECTION OF PUBLISHED WORKS\\OF THE DISSERTATION\par}
+\vspace*{1cm}
+{\large\bfseries \ThesisTitle\par}
+\vspace*{1.5cm}
+{\large\bfseries Major: \ThesisMajor\par}
+{\large\bfseries Code: \ThesisMajorCode\par}
+\vspace*{1cm}
+{\large\bfseries SCIENTIFIC SUPERVISORS:\par}
+\vspace*{0.3cm}
+{\large\bfseries 1.~\SupervisorA\par}
+\ifdefempty{\SupervisorB}{}{{\large\bfseries 2.~\SupervisorB\par}}
+\vfill
+{\large\bfseries \ThesisPlace\ $-$ \ThesisYear\par}
+\end{titlepage}
+
+% ---- 2. List of published works (right after the cover), with border
+\begin{titlepage}
+\hustborder
+\vspace*{1cm}
+\begin{center}{\large\bfseries LIST OF PUBLISHED WORKS OF THE DISSERTATION}\end{center}
+\vspace{0.5cm}
+\input{publications-list}
+\end{titlepage}
+
+% ---- 3. Information and scoring page (bind right after the list above)
+\begin{center}
+{\bfseries INFORMATION AND SCORING OF THE PUBLISHED WORKS\\OF THE DISSERTATION}
+\end{center}
+\small
+\noindent\textbf{I. Papers}\par\smallskip
+\noindent\begin{tabularx}{\textwidth}{@{}p{0.7cm}X p{2.1cm} p{2.4cm} p{2cm} p{1.7cm} p{1.2cm}@{}}
+\toprule
+No. & Title of the paper & Main author or co-author (*) & Journal / conference name & Type of journal / conference (**) & Publication date & Score (***) \\
+\midrule
+1 & & & & & & \\
+2 & & & & & & \\
+3 & & & & & & \\
+4 & & & & & & \\
+5 & & & & & & \\
+\ldots & & & & & & \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{Total score:}} & \\
+\bottomrule
+\end{tabularx}
+
+\bigskip
+\noindent\textbf{II. Research results and applications of science and technology registered and granted a national or international exclusive patent related to the results of the dissertation (if any):}\par\smallskip
+\noindent\begin{tabularx}{\textwidth}{@{}p{0.7cm}X p{2.4cm} p{1.6cm} p{1.6cm} p{1.5cm} p{1.5cm}@{}}
+\toprule
+No. & Title of the result, application of science and technology & Main author or co-author & \multicolumn{2}{c}{Type of patent} & Year registered \\
+\cmidrule(lr){4-5}
+ & & & National & International & \\
+\midrule
+1 & & & & & \\
+2 & & & & & \\
+\ldots & & & & & \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\ifprintnotes
+\bigskip\small
+\noindent\textbf{Notes:}\\
+(*) Main author is the first author or the sole corresponding author.\\
+(**) State the type and details of the journal/conference: international journal listed in ISI/Scopus; peer-reviewed international journal; domestic journal; international conference; regional conference; domestic conference \ldots\\
+(***) Maximum score assigned by the State Council of Professors at the time of publication (not divided by the number of authors). Record only works where the candidate is the main author and the score is 0.75 or higher.
+
+\medskip
+\noindent\textbf{Remark:} The candidate is responsible for the accuracy of the declared information. When printing this page, delete the Notes and Remark. Declare only works listed in the list of published works of the dissertation.
+\fi
+\normalsize
+
+% ---- 4. Body of the collection: for each work, in increasing chronological order, insert
+%        (a) cover of the journal / proceedings, (b) its table of contents, (c) the full paper.
+%        If not yet published: the full paper plus the editor's letter of acceptance.
+% \includepdf[pages=-]{papers/paper1-cover.pdf}
+% \includepdf[pages=-]{papers/paper1-toc.pdf}
+% \includepdf[pages=-]{papers/paper1-fulltext.pdf}
+
+\end{document}

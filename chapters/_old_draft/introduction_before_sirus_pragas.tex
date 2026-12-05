@@ -1,0 +1,143 @@
+\frontchapter{Introduction}
+
+\section*{1. Motivation}
+
+The continuous growth and evolution of textual information underscore the need for effective computational methods to extract, organize, and maintain structured knowledge from unstructured text. Information extraction (IE), a fundamental research area in natural language processing (NLP), addresses this demand by identifying semantic information from text and organizing it according to predefined extraction schemas. Two central tasks of IE are \emph{event detection} (ED), which identifies event mentions and determines their semantic types, and \emph{relation extraction} (RE), which identifies semantic relationships between entities. These tasks provide essential foundations for numerous downstream applications, including knowledge base construction, question answering, information retrieval, and automated knowledge discovery.
+Over the past decade, information extraction has undergone substantial advances, driven by the evolution of neural architectures, pre-trained language models, and, more recently, large language models (LLMs). Nevertheless, most existing approaches have been developed under a static learning paradigm, assuming that the extraction schema remains fixed and that annotated data for all target classes are available before training. Such assumptions are increasingly inadequate in dynamic environments, where information needs continuously evolve, new semantic categories emerge, and annotated data become available incrementally. For instance, an event extraction system may need to recognize previously unseen event types as real-world circumstances evolve, while a knowledge base may require new semantic relations as its domain and coverage expand. An effective extraction system must therefore be capable of continuously acquiring new knowledge without compromising its previously established capabilities.
+
+A straightforward solution is to retrain the extraction model on the accumulated training data whenever new classes are introduced. However, this approach incurs increasing computational and storage costs and may be infeasible when historical data are no longer accessible due to privacy, licensing, or resource constraints. These limitations motivate the adoption of \emph{continual learning} (CL), a learning paradigm in which models incrementally acquire knowledge from a sequence of tasks while retaining previously learned knowledge without unrestricted access to historical training data.
+The fundamental challenge of continual learning is \emph{catastrophic forgetting}, whereby learning new tasks substantially degrades performance on previously learned tasks. This phenomenon reflects the inherent tension between \emph{stability}, the ability to preserve existing knowledge, and \emph{plasticity}, the ability to acquire new knowledge. In information extraction, achieving an appropriate balance between these two properties is particularly challenging because of evolving semantic schemas, imbalanced class distributions, semantic similarities among classes, and limited annotation availability.
+
+Existing continual information extraction approaches have predominantly adopted memory-based learning, in which a small collection of historical examples is retained and replayed alongside current-task data. Knowledge distillation, representation regularization, and prototype-based learning are commonly incorporated into this paradigm to mitigate forgetting \cite{cao2020,yu2021,cui2021,zhao2022}. Although these approaches have demonstrated promising results, their effectiveness remains constrained by fundamental limitations concerning how learning objectives are optimized, how semantic knowledge is represented, and how supervision is constructed throughout sequential learning.
+
+This dissertation argues that addressing catastrophic forgetting in information extraction requires moving beyond the preservation of previously learned knowledge through memory rehearsal alone. It requires a systematic investigation of three interconnected aspects of the learning process: the coordination of competing learning objectives, the acquisition of reliable and discriminative representations, and the construction of knowledge-preserving training signals. From these perspectives, three major research gaps are identified.
+
+\paragraph{Research gap 1: Optimization of competing learning objectives.}
+
+Memory-based continual learning inherently involves multiple learning objectives associated with acquiring new knowledge, rehearsing previously learned classes, and preserving knowledge through distillation. Existing approaches typically integrate these objectives through fixed-weight summation. However, differences in gradient magnitudes and directions, together with the substantial imbalance between current-task and replay data, can result in undesirable interactions among objectives and undermine the balance between stability and plasticity.
+Multi-objective optimization (MOO) provides a principled alternative for coordinating competing learning objectives. Although recent studies have explored its application to continual learning, the effectiveness of conventional MOO strategies remains constrained by the sequential nature of the learning process. In particular, achieving a favorable compromise among currently available objectives does not necessarily ensure robustness to subsequent task updates. Moreover, existing continual IE approaches largely concentrate on task-specific representations, while the linguistic knowledge accessible through the pre-trained language modelling head remains relatively underutilized.
+\textit{These limitations reveal the need for a unified learning framework that jointly addresses objective imbalance, optimization stability, and the preservation of pre-trained linguistic knowledge. The central research problem is therefore not simply how to optimize multiple objectives simultaneously, but how to coordinate them in a manner that supports effective knowledge acquisition and long-term knowledge retention.}
+
+\paragraph{Research gap 2: Representation learning and optimization under data scarcity.}
+
+The challenges of continual information extraction become increasingly pronounced when newly introduced classes are accompanied by only a few annotated examples. In few-shot continual learning, models must acquire discriminative representations from severely limited supervision while retaining previous knowledge through an even smaller replay memory.
+Under these conditions, conventional representation learning approaches face several interconnected difficulties. Limited training examples increase the risk of overfitting, class representations estimated from sparse observations become unreliable, and semantically similar classes become increasingly difficult to distinguish. These problems are particularly significant in relation extraction, where different relations may share similar linguistic expressions and entity configurations.
+Existing approaches address these limitations through contrastive learning, prototype-based classification, knowledge distillation, and data augmentation \cite{qin2022,wang2023serial,chen2023,ma2024}. Nevertheless, their effectiveness remains constrained by the limited discriminative information available in sparse training data. Furthermore, although flatness-aware optimization has been associated with improved generalization and reduced forgetting \cite{foret2021,mirzadeh2020}, the reliability of such optimization under severely limited supervision remains an important concern.
+\textit{Consequently, there is a need to investigate representation learning and optimization jointly rather than treating data scarcity, semantic confusion, and catastrophic forgetting as isolated problems. In particular, how to derive more informative supervision from limited examples, preserve discriminative semantic structures, and adapt optimization strategies to the reliability of available data remains insufficiently addressed.}
+
+\paragraph{Research gap 3: Continual learning for end-to-end information extraction.}
+
+Existing research on continual IE has predominantly focused on classification-based formulations, where candidate event mentions or entity pairs are provided as input. Although these formulations have facilitated substantial progress in mitigating catastrophic forgetting, they do not fully capture the requirements of practical extraction systems, which must identify relevant information and construct structured records directly from raw text. Extending continual learning beyond candidate-based classification to end-to-end information extraction therefore represents an important research direction.
+Recent advances in LLMs offer a promising foundation for this transition. By formulating information extraction as conditional generation, LLMs enable the unified extraction of structured records and accommodate evolving semantic schemas without requiring task-specific architectural modifications. However, despite substantial progress in both generative IE and continual learning for LLMs, their intersection remains relatively underexplored.
+Beyond conventional catastrophic forgetting, end-to-end continual IE introduces distinctive challenges arising from the nature of its training supervision. In class-incremental settings, each task typically provides annotations only for newly introduced classes. Consequently, records associated with previously learned classes may occur in current-task inputs but remain absent from the corresponding training targets. This phenomenon, referred to in this dissertation as \emph{label stripping}, creates a fundamental conflict between learning from current-task supervision and preserving previously acquired extraction capabilities. Standard generative training may therefore actively reinforce the omission of previously learned records.
+Existing continual LLM adaptation methods primarily focus on parameter isolation, constrained optimization, and knowledge distillation, without explicitly addressing such systematic incompleteness in training supervision. Furthermore, techniques developed to mitigate analogous background shift problems in classification-based models cannot be directly transferred to generative extraction, where no explicit background class exists.
+\textit{These limitations highlight the need for a continual learning framework specifically designed for end-to-end information extraction. Such a framework must enable LLMs to continuously acquire new extraction capabilities while preserving both the identification and structured generation of previously learned information. In particular, understanding the mechanisms of forgetting in generative extraction and developing effective knowledge-preserving training signals under incomplete supervision constitute the central research challenges addressed in this dissertation.}
+\medskip
+
+The three research gaps reflect complementary dimensions of a common scientific problem: how to enable information extraction systems to continuously acquire and preserve semantic knowledge under evolving extraction schemas and constrained supervision.
+They also establish a progression towards increasingly challenging learning settings. The first investigates the optimization of competing objectives in conventional memory-based continual learning. The second extends this investigation to few-shot scenarios, where both representation learning and optimization are constrained by data scarcity. The third moves beyond candidate-based classification to end-to-end generative extraction, where the supervision itself becomes systematically incomplete.
+Accordingly, this dissertation addresses the following research questions:
+
+\begin{enumerate}
+  \item \textbf{RQ1:} How can competing learning objectives be effectively optimized in memory-based continual information extraction while preserving pre-trained linguistic knowledge and improving robustness to subsequent task updates?
+
+  \item \textbf{RQ2:} How can reliable and discriminative representations be learned under severe data scarcity, particularly for semantically similar classes, and how can optimization strategies be adapted to the reliability of few-shot training data?
+
+  \item \textbf{RQ3:} How can continual learning be effectively extended to end-to-end information extraction with large language models, and how can forgetting arising from systematically incomplete supervision be mitigated?
+\end{enumerate}
+
+By addressing these questions, the dissertation aims to establish a systematic approach to continual information extraction that advances knowledge acquisition and preservation through complementary innovations in learning objective optimization, representation learning, and supervision design.
+
+\section*{2. Scope of the research}
+
+\paragraph{Research object.}
+
+The research object of this dissertation is class-incremental continual learning for information extraction, focusing on event detection and relation extraction. The investigation encompasses both classification-based approaches using pre-trained language encoders and end-to-end generative approaches using decoder-only LLMs. In the generative setting, event detection is further extended to event extraction, including the identification of event arguments and their semantic roles.
+
+\paragraph{Research scope.}
+
+The dissertation investigates information extraction from English text at the sentence level and, where required by the extraction task, within multi-sentence contexts. The extraction schema evolves through a sequence of tasks, each introducing a disjoint set of new semantic classes. At inference time, the model must recognize all previously encountered classes without access to task identity.
+The investigation encompasses three representative learning settings:
+\textit{(1)} Continual event detection with sufficient annotated examples for newly introduced event types and limited access to historical training data;
+\textit{(2)} Few-shot continual relation extraction with severely limited annotations for new relations and a replay memory containing a single exemplar per relation;
+\textit{(3)} Continual generative information extraction with LLMs, encompassing end-to-end event and relation extraction under task-specific incomplete supervision.
+
+\section*{3. Contributions}
+
+This dissertation makes three principal contributions to continual information extraction, corresponding to the research questions identified above. These contributions provide complementary advances in learning objective optimization, representation learning, and knowledge-preserving supervision.
+
+\begin{enumerate}
+
+  \item \textbf{A unified multi-objective learning framework for continual information extraction.}
+
+  The first contribution establishes a multi-task learning formulation of memory-based continual information extraction, providing a unified perspective for investigating the interactions among its constituent learning objectives. Through systematic empirical analysis, the dissertation demonstrates that directly applying conventional MOO strategies can degrade continual learning performance and identifies two important contributing factors: the imbalance between current-task and replay data, and the limited ability of conventional objective aggregation to account for robustness to subsequent task updates.
+
+  Based on these findings, the dissertation proposes \textsc{Mozila} \pubref{mozila}, a unified framework that integrates multi-objective optimization with language model head preservation. The framework constructs synthetic representations of previously learned classes to mitigate objective imbalance and introduces sharpness-aware multi-objective optimization to improve knowledge retention. Furthermore, it exploits the linguistic knowledge accessible through the pre-trained language modelling head by introducing alignment objectives based on distributional divergence, mutual information, and optimal transport.
+
+  A systematic investigation of five MOO strategies provides insights into their applicability to sequential learning. Experimental results demonstrate that \textsc{Mozila} achieves the highest final F1 scores among the evaluated continual learning approaches across four event benchmarks, reducing the performance gap with joint training to within two percentage points on MAVEN.
+
+  This contribution advances the understanding of multi-objective optimization in continual learning and establishes a framework for coordinating competing learning objectives while preserving pre-trained linguistic knowledge. It is presented in Chapter~\ref{ch:two}.
+
+  \item \textbf{Discriminative representation learning and reliability-aware optimization for few-shot continual information extraction.}
+
+  The second contribution investigates the interconnected challenges of data scarcity, semantic confusion, and representation instability in few-shot continual learning. To address these challenges, the dissertation proposes \textsc{Pragas} \pubref{pragas}, a framework that enhances existing contrastive learning approaches through informative supervision construction and reliability-aware optimization.
+
+  The proposed \emph{Pairwise Augmentation} mechanism constructs composite training instances from pairs of examples belonging to different classes and introduces supervision at both the individual-class and class-pair levels. This mechanism enriches the available discriminative information without relying on external data generation, thereby improving the model's ability to distinguish semantically similar classes.
+
+  Furthermore, the dissertation investigates the limitations of conventional sharpness-aware minimization (SAM) under sparse supervision and identifies the unreliability of replay data as an important factor affecting its effectiveness. Based on this analysis, \emph{Guided SAM} is introduced to restrict sharpness-aware optimization to reliable training data and adapt the perturbation radius according to changes in the relational geometry of salient token representations.
+
+  Experimental results demonstrate improvements of $2.25$ to $8.38$ percentage points in average accuracy across two underlying few-shot continual relation extraction frameworks. The proposed approach remains effective with LLM-based encoders and demonstrates applicability to continual event detection. Complementary contributions investigate sample-independent mechanisms for distinguishing semantically similar relations through textual label descriptions \pubref{sirus} and fixed geometric structures for class prototypes \pubref{minion}.
+
+  This contribution advances few-shot continual learning by jointly addressing the informativeness of training supervision, the discriminability of learned representations, and the reliability of optimization under data scarcity. It is presented in Chapter~\ref{ch:three}.
+
+  \item \textbf{A knowledge-preserving learning framework for continual generative information extraction under incomplete supervision.}
+
+  The third contribution extends continual information extraction from candidate-based classification to end-to-end generation with LLMs. It establishes a formulation of \emph{continual generative information extraction} encompassing both event extraction, including event arguments, and relation extraction.
+
+  A central scientific contribution is the identification and systematic investigation of \emph{label stripping} as a source of forgetting in generative continual information extraction. The dissertation demonstrates that systematically incomplete training targets can introduce supervision that directly conflicts with the preservation of previously learned extraction capabilities. It further characterizes forgetting through two complementary phenomena: \emph{omission}, where previously learned records are no longer generated, and \emph{structural drift}, where the generated records deviate from previously acquired extraction behaviour.
+
+  To address these phenomena, the dissertation proposes \textsc{Midas} \pubref{midas}, a knowledge-preserving learning framework that reconstructs missing supervision through verified pseudo-labelling and mitigates omission through omission-aware on-policy self-distillation. The framework further addresses structural drift through distillation restricted to previously learned records, operating at both the token level and the level of relational structures among record fields.
+
+  Extensive experiments on four event and two relation benchmarks demonstrate that \textsc{Midas} achieves the highest final and average F1 scores among fourteen competing methods, with improvements of up to $15.9$ percentage points. Complementary contributions on structure-aware event knowledge distillation \pubref{eventkd} and cross-tokenizer knowledge distillation \pubref{discord} provide methodological foundations for the design of its distillation objectives.
+
+  This contribution advances continual information extraction beyond conventional classification-based formulations and establishes incomplete supervision as an important dimension of catastrophic forgetting in generative continual learning. It is presented in Chapter~\ref{ch:four}.
+
+\end{enumerate}
+
+Taken together, these contributions establish a coherent perspective on continual information extraction. Effective knowledge preservation depends not only on constraining model updates but also on ensuring that previously acquired knowledge is adequately represented in the training signals, that optimization accounts for the reliability of those signals, and that learned representations retain their discriminative semantic structures throughout sequential adaptation.
+
+\section*{5. Scientific and practical significance}
+
+\paragraph{Scientific significance.}
+
+This dissertation contributes to the theoretical and methodological understanding of continual learning for information extraction by investigating catastrophic forgetting from three complementary perspectives.
+
+From the optimization perspective, it clarifies the limitations of directly transferring conventional multi-objective and sharpness-aware optimization strategies to continual learning and develops mechanisms that account for the imbalance and reliability of sequential training data.
+
+From the representation learning perspective, it advances the understanding of the interactions among data scarcity, semantic confusion, and representation instability. The proposed approaches demonstrate how informative supervision and sample-independent semantic structures can improve class discrimination and knowledge retention under few-shot learning.
+
+From the supervision perspective, the dissertation identifies and investigates label stripping as a source of forgetting in continual generative information extraction. This finding extends the understanding of catastrophic forgetting beyond parameter interference by highlighting the role of inconsistencies between previously acquired knowledge and subsequently available supervision.
+
+Collectively, the proposed formulations, empirical findings, and methodological advances provide foundations for further research on continual information extraction, few-shot continual learning, and knowledge-preserving adaptation of large language models.
+
+\paragraph{Practical significance.}
+
+The proposed approaches support the development of adaptive information extraction systems capable of accommodating evolving information requirements without repeated access to complete historical datasets. This capability is particularly important in specialized and dynamic domains, where new semantic categories continuously emerge and annotated data are expensive or difficult to obtain.
+
+By improving knowledge retention under limited replay memory, enhancing learning from few annotated examples, and enabling continual adaptation of end-to-end LLM-based extractors, the dissertation provides methodological foundations for reducing dependence on historical training data and extensive annotation.
+
+Furthermore, the applicability of the proposed components across different extraction tasks and underlying model architectures supports their potential integration into existing information extraction frameworks. These advances contribute towards more adaptable and sustainable extraction systems that can continuously expand their capabilities while maintaining previously established functionality.
+
+\section*{6. Structure of the dissertation}
+
+Apart from the Introduction and Conclusions, the dissertation is organized into four chapters.
+
+\textbf{Chapter~\ref{ch:overview}} presents the theoretical and methodological foundations of the dissertation. It introduces information extraction and continual learning, establishes a unified formulation of continual information extraction, describes the evaluation benchmarks and metrics, and reviews existing research to identify the research gaps addressed in the subsequent chapters.
+
+\textbf{Chapter~\ref{ch:two}} addresses the first research question by investigating the optimization of competing learning objectives in memory-based continual information extraction. It presents \textsc{Mozila}, a unified framework integrating multi-objective optimization and language model head preservation.
+
+\textbf{Chapter~\ref{ch:three}} addresses the second research question by investigating representation learning and optimization under data scarcity. It presents \textsc{Pragas} for few-shot continual relation extraction, together with complementary approaches for distinguishing semantically similar classes.
+
+\textbf{Chapter~\ref{ch:four}} addresses the third research question by establishing the continual generative information extraction setting and investigating forgetting under incomplete supervision. It presents \textsc{Midas}, a knowledge-preserving learning framework for continual end-to-end extraction with LLMs, together with complementary contributions on knowledge distillation.
+
+The \textbf{Conclusions} summarize the principal findings and contributions of the dissertation, discuss its limitations, and outline directions for future research.

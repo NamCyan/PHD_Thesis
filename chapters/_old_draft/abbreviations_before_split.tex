@@ -1,0 +1,75 @@
+%% Every symbol and every abbreviation used in the dissertation must be listed here, with its meaning.
+%% Symbols: also explain the meaning and unit where it first appears in the text.
+\frontchapter{List of Symbols and Abbreviations}
+
+\newcommand\symlist[1]{{\renewcommand\arraystretch{1.12}\noindent\begin{tabular}{@{}p{3cm}@{\hspace{1em}}p{\dimexpr\textwidth-3cm-1em\relax}@{}}#1\end{tabular}\par}}
+
+\noindent\textbf{Symbols}\par\smallskip
+\symlist{
+$\mathcal{T}_t,\ T$ & Task $t$ of the stream; number of tasks \\
+$\mathcal{Y}_t,\ \mathcal{Y}_{\le t},\ \mathcal{Y}_{<t}$ & Labels introduced by task $t$; labels seen up to and including task $t$; labels seen before task $t$ \\
+$\mathcal{D}_t,\ \mathcal{M}_{<t}$ & Data of task $t$; memory of examples of the tasks before $t$ \\
+$m$ & Number of examples stored per label \\
+$N,\ K$ & Number of relations per task, number of examples per relation ($N$-way $K$-shot) \\
+$x,\ y$ & Input and its label; in Chapter~\ref{ch:four}, $y$ is the complete annotation (set of records) of $x$ \\
+$f_\theta,\ \theta,\ \theta_t$ & Encoder; model parameters; parameters after task $t$ \\
+$\mathbf{u}_j,\ \mathbf{h}_x$ & Contextual vector of token $j$; representation of the instance $x$ \\
+$p_\theta(\cdot\mid x)$ & Distribution predicted by the model \\
+$\mathcal{L}_{\bullet},\ \lambda_{\bullet}$ & Loss function; weight of a loss \\
+$\nu$ & Weight of the \texttt{NA} class \\
+$\mathcal{I},\ \mathcal{I}_{\mathrm{cur}}$ & Index set of the objectives; objectives of the current task \\
+$\mathbf{g}_i,\ w_i,\ \mathcal{A}$ & Gradient of objective $i$, its weight, aggregation rule \\
+$\rho,\ \boldsymbol{\epsilon}$ & Radius and perturbation of sharpness-aware minimisation \\
+$\eta,\ \kappa,\ \tau$ & Learning rate, weight decay, temperature \\
+$\Delta^{n}$ & Probability simplex with $n$ entries \\
+$s_{\mathbf{M}}(\cdot,\cdot)$ & Sinkhorn distance with cost matrix $\mathbf{M}$ \\
+$\operatorname{KL}(p\,\|\,q)$ & Kullback--Leibler divergence \\
+}
+\symlist{
+$\mathrm{GM}_c,\ r,\ g$ & Generative model of type $c$; ratio of synthetic to stored vectors; number of mixture components \\
+$\mathcal{D}_{\mathrm{aug}},\ \mathcal{P}$ & Composite instances and admissible pairs \\
+$d_{\cos},\ \mu_{\mathrm{ML}}$ & Cosine dissimilarity; margin of the margin loss \\
+$\Delta_{\mathrm{D}},\ \Delta_{\mathrm{A}},\ \Delta_{\mathrm{SD}}$ & Distance part, angle part and total of the Salient Distillation score \\
+$\mathcal{S},\ k_{\mathrm{s}}$ & Set of salient tokens and its size \\
+$z,\ \mathrm{lab}(z),\ \mathrm{anc}(z)$ & Record, its label, its anchor \\
+$y_t,\ \tilde y$ & Task-wise target; target repaired by pseudo-labels \\
+$\mathcal{V}_t(x),\ q$ & Verified pseudo-labels; percentage of candidates retained \\
+$\bar\theta,\ \beta$ & Parameters of the moving-average teacher; its momentum \\
+$M_j$ & Omission mask at position $j$ (the bold $\mathbf{M}$ is a cost matrix) \\
+$\mathcal{A}^{\mathrm{old}}$ & Old region of a response \\
+$a_{j,i},\ A_j$ & Score on the labels of task $i$ after task $j$; score on all labels seen after task $j$ \\
+$\mathrm{Last},\ \mathrm{Avg},\ F$ & Final score, average score, average forgetting \\
+}
+
+\clearpage
+\noindent\textbf{Abbreviations}\par\smallskip
+\symlist{
+ASAM & Adaptive Sharpness-Aware Minimisation \\
+CED & Continual Event Detection \\
+CEE & Continual Event Extraction \\
+CGIE & Continual Generative Information Extraction \\
+CL & Continual Learning \\
+CRE & Continual Relation Extraction \\
+ED & Event Detection \\
+EMA & Exponential Moving Average \\
+FCRE & Few-shot Continual Relation Extraction \\
+GMM & Gaussian Mixture Model \\
+IE & Information Extraction \\
+KD & Knowledge Distillation \\
+KT & Knowledge Transfer \\
+LLM & Large Language Model \\
+LMH, LMHP & Language-Modelling Head, Language Model Head Preservation \\
+LoRA & Low-Rank Adaptation \\
+MLP & Multi-Layer Perceptron \\
+MOO & Multi-Objective Optimisation \\
+NA & Not Any (no event or no relation) \\
+OT & Optimal Transport \\
+PairAug & Pairwise Augmentation \\
+RE & Relation Extraction \\
+SAM & Sharpness-Aware Minimisation \\
+SaMOO & Sharpness-Aware Multi-Objective Optimisation \\
+SER & Semantic Error Rate \\
+SR & Synthetic Representations \\
+TRAM & Trust-Region-Aware Minimisation \\
+VAE, cVAE & (Conditional) Variational Autoencoder \\
+}

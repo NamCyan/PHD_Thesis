@@ -1,0 +1,4 @@
+[0] Config.pm:328> INFO - This is Biber 2.21
+[0] Config.pm:331> INFO - Logfile is 'summary.blg'
+[40] biber-darwin:342> INFO - === Thu Dec  3, 2026, 18:00:04
+[49] Biber.pm:421> INFO - Reading 'summary.bcf'
