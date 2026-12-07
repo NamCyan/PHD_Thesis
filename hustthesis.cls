@@ -18,7 +18,7 @@
 \RequirePackage{amsmath,amsthm}
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}[chapter]
-\RequirePackage{graphicx,booktabs,array,indentfirst,multirow}
+\RequirePackage{graphicx,booktabs,array,indentfirst,multirow,adjustbox}
 \RequirePackage{enumitem}
 \RequirePackage[english]{babel}
 \RequirePackage{csquotes}

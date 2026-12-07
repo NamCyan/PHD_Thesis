@@ -1,8 +1,12 @@
 %% Chapter 3: representation learning and separation of similar labels under sparse data (main papers: Sirus, Pragas; final framework Sirus + Pragas; supporting: Minion).
 %% Background, notation and related work are in Chapter 1 and are not repeated here.
+\chapter{Discriminative Representation Learning and Optimization for Few-Shot Continual IE}\label{ch:three}
+
 \chapter{Representation Learning and Separation of Similar Labels under Sparse Data}\label{ch:three}
 
-The previous chapter assumed enough data per label to fit a generator and to trust the gradients of the new task. This chapter gives up the assumption and addresses the second problem of the dissertation. Three questions are asked. How can the supervision available for a label be enriched when only a few examples exist? Does sharpness-aware minimisation, which proved useful in Chapter~\ref{ch:two}, survive when a label is replayed through a single exemplar, and if it does not, how should it be changed? How can labels of close meaning be kept apart in the representation space across tasks? The answer is given in two steps. \textsc{Sirus} \pubref{sirus} identifies similar labels from their descriptions and separates them explicitly. \textsc{Pragas} \pubref{pragas} then enriches the supervision and stabilises the optimisation, and can be attached to \textsc{Sirus} as well as to other contrastive frameworks. Their combination, \textsc{Sirus}\,+\,\textsc{Pragas}, is the final framework of the chapter.
+Building upon the findings of the previous chapter, this chapter extends the investigation of continual information extraction to scenarios characterized by severe data scarcity. When only a few annotated examples are available for newly introduced classes and historical knowledge is retained through a single exemplar per class, learning discriminative representations and obtaining reliable gradient estimates become increasingly challenging. These challenges are particularly pronounced for semantically similar classes, whose distinguishing features are difficult to capture from limited supervision.
+
+To address the second research question of the dissertation, this chapter investigates discriminative representation learning and reliability-aware optimization in the context of few-shot continual relation extraction. First, \textsc{Sirus} \pubref{sirus} exploits semantic information from relation descriptions to identify groups of similar relations and explicitly enhance their separation in the representation space. Subsequently, \textsc{Pragas} \pubref{pragas} introduces pairwise augmentation to enrich discriminative supervision and guided sharpness-aware optimization to account for the reliability of sparse training data. While \textsc{Pragas} can be integrated into existing contrastive learning frameworks, its combination with \textsc{Sirus} provides a unified approach to learning and preserving discriminative representations under limited supervision.
 
 %% ==========================================================================================
 \section{Introduction}\label{sec:c3-intro}
@@ -32,7 +36,7 @@ The contributions of the chapter are as follows.
 The methods of this chapter follow the formulation of Section~\ref{sec:c1-cre} with $m=1$ and share the input representation and the contrastive backbone described here.
 
 \subsection{Representation of an instance}\label{sec:c3-input}
-The representation is read at a mask token. The input is completed by a template that combines the sentence, its two entities and learnable tokens $[v_k]$ (realised by unused vocabulary items),
+The representation is read at a mask token \ref{eq:c1-re-prompt}. The input is completed by a template that combines the sentence, its two entities and learnable tokens $[v_k]$ (realised by unused vocabulary items),
 \begin{equation}\label{eq:c3-template}
   \mathcal{F}(x)=x\;[v_{0:n_0-1}]\;e_{\mathrm{h}}\;[v_{n_0:n_1-1}]\;\texttt{[MASK]}\;[v_{n_1:n_2-1}]\;e_{\mathrm{t}}\;[v_{n_2:n_3-1}],
 \end{equation}

@@ -423,7 +423,7 @@ The memory used so far is annotated with all the seen labels, and is hence an un
 %% ==========================================================================================
 \section{Distillation between different language models}\label{sec:c4-eventkd}
 
-In \textsc{Midas} the teacher is the model's own past. Two further works of the author examine distillation from a \emph{different} and larger model, in the static setting. They support the choices made above and supply the step that precedes continual updating, the construction of the small extractor that is to be updated.
+In \textsc{Midas} the teacher is the model's own past. Two of our further works examine distillation from a \emph{different} and larger model, in the static setting. They support the choices made above and supply the step that precedes continual updating, the construction of the small extractor that is to be updated.
 
 \subsection{Structure of events}\label{sec:c4-eventkd2}
 The span loss~\eqref{eq:c4-span} only needs spans that correspond to each other in teacher and student. \textsc{EventKD} \pubref{eventkd}, from which it was adapted, distils a fine-tuned LLM of four billion parameters (Qwen3-4B) into a small one (Qwen3-0.6B) for the extraction of events, with a token-level divergence and the alignment of pairwise span distances at selected layers.

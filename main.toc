@@ -4,7 +4,7 @@
 \contentsline {chapter}{List of Symbols}{vii}{section*.6}%
 \contentsline {chapter}{List of Abbreviations}{viii}{section*.8}%
 \contentsline {chapter}{List of Tables}{ix}{section*.10}%
-\contentsline {chapter}{List of Figures}{xi}{section*.12}%
+\contentsline {chapter}{List of Figures}{xii}{section*.12}%
 \contentsline {chapter}{Introduction}{1}{section*.14}%
 \contentsline {paragraph}{Research gap 1: Optimization of competing learning objectives.}{2}{paragraph*.16}%
 \contentsline {paragraph}{Research gap 2: Representation learning and optimization under data scarcity.}{3}{paragraph*.17}%
@@ -40,136 +40,137 @@
 \contentsline {paragraph}{Multi-objective optimization in continual learning.}{26}{paragraph*.31}%
 \contentsline {paragraph}{Learning under data scarcity and semantic similarity.}{27}{paragraph*.32}%
 \contentsline {paragraph}{Continual information extraction with LLMs.}{27}{paragraph*.33}%
-\contentsline {section}{\numberline {1.6}Conclusions of the chapter}{27}{section.1.6}%
-\contentsline {chapter}{\numberline {2}Multi-Task Learning for Continual Information Extraction}{28}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Introduction}{28}{section.2.1}%
-\contentsline {paragraph}{Relation to earlier work.}{29}{paragraph*.34}%
-\contentsline {section}{\numberline {2.2}Memory-based continual extraction as multi-task learning}{29}{section.2.2}%
-\contentsline {subsection}{\numberline {2.2.1}The objectives}{29}{subsection.2.2.1}%
-\contentsline {subsection}{\numberline {2.2.2}Multi-objective optimisation}{30}{subsection.2.2.2}%
-\contentsline {subsection}{\numberline {2.2.3}Relations and events}{31}{subsection.2.2.3}%
-\contentsline {section}{\numberline {2.3}The Mozila framework}{31}{section.2.3}%
-\contentsline {subsection}{\numberline {2.3.1}Overview}{31}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}Language model head preservation}{32}{subsection.2.3.2}%
-\contentsline {paragraph}{Projection and KL divergence.}{32}{paragraph*.36}%
-\contentsline {paragraph}{Mutual information.}{33}{paragraph*.37}%
-\contentsline {paragraph}{Optimal transport.}{33}{paragraph*.38}%
-\contentsline {subsection}{\numberline {2.3.3}Sharpness-aware multi-objective optimisation}{34}{subsection.2.3.3}%
-\contentsline {subsubsection}{\numberline {2.3.3.1}Direct aggregation fails}{34}{subsubsection.2.3.3.1}%
-\contentsline {subsubsection}{\numberline {2.3.3.2}Flat minima and sharpness-aware minimisation}{34}{subsubsection.2.3.3.2}%
-\contentsline {subsubsection}{\numberline {2.3.3.3}Flatness as the criterion}{35}{subsubsection.2.3.3.3}%
-\contentsline {subsubsection}{\numberline {2.3.3.4}Selective perturbation}{35}{subsubsection.2.3.3.4}%
-\contentsline {subsection}{\numberline {2.3.4}Synthetic representations}{35}{subsection.2.3.4}%
-\contentsline {subsection}{\numberline {2.3.5}Training procedure}{36}{subsection.2.3.5}%
-\contentsline {section}{\numberline {2.4}Experiments}{37}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Settings}{37}{subsection.2.4.1}%
-\contentsline {paragraph}{Compared methods.}{37}{paragraph*.43}%
-\contentsline {paragraph}{Implementation.}{38}{paragraph*.44}%
-\contentsline {subsection}{\numberline {2.4.2}Comparison with existing methods}{38}{subsection.2.4.2}%
-\contentsline {paragraph}{Significance.}{39}{paragraph*.47}%
-\contentsline {subsection}{\numberline {2.4.3}Effect of the modules}{40}{subsection.2.4.3}%
-\contentsline {paragraph}{Head preservation and synthetic representations.}{40}{paragraph*.48}%
-\contentsline {paragraph}{Aggregation, generation and flatness.}{40}{paragraph*.49}%
-\contentsline {paragraph}{Aggregation rules.}{40}{paragraph*.51}%
-\contentsline {paragraph}{Alignment losses.}{41}{paragraph*.53}%
-\contentsline {paragraph}{Sensitivity.}{42}{paragraph*.55}%
-\contentsline {subsection}{\numberline {2.4.4}Analysis of the synthetic representations}{42}{subsection.2.4.4}%
-\contentsline {paragraph}{Generative model.}{42}{paragraph*.56}%
-\contentsline {paragraph}{Amount and complexity.}{42}{paragraph*.59}%
-\contentsline {subsection}{\numberline {2.4.5}Forgetting and cost}{43}{subsection.2.4.5}%
-\contentsline {subsection}{\numberline {2.4.6}Error analysis}{44}{subsection.2.4.6}%
-\contentsline {paragraph}{Triggers taken for background.}{44}{paragraph*.63}%
-\contentsline {paragraph}{Types of similar meaning.}{44}{paragraph*.64}%
-\contentsline {paragraph}{Does head preservation blur fine distinctions?}{44}{paragraph*.65}%
-\contentsline {section}{\numberline {2.5}Discussion}{45}{section.2.5}%
-\contentsline {paragraph}{Multi-task learning in a stream.}{45}{paragraph*.67}%
-\contentsline {paragraph}{Events and relations.}{45}{paragraph*.68}%
-\contentsline {paragraph}{Limitations.}{45}{paragraph*.69}%
-\contentsline {section}{\numberline {2.6}Conclusions of the chapter}{46}{section.2.6}%
-\contentsline {chapter}{\numberline {3}Representation Learning and Separation of Similar Labels under Sparse Data}{47}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Introduction}{47}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Preliminaries}{49}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}Representation of an instance}{49}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}Contrastive prompt learning}{49}{subsection.3.2.2}%
-\contentsline {section}{\numberline {3.3}Separating similar labels with relation descriptions}{49}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}Clusters of similar relations}{49}{subsection.3.3.1}%
-\contentsline {subsection}{\numberline {3.3.2}Effect on similar relations}{50}{subsection.3.3.2}%
-\contentsline {section}{\numberline {3.4}Pairwise augmentation}{51}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Construction of pairs}{52}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}Supervision in two label spaces}{52}{subsection.3.4.2}%
-\contentsline {paragraph}{Single labels.}{52}{paragraph*.73}%
-\contentsline {paragraph}{Pairs of labels.}{52}{paragraph*.74}%
-\contentsline {section}{\numberline {3.5}Guided sharpness-aware minimisation}{53}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Sharpness-aware minimisation under sparsity}{53}{subsection.3.5.1}%
-\contentsline {subsection}{\numberline {3.5.2}Salient distillation}{54}{subsection.3.5.2}%
-\contentsline {paragraph}{Salient tokens.}{54}{paragraph*.77}%
-\contentsline {paragraph}{Relational drift.}{54}{paragraph*.78}%
-\contentsline {subsection}{\numberline {3.5.3}Adaptive radius}{55}{subsection.3.5.3}%
-\contentsline {section}{\numberline {3.6}Experiments}{55}{section.3.6}%
-\contentsline {subsection}{\numberline {3.6.1}Settings}{55}{subsection.3.6.1}%
-\contentsline {paragraph}{Streams.}{55}{paragraph*.79}%
-\contentsline {paragraph}{Compared methods.}{56}{paragraph*.80}%
-\contentsline {paragraph}{Encoders and hyperparameters.}{56}{paragraph*.81}%
-\contentsline {subsection}{\numberline {3.6.2}Comparison with existing methods}{56}{subsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.6.3}Contribution of the components}{58}{subsection.3.6.3}%
-\contentsline {subsubsection}{\numberline {3.6.3.1}Structure or quantity?}{58}{subsubsection.3.6.3.1}%
-\contentsline {subsubsection}{\numberline {3.6.3.2}The two losses}{58}{subsubsection.3.6.3.2}%
-\contentsline {subsection}{\numberline {3.6.4}Analysis of the optimiser}{59}{subsection.3.6.4}%
-\contentsline {paragraph}{Other variants of SAM.}{59}{paragraph*.87}%
-\contentsline {paragraph}{Sensitivity.}{59}{paragraph*.89}%
-\contentsline {subsection}{\numberline {3.6.5}Forgetting and cost}{60}{subsection.3.6.5}%
-\contentsline {subsection}{\numberline {3.6.6}Stronger encoders}{61}{subsection.3.6.6}%
-\contentsline {subsection}{\numberline {3.6.7}Transfer to event detection}{62}{subsection.3.6.7}%
-\contentsline {section}{\numberline {3.7}Discussion}{63}{section.3.7}%
-\contentsline {paragraph}{Two ways of enriching the memory.}{63}{paragraph*.97}%
-\contentsline {paragraph}{Flatness.}{63}{paragraph*.98}%
-\contentsline {paragraph}{Similar labels and sparse supervision.}{63}{paragraph*.99}%
-\contentsline {paragraph}{Limitations.}{63}{paragraph*.100}%
-\contentsline {section}{\numberline {3.8}Conclusions of the chapter}{64}{section.3.8}%
-\contentsline {chapter}{\numberline {4}Continual End-to-End Information Extraction with Large Language Models and Distillation}{65}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Introduction}{65}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Continual generative information extraction}{66}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Records and targets}{66}{subsection.4.2.1}%
-\contentsline {subsection}{\numberline {4.2.2}Measures}{67}{subsection.4.2.2}%
-\contentsline {section}{\numberline {4.3}Analysis of label stripping}{67}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Effect on a classifier}{67}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}Effect on a generator}{68}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Extent of the phenomenon}{68}{subsection.4.3.3}%
-\contentsline {section}{\numberline {4.4}The Midas framework}{69}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Overview}{69}{subsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.4.2}Verified pseudo-labelling}{69}{subsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.4.3}Self-distillation on sampled outputs with an omission mask}{70}{subsection.4.4.3}%
-\contentsline {paragraph}{Omission mask.}{71}{paragraph*.104}%
-\contentsline {subsection}{\numberline {4.4.4}Structure-preserving distillation}{71}{subsection.4.4.4}%
-\contentsline {paragraph}{Token level.}{71}{paragraph*.105}%
-\contentsline {paragraph}{Span level.}{72}{paragraph*.106}%
-\contentsline {subsection}{\numberline {4.4.5}Training procedure}{72}{subsection.4.4.5}%
-\contentsline {section}{\numberline {4.5}Experiments}{73}{section.4.5}%
-\contentsline {subsection}{\numberline {4.5.1}Settings}{73}{subsection.4.5.1}%
-\contentsline {paragraph}{Streams.}{73}{paragraph*.107}%
-\contentsline {paragraph}{Compared methods.}{74}{paragraph*.108}%
-\contentsline {paragraph}{Implementation.}{74}{paragraph*.109}%
-\contentsline {subsection}{\numberline {4.5.2}Classification of events and arguments}{74}{subsection.4.5.2}%
-\contentsline {subsection}{\numberline {4.5.3}Identification}{75}{subsection.4.5.3}%
-\contentsline {subsection}{\numberline {4.5.4}Relation extraction}{76}{subsection.4.5.4}%
-\contentsline {subsection}{\numberline {4.5.5}Forgetting}{76}{subsection.4.5.5}%
-\contentsline {subsection}{\numberline {4.5.6}Ablation}{77}{subsection.4.5.6}%
-\contentsline {subsection}{\numberline {4.5.7}Role of the memory}{78}{subsection.4.5.7}%
-\contentsline {subsection}{\numberline {4.5.8}Combination, other models and cost}{78}{subsection.4.5.8}%
-\contentsline {paragraph}{Combination with continual LoRA.}{78}{paragraph*.118}%
-\contentsline {paragraph}{Other language models.}{79}{paragraph*.120}%
-\contentsline {paragraph}{Cost.}{79}{paragraph*.122}%
-\contentsline {section}{\numberline {4.6}Distillation between different language models}{79}{section.4.6}%
-\contentsline {subsection}{\numberline {4.6.1}Structure of events}{80}{subsection.4.6.1}%
-\contentsline {subsection}{\numberline {4.6.2}Different vocabularies}{80}{subsection.4.6.2}%
-\contentsline {subsection}{\numberline {4.6.3}A pipeline for maintaining an extractor}{81}{subsection.4.6.3}%
-\contentsline {section}{\numberline {4.7}Discussion}{81}{section.4.7}%
-\contentsline {paragraph}{Training signal and forgetting.}{81}{paragraph*.124}%
-\contentsline {paragraph}{Events and relations.}{81}{paragraph*.125}%
-\contentsline {paragraph}{Limitations.}{81}{paragraph*.126}%
-\contentsline {section}{\numberline {4.8}Conclusions of the chapter}{82}{section.4.8}%
-\contentsline {chapter}{Conclusions and Recommendations}{83}{section*.127}%
-\contentsline {chapter}{List of Publications of the Dissertation}{84}{section*.129}%
-\contentsline {chapter}{References}{85}{section*.131}%
-\contentsline {chapter}{\numberline {A}Title of Appendix A}{98}{appendix.A}%
+\contentsline {section}{\numberline {1.6}Conclusions of the chapter}{28}{section.1.6}%
+\contentsline {chapter}{\numberline {2}Multi-Task Learning for Continual Information Extraction}{29}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Introduction}{29}{section.2.1}%
+\contentsline {paragraph}{Scope.}{31}{paragraph*.34}%
+\contentsline {section}{\numberline {2.2}Memory-based continual extraction as multi-task learning}{31}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Learning objectives in memory-based continual extraction}{31}{subsection.2.2.1}%
+\contentsline {paragraph}{Current-task objectives.}{31}{paragraph*.35}%
+\contentsline {paragraph}{Memory-based objectives.}{32}{paragraph*.36}%
+\contentsline {subsection}{\numberline {2.2.2}Multi-objective optimization}{32}{subsection.2.2.2}%
+\contentsline {section}{\numberline {2.3}The Mozila framework}{34}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Language model head preservation}{34}{subsection.2.3.1}%
+\contentsline {paragraph}{Explicit distribution matching via KL divergence.}{36}{paragraph*.38}%
+\contentsline {paragraph}{Instance-level association via mutual information.}{36}{paragraph*.39}%
+\contentsline {paragraph}{Semantic correspondence via optimal transport.}{37}{paragraph*.40}%
+\contentsline {paragraph}{Maintaining semantic correspondence across learning steps.}{38}{paragraph*.42}%
+\contentsline {subsection}{\numberline {2.3.2}Sharpness-aware multi-objective optimization}{38}{subsection.2.3.2}%
+\contentsline {paragraph}{Limitations of conventional multi-objective optimization.}{39}{paragraph*.43}%
+\contentsline {paragraph}{Loss landscape geometry and sharpness-aware optimization.}{40}{paragraph*.45}%
+\contentsline {paragraph}{Selective sharpness-aware optimization for sequential learning.}{41}{paragraph*.46}%
+\contentsline {subsection}{\numberline {2.3.3}Synthetic representations}{42}{subsection.2.3.3}%
+\contentsline {subsection}{\numberline {2.3.4}Training procedure}{44}{subsection.2.3.4}%
+\contentsline {paragraph}{Computational considerations.}{45}{paragraph*.48}%
+\contentsline {paragraph}{Theoretical considerations.}{45}{paragraph*.49}%
+\contentsline {section}{\numberline {2.4}Experiments}{45}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Settings}{45}{subsection.2.4.1}%
+\contentsline {paragraph}{Baselines.}{45}{paragraph*.51}%
+\contentsline {paragraph}{Implementation.}{46}{paragraph*.52}%
+\contentsline {subsection}{\numberline {2.4.2}Comparison with existing methods}{46}{subsection.2.4.2}%
+\contentsline {paragraph}{Significance.}{47}{paragraph*.55}%
+\contentsline {paragraph}{Forgetting analysis.}{47}{paragraph*.56}%
+\contentsline {subsection}{\numberline {2.4.3}Analysis of framework components}{48}{subsection.2.4.3}%
+\contentsline {paragraph}{Interaction between LMHP and synthetic replay.}{48}{paragraph*.58}%
+\contentsline {paragraph}{Effectiveness of sharpness-aware multi-objective optimization.}{49}{paragraph*.59}%
+\contentsline {paragraph}{Effect of different MOO methods.}{49}{paragraph*.61}%
+\contentsline {paragraph}{Comparison of alignment mechanisms.}{50}{paragraph*.63}%
+\contentsline {paragraph}{Analysis of synthetic representations.}{51}{paragraph*.65}%
+\contentsline {paragraph}{Computational overhead.}{52}{paragraph*.69}%
+\contentsline {subsection}{\numberline {2.4.4}Error analysis}{53}{subsection.2.4.4}%
+\contentsline {paragraph}{Background misclassification.}{53}{paragraph*.72}%
+\contentsline {paragraph}{Semantic confusion between event types.}{53}{paragraph*.73}%
+\contentsline {section}{\numberline {2.5}Discussion}{54}{section.2.5}%
+\contentsline {paragraph}{Multi-objective optimization in continual learning.}{54}{paragraph*.74}%
+\contentsline {paragraph}{Beyond the preservation of task-specific predictions.}{54}{paragraph*.75}%
+\contentsline {paragraph}{Trade-off between effectiveness and computational efficiency.}{55}{paragraph*.76}%
+\contentsline {paragraph}{Semantic discrimination under limited supervision.}{55}{paragraph*.77}%
+\contentsline {section}{\numberline {2.6}Conclusions of the chapter}{55}{section.2.6}%
+\contentsline {chapter}{\numberline {3}Discriminative Representation Learning and Optimization for Few-Shot Continual IE}{57}{chapter.3}%
+\contentsline {chapter}{\numberline {4}Representation Learning and Separation of Similar Labels under Sparse Data}{58}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Introduction}{58}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Preliminaries}{60}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Representation of an instance}{60}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Contrastive prompt learning}{60}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}Separating similar labels with relation descriptions}{60}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Clusters of similar relations}{60}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}Effect on similar relations}{61}{subsection.4.3.2}%
+\contentsline {section}{\numberline {4.4}Pairwise augmentation}{62}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Construction of pairs}{62}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Supervision in two label spaces}{63}{subsection.4.4.2}%
+\contentsline {paragraph}{Single labels.}{63}{paragraph*.81}%
+\contentsline {paragraph}{Pairs of labels.}{64}{paragraph*.82}%
+\contentsline {section}{\numberline {4.5}Guided sharpness-aware minimisation}{64}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Sharpness-aware minimisation under sparsity}{64}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Salient distillation}{65}{subsection.4.5.2}%
+\contentsline {paragraph}{Salient tokens.}{65}{paragraph*.85}%
+\contentsline {paragraph}{Relational drift.}{65}{paragraph*.86}%
+\contentsline {subsection}{\numberline {4.5.3}Adaptive radius}{66}{subsection.4.5.3}%
+\contentsline {section}{\numberline {4.6}Experiments}{67}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Settings}{67}{subsection.4.6.1}%
+\contentsline {paragraph}{Streams.}{67}{paragraph*.87}%
+\contentsline {paragraph}{Compared methods.}{67}{paragraph*.88}%
+\contentsline {paragraph}{Encoders and hyperparameters.}{67}{paragraph*.89}%
+\contentsline {subsection}{\numberline {4.6.2}Comparison with existing methods}{68}{subsection.4.6.2}%
+\contentsline {subsection}{\numberline {4.6.3}Contribution of the components}{69}{subsection.4.6.3}%
+\contentsline {subsubsection}{\numberline {4.6.3.1}Structure or quantity?}{69}{subsubsection.4.6.3.1}%
+\contentsline {subsubsection}{\numberline {4.6.3.2}The two losses}{70}{subsubsection.4.6.3.2}%
+\contentsline {subsection}{\numberline {4.6.4}Analysis of the optimiser}{70}{subsection.4.6.4}%
+\contentsline {paragraph}{Other variants of SAM.}{70}{paragraph*.95}%
+\contentsline {paragraph}{Sensitivity.}{71}{paragraph*.97}%
+\contentsline {subsection}{\numberline {4.6.5}Forgetting and cost}{71}{subsection.4.6.5}%
+\contentsline {subsection}{\numberline {4.6.6}Stronger encoders}{72}{subsection.4.6.6}%
+\contentsline {subsection}{\numberline {4.6.7}Transfer to event detection}{73}{subsection.4.6.7}%
+\contentsline {section}{\numberline {4.7}Discussion}{74}{section.4.7}%
+\contentsline {paragraph}{Two ways of enriching the memory.}{74}{paragraph*.105}%
+\contentsline {paragraph}{Flatness.}{74}{paragraph*.106}%
+\contentsline {paragraph}{Similar labels and sparse supervision.}{74}{paragraph*.107}%
+\contentsline {paragraph}{Limitations.}{75}{paragraph*.108}%
+\contentsline {section}{\numberline {4.8}Conclusions of the chapter}{75}{section.4.8}%
+\contentsline {chapter}{\numberline {5}Continual End-to-End Information Extraction with Large Language Models and Distillation}{76}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Introduction}{76}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Continual generative information extraction}{77}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Records and targets}{77}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Measures}{78}{subsection.5.2.2}%
+\contentsline {section}{\numberline {5.3}Analysis of label stripping}{78}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Effect on a classifier}{78}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Effect on a generator}{79}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Extent of the phenomenon}{79}{subsection.5.3.3}%
+\contentsline {section}{\numberline {5.4}The Midas framework}{80}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Overview}{80}{subsection.5.4.1}%
+\contentsline {subsection}{\numberline {5.4.2}Verified pseudo-labelling}{80}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Self-distillation on sampled outputs with an omission mask}{81}{subsection.5.4.3}%
+\contentsline {paragraph}{Omission mask.}{82}{paragraph*.112}%
+\contentsline {subsection}{\numberline {5.4.4}Structure-preserving distillation}{82}{subsection.5.4.4}%
+\contentsline {paragraph}{Token level.}{82}{paragraph*.113}%
+\contentsline {paragraph}{Span level.}{83}{paragraph*.114}%
+\contentsline {subsection}{\numberline {5.4.5}Training procedure}{83}{subsection.5.4.5}%
+\contentsline {section}{\numberline {5.5}Experiments}{84}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}Settings}{84}{subsection.5.5.1}%
+\contentsline {paragraph}{Streams.}{84}{paragraph*.115}%
+\contentsline {paragraph}{Compared methods.}{85}{paragraph*.116}%
+\contentsline {paragraph}{Implementation.}{85}{paragraph*.117}%
+\contentsline {subsection}{\numberline {5.5.2}Classification of events and arguments}{85}{subsection.5.5.2}%
+\contentsline {subsection}{\numberline {5.5.3}Identification}{86}{subsection.5.5.3}%
+\contentsline {subsection}{\numberline {5.5.4}Relation extraction}{87}{subsection.5.5.4}%
+\contentsline {subsection}{\numberline {5.5.5}Forgetting}{87}{subsection.5.5.5}%
+\contentsline {subsection}{\numberline {5.5.6}Ablation}{88}{subsection.5.5.6}%
+\contentsline {subsection}{\numberline {5.5.7}Role of the memory}{89}{subsection.5.5.7}%
+\contentsline {subsection}{\numberline {5.5.8}Combination, other models and cost}{89}{subsection.5.5.8}%
+\contentsline {paragraph}{Combination with continual LoRA.}{89}{paragraph*.126}%
+\contentsline {paragraph}{Other language models.}{90}{paragraph*.128}%
+\contentsline {paragraph}{Cost.}{90}{paragraph*.130}%
+\contentsline {section}{\numberline {5.6}Distillation between different language models}{90}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Structure of events}{91}{subsection.5.6.1}%
+\contentsline {subsection}{\numberline {5.6.2}Different vocabularies}{91}{subsection.5.6.2}%
+\contentsline {subsection}{\numberline {5.6.3}A pipeline for maintaining an extractor}{92}{subsection.5.6.3}%
+\contentsline {section}{\numberline {5.7}Discussion}{92}{section.5.7}%
+\contentsline {paragraph}{Training signal and forgetting.}{92}{paragraph*.132}%
+\contentsline {paragraph}{Events and relations.}{92}{paragraph*.133}%
+\contentsline {paragraph}{Limitations.}{92}{paragraph*.134}%
+\contentsline {section}{\numberline {5.8}Conclusions of the chapter}{93}{section.5.8}%
+\contentsline {chapter}{Conclusions and Recommendations}{94}{section*.135}%
+\contentsline {chapter}{List of Publications of the Dissertation}{95}{section*.137}%
+\contentsline {chapter}{References}{96}{section*.139}%
+\contentsline {chapter}{\numberline {A}Title of Appendix A}{109}{appendix.A}%
 \contentsfinish 
