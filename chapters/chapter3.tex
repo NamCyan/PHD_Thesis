@@ -2,8 +2,6 @@
 %% Background, notation and related work are in Chapter 1 and are not repeated here.
 \chapter{Discriminative Representation Learning and Optimization for Few-Shot Continual IE}\label{ch:three}
 
-\chapter{Representation Learning and Separation of Similar Labels under Sparse Data}\label{ch:three}
-
 Building upon the findings of the previous chapter, this chapter extends the investigation of continual information extraction to scenarios characterized by severe data scarcity. When only a few annotated examples are available for newly introduced classes and historical knowledge is retained through a single exemplar per class, learning discriminative representations and obtaining reliable gradient estimates become increasingly challenging. These challenges are particularly pronounced for semantically similar classes, whose distinguishing features are difficult to capture from limited supervision.
 
 To address the second research question of the dissertation, this chapter investigates discriminative representation learning and reliability-aware optimization in the context of few-shot continual relation extraction. First, \textsc{Sirus} \pubref{sirus} exploits semantic information from relation descriptions to identify groups of similar relations and explicitly enhance their separation in the representation space. Subsequently, \textsc{Pragas} \pubref{pragas} introduces pairwise augmentation to enrich discriminative supervision and guided sharpness-aware optimization to account for the reliability of sparse training data. While \textsc{Pragas} can be integrated into existing contrastive learning frameworks, its combination with \textsc{Sirus} provides a unified approach to learning and preserving discriminative representations under limited supervision.
@@ -11,24 +9,18 @@ To address the second research question of the dissertation, this chapter invest
 %% ==========================================================================================
 \section{Introduction}\label{sec:c3-intro}
 
-Annotating a new relation costs experts' time, and in specialised domains it is realistic to expect a few sentences rather than hundreds. Few-shot continual relation extraction (FCRE, Section~\ref{sec:c1-cre}) formalises the situation. Its difficulty is best seen in numbers. In the FewRel stream used below, the first task gives $100$ sentences for each of ten relations, while each of the seven following tasks gives five sentences for each of ten more, and one sentence per relation is kept once a task is over. At the end the model must discriminate among $80$ relations, $70$ of which it has known through five sentences and has rehearsed through one.
+Chapter~\ref{ch:two} investigated continual information extraction from the perspective of multi-objective optimization and knowledge preservation, assuming that sufficient annotated data are available for each learning task. However, in many practical scenarios, particularly in specialized domains, newly emerging information types may be accompanied by only a few annotated examples. This motivates the few-shot continual learning setting, in which the model must simultaneously address catastrophic forgetting and the difficulty of generalizing from limited supervision. In this chapter, we investigate these challenges in the context of few-shot continual relation extraction (FCRE), as formulated in Section~\ref{sec:c1-cre}.
 
-Sparsity has two consequences, which this chapter treats as two sides of the same problem. The first is a \emph{weak representation}. The encoder fits the peculiarities of the few sentences, and the replay signal hardly constrains it. The remedies of Chapter~\ref{ch:two} are out of reach: a mixture cannot be fitted to five vectors, and a balance of gradients estimated on one example is meaningless. The second is the \emph{collapse of similar labels}. Relations such as \textit{member of} and \textit{part of} occur in almost the same contexts and differ by small cues, which may be missing from five sentences. Their representations then share a region, and when the second relation arrives in a later task it takes the region over from the first. The error analysis of Chapter~\ref{ch:two} reported this effect for events with twenty exemplars per type; with one exemplar it dominates.
+An important challenge in FCRE is learning and maintaining discriminative representations as the relation space progressively expands. As discussed in Section \ref{sec:c2-discussion}, semantic confusion between similar information types constitutes a persistent source of errors in continual learning. This problem is particularly challenging in relation extraction, where semantically similar relations often share linguistic patterns and entity configurations while differing in subtle contextual cues. When such relations are introduced in different learning tasks, limited access to historical examples makes it difficult to establish and maintain their distinctions in the representation space. Moreover, under few-shot supervision, the available examples may not adequately capture the semantic characteristics of each relation, further exacerbating inter-class confusion.
+Existing memory-based FCRE approaches commonly employ contrastive learning to encourage intra-class compactness and inter-class separation. However, conventional contrastive objectives do not explicitly account for the varying degrees of semantic similarity among relations. Identifying similar relations solely from instance representations or class prototypes can also be unreliable when these representations are estimated from very few examples. In contrast, textual relation descriptions provide complementary semantic information that is less dependent on the availability and diversity of annotated instances. Motivated by this observation, we introduce \textsc{Sirus}, a discriminative representation learning framework that dynamically identifies semantically similar relations through description-based clustering. By incorporating the resulting semantic structure into contrastive and metric learning objectives, \textsc{Sirus} places greater emphasis on distinguishing closely related classes while maintaining the separation between broader semantic groups.
 
-The usual ways out are unsatisfactory. Asking a language model to write more sentences is costly and copies the style of the few sentences it is given. Detecting similar labels through prototypes fails because a prototype averaged over five vectors is itself unstable. This chapter therefore relies on sources of information that do not depend on how well the few examples were sampled, and treats the two consequences in turn.
+Although explicitly modeling semantic similarity improves class discrimination, the effectiveness of representation learning remains constrained by the quantity and diversity of available training data. In particular, repeatedly training on a few examples of new relations and a highly restricted replay memory increases the risk of overfitting and limits the generalization ability of the learned representations. Existing augmentation approaches often rely on external language models to generate additional training instances, introducing computational costs and dependencies on the quality of generated data. Rather than relying on external knowledge sources, we investigate how more informative supervision can be constructed directly from the available examples. This motivates \emph{Pairwise Augmentation} (PairAug), which constructs composite training instances from examples of different relations and introduces complementary learning objectives to enhance representation discrimination at both the individual-relation and relation-pair levels.
 
-The collapse of similar labels is addressed first, by information that is \emph{global} to a label. A relation has a textual description, and descriptions tell which relations are close in meaning without reference to the examples. \textsc{Sirus} clusters the relations by their descriptions and uses the clusters to weight hard negatives and to separate relations within and across clusters. It settles \emph{which} labels have to be kept apart and \emph{where} they should lie.
+Beyond representation learning, data scarcity also raises important challenges for continual learning optimization. Chapter~\ref{ch:two} demonstrated the benefits of sharpness-aware optimization in mitigating catastrophic forgetting. However, its effectiveness under severe data scarcity remains uncertain, particularly when the loss landscape is estimated from a highly restricted replay memory. Our empirical investigation reveals that directly applying Sharpness-Aware Minimization (SAM) does not consistently improve FCRE performance and that its effectiveness depends on the data used to estimate parameter perturbations. Furthermore, a fixed perturbation radius does not account for the evolving degree of deviation from previously acquired knowledge. To address these limitations, we introduce \emph{Guided Sharpness-Aware Minimization} (GuidedSAM), which adaptively regulates the perturbation radius according to changes in the relational geometry of salient token representations between consecutive models.
 
-What \textsc{Sirus} leaves open is whether the separation can be learned and retained when each label is supervised by a few sentences and rehearsed by one. This is the weak representation, and it is addressed second, by \textsc{Pragas}, which draws on two further sources: the \emph{combinations} of the examples, whose number grows quadratically, and the \emph{previous model}, whose internal geometry records how old labels were represented. From the former we derive a new kind of training instance, in which two relations must be told apart inside a common context. From the latter we derive a measure of drift that tells the optimiser how far it may search for a flat minimum. Figure~\ref{fig:c3-overview} gives an overview. \textsc{Pragas} is attached to \textsc{Sirus} to obtain the final framework, and to CPL, which does not model similar labels, to measure its own effect.
+Together, PairAug and GuidedSAM constitute \textsc{Pragas}, a framework designed to complement existing contrastive learning-based FCRE methods by enriching their training supervision and improving optimization robustness. As illustrated in Figure~\ref{fig:c3-overview}, the two components address complementary aspects of learning under limited supervision. Integrating \textsc{Pragas} with \textsc{Sirus} establishes a unified framework that explicitly addresses semantic confusion, limited representation generalization, and knowledge degradation across learning tasks. To investigate its applicability beyond the proposed representation learning framework, we further integrate \textsc{Pragas} with Contrastive Prompt Learning (CPL) and extend its application to continual event detection.
 
-The contributions of the chapter are as follows.
-\begin{itemize}
-  \item \textsc{Sirus}: relation descriptions are clustered to identify similar relations, and three losses use the clusters to separate them; the confusion among similar relations is shown to decrease (Section~\ref{sec:c3-simlab}).
-  \item \emph{Pairwise Augmentation} (PairAug) composes training instances from pairs of examples with different labels and supervises them in two label spaces, the single labels and the pairs of labels (Section~\ref{sec:c3-pairaug}).
-  \item An empirical study shows that SAM is not reliably helpful under sparsity, locates the cause in the replayed data, and derives a rule for its use (Section~\ref{sec:c3-samstudy}).
-  \item \emph{Guided Sharpness-Aware Minimisation} (GuidedSAM) sets the radius of SAM from the \emph{Salient Distillation} score, a measure of the change in the relational geometry of the tokens that matter (Sections~\ref{sec:c3-sd} and~\ref{sec:c3-gsam}).
-  \item The combined framework \textsc{Sirus}\,+\,\textsc{Pragas} obtains the best results on two benchmarks and with five encoders; \textsc{Pragas} is further analysed on CPL and transferred to continual event detection (Section~\ref{sec:c3-exp}).
-\end{itemize}
+
 
 %% ==========================================================================================
 \section{Preliminaries}\label{sec:c3-base}
@@ -54,51 +46,82 @@ CPL \cite{ma2024} trains the representation with a margin-based variant of the s
 The memory of CPL is enlarged by sentences written by a chat model. Similar labels receive no special treatment.
 
 %% ==========================================================================================
-\section{Separating similar labels with relation descriptions}\label{sec:c3-simlab}
+\section{\textsc{Sirus}: separating similar relations with label descriptions}\label{sec:c3-simlab}
 
-\subsection{Clusters of similar relations}\label{sec:c3-sirus}
-\textsc{Sirus} \pubref{sirus} treats similar labels explicitly and builds on the representation of Section~\ref{sec:c3-input}. Every relation has a textual description; its embedding $\mathbf{d}_r$ does not depend on which examples were sampled and is for this reason steadier than a prototype. The descriptions, re-embedded during training, are grouped by agglomerative clustering \cite{mullner2011}, so that each relation $r$ belongs to a cluster $\kappa(r)$ of relations with close meaning. The clusters tell which negatives are hard. Three losses use them. The first is a supervised contrastive loss in which negatives from the same cluster weigh more,
+\textsc{Sirus} \pubref{sirus} addresses the collapse of similar labels. It builds on the representation of Section~\ref{sec:c3-input} and replaces the contrastive objective of CPL by three losses that are aware of which relations are similar. The information on similarity is taken from the textual descriptions of the relations, which are written once per label and do not depend on the sampled examples. Section~\ref{sec:c3-sirus} explains how the descriptions are grouped, Section~\ref{sec:c3-sirus-loss} how the groups enter the losses, and Section~\ref{sec:c3-sirus-train} how training and inference proceed.
+
+\subsection{Clustering relations via label descriptions}\label{sec:c3-sirus}
+A label description summarises the meaning of a relation, for instance ``country: sovereign state of this item (not to be used for human beings)'' (Table~\ref{tab:c3-desc}). Because it is written for the label rather than estimated from instances, it is more consistent than a prototype averaged over a few sentences, an observation also made for few-shot relation extraction \cite{li2024lyu}. \textsc{Sirus} therefore uses descriptions to decide which relations are close in meaning.
+
+Let $\{(r,\mathrm{desc}_r)\}_{r\in\mathcal{Y}_{\le t}}$ be the relations seen so far with their descriptions. The description of $r$ is encoded by the same encoder $f_\theta$ as the sentences, but without the template~\eqref{eq:c3-template}: its embedding $\mathbf{d}_r$ is the mean of the token representations of the raw description. The embeddings are grouped by agglomerative clustering \cite{mullner2011}, which merges the closest groups until their distance exceeds a threshold $\delta_{\mathrm{c}}$. The number of clusters therefore follows from the data and need not be fixed in advance. Each relation $r$ receives a cluster index $\kappa(r)\in\{1,\dots,K\}$, and the centroid of cluster $k$ is
+\begin{equation}\label{eq:c3-centroid}
+  \mathbf{c}_k=\frac{1}{|C_k|}\sum_{r\in C_k}\mathbf{d}_r,\qquad C_k=\{r:\kappa(r)=k\}.
+\end{equation}
+The clustering is repeated at every mini-batch with the current encoder. The descriptions thus move with the representation, and a relation can change its cluster as training proceeds. Relations of the same cluster are the \emph{hard negatives} of each other: they are the ones a model is likely to confuse, and they deserve more weight in the training signal.
+
+\subsection{Discriminative losses}\label{sec:c3-sirus-loss}
+Three losses use the clusters. They act at three levels: between instances, between an instance and the descriptions, and between an instance and the clusters.
+
+\paragraph{Weighted supervised contrastive loss.} The supervised contrastive loss~\eqref{eq:c1-supcon} is modified so that negatives from the same cluster weigh more,
 \begin{equation}\label{eq:c3-wsc}
   \mathcal{L}_{\mathrm{WSC}}(x)=-\sum_{p\in P(x)}\log\frac{\exp(\cos(\mathbf{h}_x,\mathbf{h}_p)/\tau)}{\sum_{\bar x\neq x}\omega(x,\bar x)\,\exp(\cos(\mathbf{h}_x,\mathbf{h}_{\bar x})/\tau)},
 \end{equation}
-with $\omega(x,\bar x)=1+\beta_{\mathrm{w}}\cos(\mathbf{d}_{y},\mathbf{d}_{\bar y})$ if the labels $y,\bar y$ of the two instances share a cluster and $\omega(x,\bar x)=1$ otherwise, $\beta_{\mathrm{w}}$ being a weight. The second, $\mathcal{L}_{\mathrm{CMI}}$, is of InfoNCE form: it raises the mutual information between an instance and the description of its label, with the same weighting of hard negatives. The third is a double triplet loss. With a distance $D$, margins $\mu_1,\mu_2$, the centroid $\mathbf{c}^{+}_x$ of the instance's own cluster and the nearest foreign centroid $\mathbf{c}^{-}_x$,
+where $P(x)$ is the set of instances with the label $y$ of $x$, and the weight of a negative $\bar x$ with label $\bar y$ is
+\begin{equation}\label{eq:c3-weight}
+  \omega(x,\bar x)=\begin{cases}1+\beta_{\mathrm{w}}\cos(\mathbf{d}_{y},\mathbf{d}_{\bar y}) & \text{if } \kappa(y)=\kappa(\bar y),\\ 1 & \text{otherwise},\end{cases}
+\end{equation}
+with a weighting factor $\beta_{\mathrm{w}}$. A negative from a similar relation thus enters the denominator with a larger weight, and the more similar the two descriptions, the larger the weight.
+
+\paragraph{Cluster-based mutual information loss.} The second loss ties each instance to the description of its own relation and separates it from the descriptions of other relations. It maximises a lower bound on the mutual information between the two, in the InfoNCE form \cite{oord2018}, with the weighting~\eqref{eq:c3-weight} on the negatives. With a trainable matrix $W$ and $g(\mathbf{h},\mathbf{d})=\exp(\mathbf{h}^{\top}W\mathbf{d}/\tau)$,
+\begin{equation}\label{eq:c3-cmi}
+  \mathcal{L}_{\mathrm{CMI}}(x)=-\log\frac{g(\mathbf{h}_x,\mathbf{d}_y)}{g(\mathbf{h}_x,\mathbf{d}_y)+\sum_{\bar x\in N(x)}\omega(x,\bar x)\,g(\mathbf{h}_x,\mathbf{d}_{\bar y})},
+\end{equation}
+where $N(x)$ contains the instances of the mini-batch whose relation differs from $y$. Through this loss the global information of the description is transferred to the instance representation, which is what a few examples cannot supply.
+
+\paragraph{Double triplet loss.} The third loss arranges instances with respect to the clusters. With the cosine distance $D(\mathbf{a},\mathbf{b})=1-\cos(\mathbf{a},\mathbf{b})$, margins $\mu_1,\mu_2$, the centroid $\mathbf{c}^{+}_x=\mathbf{c}_{\kappa(y)}$ of the cluster of $y$ and the nearest foreign centroid $\mathbf{c}^{-}_x=\mathbf{c}_{\bar k}$ with $\bar k=\operatorname{arg\,min}_{k\neq\kappa(y)}D(\mathbf{h}_x,\mathbf{c}_k)$,
 \begin{equation}\label{eq:c3-dt}
   \mathcal{L}_{\mathrm{DT}}(x)=\max\bigl(0,D(\mathbf{h}_x,\mathbf{d}_y)-D(\mathbf{h}_x,\mathbf{c}^{+}_x)+\mu_1\bigr)+\max\bigl(0,D(\mathbf{h}_x,\mathbf{c}^{+}_x)-D(\mathbf{h}_x,\mathbf{c}^{-}_x)+\mu_2\bigr).
 \end{equation}
-Its first part separates labels within a cluster, and its second separates clusters. The complete objective is $\mathcal{L}_{\textsc{Sirus}}=\lambda_1\mathcal{L}_{\mathrm{WSC}}+\lambda_2\mathcal{L}_{\mathrm{CMI}}+\lambda_3\mathcal{L}_{\mathrm{DT}}$.
+The first term requires an instance to be closer to its own description than to the centre of its cluster, which separates relations \emph{within} a cluster. The second requires it to be closer to its own cluster than to any other, which separates the clusters.
 
-\subsection{Effect on similar relations}\label{sec:c3-sirus-eval}
-The evidence in this section comes from the study of \pubref{sirus}, on the FewRel and TACRED streams of Section~\ref{sec:c3-settings}.
+The complete objective is
+\begin{equation}\label{eq:c3-sirus}
+  \mathcal{L}_{\textsc{Sirus}}=\lambda_1\mathcal{L}_{\mathrm{WSC}}+\lambda_2\mathcal{L}_{\mathrm{CMI}}+\lambda_3\mathcal{L}_{\mathrm{DT}},
+\end{equation}
+with weights $\lambda_1,\lambda_2,\lambda_3$.
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\textwidth]{figures/ch3_confusion.pdf}
-  \caption{Confusion among relations that the clustering of descriptions has grouped as similar: CPL\_MI, ConPL and \textsc{Sirus} (source: \pubref{sirus})}\label{fig:c3-confusion}
-\end{figure}
+\subsection{Training and inference}\label{sec:c3-sirus-train}
+Algorithm~\ref{alg:c3-sirus} summarises the training on task $\mathcal{T}_t$. The parameters are initialised from the previous task, and the model is trained on the union of the new data and the memory. At every mini-batch the descriptions of all relations seen so far are re-encoded and re-clustered before the loss is computed. After training, the memory receives for each new relation the instance closest to the mean of its representations.
 
-Figure~\ref{fig:c3-confusion} gives direct evidence on two such clusters, which concern places and countries. The relations that the clustering has found to be similar are those that other methods confuse in fact: CPL\_MI takes $32$ instances of \textit{country} and \textit{country of origin} for each other, ConPL $19$. With the three losses the mass moves to the diagonal. The description thus identifies the hard negatives without reference to the few examples.
+\begin{algorithm}[!htbp]
+\caption{Training of \textsc{Sirus} on task $\mathcal{T}_t$}\label{alg:c3-sirus}
+\begin{algorithmic}[1]
+\Require parameters $\theta_{t-1}$; data $\mathcal{D}_t$; memory $\mathcal{M}_{<t}$; descriptions of $\mathcal{Y}_{\le t}$; threshold $\delta_{\mathrm{c}}$
+\Ensure parameters $\theta_t$; memory $\mathcal{M}_t$
+\State $\theta\gets\theta_{t-1}$
+\For{each mini-batch of $\mathcal{D}_t\cup\mathcal{M}_{<t}$}
+  \State encode the descriptions: $\mathbf{d}_r$ for all $r\in\mathcal{Y}_{\le t}$
+  \State cluster $\{\mathbf{d}_r\}$ with threshold $\delta_{\mathrm{c}}$; obtain $\kappa(\cdot)$ and the centroids~\eqref{eq:c3-centroid}
+  \State update $\theta$ by a gradient step on $\mathcal{L}_{\textsc{Sirus}}$ \Comment{Equation~\eqref{eq:c3-sirus}}
+\EndFor
+\State $\theta_t\gets\theta$; for each $r\in\mathcal{Y}_t$ add to $\mathcal{M}_t$ the instance closest to the mean representation of $r$
+\end{algorithmic}
+\end{algorithm}
 
-Table~\ref{tab:c3-global} gives the accuracy after the last task as published, against CPL\_MI, the strongest earlier method. \textsc{Sirus} improves on it on both benchmarks. A companion work, \textsc{Minion} \pubref{minion}, pursues the same principle from the side of the prototypes, which it places on a fixed orthogonal frame instead of estimating them from the examples; it is not detailed here.
+Prediction uses both the instances and the descriptions. With $\mathbf{p}_r$ the prototype of relation $r$, the mean representation of its stored instances, an input $x$ is assigned to
+\begin{equation}\label{eq:c3-sirus-pred}
+  \hat y=\operatorname*{arg\,max}_{r\in\mathcal{Y}_{\le t}}\ \bigl[\cos(\mathbf{h}_x,\mathbf{p}_r)+\cos(\mathbf{h}_x,\mathbf{d}_r)\bigr].
+\end{equation}
+The prototype, which rests on a single exemplar for old relations, is thus complemented by the description, which does not depend on the exemplar.
 
-\begin{table}[!htbp]
-  \centering
-  \caption{Accuracy (\%) after the last task with BERT, as published in \pubref{sirus}}\label{tab:c3-global}
-  \begin{tabular}{l l cc}
-    \toprule
-    Method & Information on labels & FewRel & TACRED\\
-    \midrule
-    CPL\_MI & None & 66.27 & 59.48\\
-    \textsc{Sirus} & Descriptions, clusters & \textbf{69.16} & \textbf{60.68}\\
-    \bottomrule
-  \end{tabular}
-\end{table}
+A companion work, \textsc{Minion} \pubref{minion}, pursues the same goal from the side of the prototypes, which it places on a fixed orthogonal frame instead of estimating them from the examples, and, like \textsc{Sirus}, transfers the information of label descriptions to the instance representations through contrastive learning; it is not detailed here.
 
-The lesson is that, in the sparse regime, information about a label that is \emph{global}, such as its description, is more trustworthy than information averaged from its instances. \textsc{Sirus} settles \emph{which} labels have to be kept apart and \emph{where} they should lie. What it leaves open are the conditions under which the separation can be learned and retained, namely how much supervision there is and how the parameters move. These are the concern of \textsc{Pragas}, presented next. In the experiments of Section~\ref{sec:c3-exp} \textsc{Sirus} was re-run together with the other methods of that study, so its scores there ($67.76$ and $59.95$) differ somewhat from the published ones in Table~\ref{tab:c3-global}.
+In summary, \textsc{Sirus} settles \emph{which} labels have to be kept apart and \emph{where} they should lie. What it leaves open are the conditions under which the separation can be learned and retained, namely how much supervision there is and how the parameters move. These are the concern of \textsc{Pragas}, presented next.
 
 %% ==========================================================================================
-\section{Pairwise augmentation}\label{sec:c3-pairaug}
+\section{\textsc{Pragas}: pairwise augmentation and guided sharpness-aware minimisation}\label{sec:c3-pairaug}
 
-\textsc{Pragas} \pubref{pragas} adds two losses and an optimiser to a contrastive FCRE framework, whose objective is denoted $\mathcal{L}_0$. In the final framework of the chapter the base is \textsc{Sirus}, $\mathcal{L}_0=\mathcal{L}_{\textsc{Sirus}}$; with CPL as the base, $\mathcal{L}_0=\mathcal{L}_{\mathrm{CPL}}$, the effect of \textsc{Pragas} can be measured on a framework that does not model similar labels. This section presents the first component; Section~\ref{sec:c3-guided} presents the second. Pairwise augmentation was introduced in a preliminary version \cite{anh2025mutual} and is formalised here as in \pubref{pragas}.
+\textsc{Pragas} \pubref{pragas} adds two losses and an optimiser to a contrastive FCRE framework, whose objective is denoted $\mathcal{L}_0$. In the final framework of the chapter the base is \textsc{Sirus}, $\mathcal{L}_0=\mathcal{L}_{\textsc{Sirus}}$; with CPL as the base, $\mathcal{L}_0=\mathcal{L}_{\mathrm{CPL}}$, the effect of \textsc{Pragas} can be measured on a framework that does not model similar labels. The first component, pairwise augmentation (PairAug), is presented in Sections~\ref{sec:c3-mutual} and~\ref{sec:c3-dual}; the second, guided sharpness-aware minimisation (GuidedSAM), in Sections~\ref{sec:c3-samstudy} to~\ref{sec:c3-gsam}. Pairwise augmentation was introduced in a preliminary version \cite{anh2025mutual} and is formalised here as in \pubref{pragas}.
 
 \begin{figure}[!htbp]
   \centering
@@ -142,10 +165,7 @@ The training objective is
   \mathcal{L}=\mathcal{L}_0+\lambda_{\mathrm{ML}}\mathcal{L}_{\mathrm{ML}}+\lambda_{\mathrm{CL}}\mathcal{L}_{\mathrm{CL}}.
 \end{equation}
 
-%% ==========================================================================================
-\section{Guided sharpness-aware minimisation}\label{sec:c3-guided}
-
-\subsection{Sharpness-aware minimisation under sparsity}\label{sec:c3-samstudy}
+\subsection{Sharpness-aware minimisation under sparsity}\label{sec:c3-samstudy}\label{sec:c3-guided}
 In Chapter~\ref{ch:two} SAM was restricted to the objectives of the current task, on the ground that the replayed data were thin. FCRE, with one exemplar per label, is the extreme case and allows the argument to be tested. SAM is first applied to all the data,
 \begin{equation}\label{eq:c3-samfull}
   \min_\theta\ \max_{\|\boldsymbol{\epsilon}\|_2\le\rho}\ \mathcal{L}\bigl(\mathcal{D}_t\cup\mathcal{M}_{<t};\theta+\boldsymbol{\epsilon}\bigr).
@@ -296,8 +316,80 @@ Table~\ref{tab:c3-main} reads in two steps. First, \textsc{Sirus} is the stronge
 
 The differences are tested on runs with matched seeds (Table~\ref{tab:c3-sig}). All are significant at the $5\%$ level in the paired $t$-test. The smallest, CPL with \textsc{Pragas} against \textsc{Sirus} on FewRel, narrowly misses the level in the Wilcoxon test, whose smallest attainable value for six runs is $0.031$. Under a Bonferroni correction for the first four comparisons (threshold $0.0125$), the one on TACRED between the two frameworks ($p=0.0188$) would no longer count as significant.
 
-\subsection{Contribution of the components}\label{sec:c3-ablation}
-The analyses of this subsection and of Sections~\ref{sec:c3-samvar} and~\ref{sec:c3-forget} are carried out on CPL\,+\,\textsc{Pragas}, unless stated otherwise. Since CPL has no mechanism for similar labels, any change can be attributed to the components of \textsc{Pragas} alone.
+\subsection{Separation of similar relations}\label{sec:c3-sirus-eval}
+This subsection examines the first step of the framework, \textsc{Sirus}, with respect to the problem it was designed for. The analyses come from the study of \pubref{sirus}, with BERT on the streams of Section~\ref{sec:c3-settings}; the numbers are those published there and differ slightly from the re-run in Table~\ref{tab:c3-main} ($69.16$ and $60.68$ after the last task, against $67.76$ and $59.95$).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ch3_confusion.pdf}
+  \caption{Confusion among relations that the clustering of descriptions has grouped as similar: CPL\_MI, ConPL and \textsc{Sirus} (source: \pubref{sirus})}\label{fig:c3-confusion}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Relations of the two clusters in Figure~\ref{fig:c3-confusion} and their descriptions (source: \pubref{sirus})}\label{tab:c3-desc}
+  \small
+  \begin{tabular}{c p{4.2cm} p{8.3cm}}
+    \toprule
+    Index & Relation & Description\\
+    \midrule
+    1 & headquarters location & city where an organization's headquarters is or has been situated\\
+    2 & work location & location where persons or organizations were actively participating in employment, business, or other work\\
+    3 & location of formation & location where a group or organization was formed\\
+    4 & located in the administrative territorial entity & the item is located on the territory of the following administrative entity\\
+    5 & country of citizenship & the object is a country that recognizes the subject as its citizen\\
+    6 & country & sovereign state of this item (not to be used for human beings)\\
+    7 & country of origin & country of origin of this item (creative work, food, phrase, product, etc.)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Confusion among similar relations.} Figure~\ref{fig:c3-confusion} shows two clusters found by the clustering of descriptions, both concerning places and countries; the descriptions of their relations are listed in Table~\ref{tab:c3-desc}. The relations that the clustering has grouped are those that other methods confuse in fact. Instances of \textit{country of origin} are taken for \textit{country of citizenship}, and \textit{headquarters location} for \textit{location of formation}. CPL\_MI confuses \textit{country} and \textit{country of origin} on $32$ instances. ConPL, which also addresses similar relations through prototypes and a focal loss, reduces this to $19$. With the three losses of \textsc{Sirus}, the mass moves to the diagonal and the off-diagonal blocks become lighter. The descriptions thus identify the hard negatives without reference to the few examples, and the losses use this information to separate them.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Ablation of the losses of \textsc{Sirus} with BERT: accuracy (\%) after the last task and on average over the stream, as published in \pubref{sirus}}\label{tab:c3-sirus-abl}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Variant & $\mathcal{T}_8$ & Avg & $\mathcal{T}_8$ & Avg\\
+    \midrule
+    \textsc{Sirus} & \textbf{69.16} & \textbf{78.52} & \textbf{60.68} & \textbf{72.51}\\
+    \quad w/o $\mathcal{L}_{\mathrm{WSC}}$ & 66.85 & 76.50 & 59.48 & 72.12\\
+    \quad w/o $\mathcal{L}_{\mathrm{CMI}}$ & 64.65 & 73.28 & 54.30 & 67.25\\
+    \quad w/o $\mathcal{L}_{\mathrm{DT}}$ & 68.29 & 78.28 & 59.50 & 71.81\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Contribution of the losses.} Table~\ref{tab:c3-sirus-abl} removes one loss at a time. Every removal lowers the accuracy after the last task. The largest drop follows the removal of $\mathcal{L}_{\mathrm{CMI}}$: $4.51$ points on FewRel and $6.38$ on TACRED. The loss that transfers the description to the instance representation is therefore the most important, which supports the premise that global information on a label compensates for the scarcity of its examples. $\mathcal{L}_{\mathrm{WSC}}$ contributes $2.31$ and $1.20$ points. $\mathcal{L}_{\mathrm{DT}}$ contributes least, about one point. During training the clusters were observed to stabilise after a few steps, so a loss that relates instances to cluster centroids has less to do in later steps, when the difficulty shifts to separating relations within a cluster.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Accuracy (\%) of \textsc{Sirus} after the last task with different clustering algorithms, as published in \pubref{sirus}; $|\mathcal{Y}|$ is the number of relations}\label{tab:c3-cluster}
+  %% NOTE FOR THE AUTHOR: the paper states that this table is on TACRED, but 69.16 is the FewRel score of SIRUS
+  %% (TACRED: 60.68). Check which dataset was used and correct the text and the caption accordingly.
+  \begin{tabular}{l c}
+    \toprule
+    Clustering & Accuracy\\
+    \midrule
+    $K$-means, $K=|\mathcal{Y}|/2$ & 66.89\\
+    $K$-means, $K=|\mathcal{Y}|/3$ & 67.20\\
+    DBSCAN & 67.18\\
+    Agglomerative & \textbf{69.16}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Choice of the clustering.} Table~\ref{tab:c3-cluster} replaces the agglomerative clustering by $K$-means with two choices of $K$ and by DBSCAN. Agglomerative clustering is the best by about two points. Unlike $K$-means it does not require the number of clusters, which is unknown and grows along the stream, and it allows small clusters of two or three relations, which is the typical size of a group of similar relations.
+
+\paragraph{Sensitivity and cost.} On TACRED, varying $\lambda_2\in\{0.5,1,1.5,2\}$ and $\lambda_3\in\{0.25,0.5,0.75,1\}$ with $\lambda_1=1$ keeps the final accuracy between $57.16$ and $60.68$. The lowest value occurs when both weights are small, which again indicates that each loss is needed. A training epoch on TACRED takes $22.89$\,s with \textsc{Sirus}, against $10.34$\,s for CPL and $11.30$\,s for CPL\_MI (RTX 3090, batch size $16$). The clustering itself takes about $0.05$\,s per batch; most of the overhead comes from re-encoding the descriptions. CPL and CPL\_MI, on the other hand, generate extra training sentences with an LLM, a cost that is not included in these figures.
+
+\subsection{Pairwise augmentation and guided sharpness-aware minimisation}\label{sec:c3-pragas-eval}
+This subsection examines the second step, \textsc{Pragas}, which strengthens the representation and the optimisation under sparse supervision. The analyses are carried out on CPL\,+\,\textsc{Pragas}, unless stated otherwise. Since CPL has no mechanism for similar labels, any change can be attributed to the components of \textsc{Pragas} alone.
+
+\subsubsection{Contribution of the components}\label{sec:c3-ablation}
 
 \begin{table}[!htbp]
   \centering
@@ -361,7 +453,7 @@ Table~\ref{tab:c3-lossabl} removes one of the losses. The margin loss is worth $
   \end{tabular}
 \end{table}
 
-\subsection{Analysis of the optimiser}\label{sec:c3-samvar}
+\subsubsection{Analysis of the optimiser}\label{sec:c3-samvar}
 
 \paragraph{Other variants of SAM.} In the same framework GuidedSAM was replaced by SAM, ASAM, ESAM \cite{du2021}, GCSAM \cite{hassan2025gcsam}, Friendly SAM \cite{li2024friendly} and Lookbehind-ASAM \cite{mordido2023}. Table~\ref{tab:c3-samvar} gives the average accuracy. GuidedSAM is the best in all four settings, by $0.28$ to $0.69$ points over the next one. ASAM is the best or second best of the existing variants in all settings, which justifies its choice as the basis; the difference between ASAM and GuidedSAM is the contribution of the adaptive radius. The margins are small compared with the standard deviations over seeds (between $0.6$ and $1.7$ points), but their sign is the same everywhere.
 
@@ -401,7 +493,7 @@ Table~\ref{tab:c3-lossabl} removes one of the losses. The margin loss is worth $
   \end{tabular}
 \end{table}
 
-\subsection{Forgetting and cost}\label{sec:c3-forget}
+\subsubsection{Forgetting and cost}\label{sec:c3-forget}
 Figure~\ref{fig:c3-forget} follows the accuracy on each task along the stream. CPL falls steadily, and the version with \textsc{Pragas} lies above it at nearly every stage, with a gap that widens in the last three tasks. The measure $\mathrm{FGT}$ of Equation~\eqref{eq:c3-fgt} gives a more differentiated picture (Table~\ref{tab:c3-fgt}). On TACRED both aspects improve: $\mathrm{FGT}$ falls from $24.18$ to $16.92$, by $30\%$, and $\mathrm{Avg}$ rises. On FewRel $\mathrm{FGT}$ \emph{rises} by $3.99$ points while $\mathrm{Avg}$ rises by $3.23$: new relations are learned much better, reach a higher peak, and fall further from it, although they end higher than with CPL. The adaptive radius accounts for the difference between the benchmarks. On the noisier TACRED the drift score is large, the radius approaches its upper bound and flattening is strong; on FewRel the score is small and the stabilising effect is weak. Whether this trade is acceptable depends on the application; a model that never learned the new relations would show little forgetting.
 
 \begin{figure}[!htbp]
