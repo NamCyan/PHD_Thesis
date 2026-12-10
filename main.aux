@@ -11,10 +11,10 @@
 \HyPL@Entry{2<</S/r>>}
 \@writefile{toc}{\contentsline {chapter}{Declaration of Authorship}{i}{section*.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {chapter}{Acknowledgements}{ii}{section*.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{List of Symbols}{vii}{section*.6}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{List of Abbreviations}{viii}{section*.8}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{List of Tables}{ix}{section*.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{List of Figures}{xii}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{List of Symbols}{vi}{section*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{List of Abbreviations}{vii}{section*.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{List of Tables}{viii}{section*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{List of Figures}{xi}{section*.12}\protected@file@percent }
 \abx@aux@cite{0}{cao2020}
 \abx@aux@segm{0}{0}{cao2020}
 \abx@aux@cite{0}{yu2021}
@@ -23,7 +23,7 @@
 \abx@aux@segm{0}{0}{cui2021}
 \abx@aux@cite{0}{zhao2022}
 \abx@aux@segm{0}{0}{zhao2022}
-\HyPL@Entry{15<</S/D>>}
+\HyPL@Entry{14<</S/D>>}
 \@writefile{toc}{\contentsline {chapter}{Introduction}{1}{section*.14}\protected@file@percent }
 \@writefile{toc}{\contentsline {paragraph}{Research gap 1: Optimization of competing learning objectives.}{2}{paragraph*.16}\protected@file@percent }
 \abx@aux@cite{0}{qin2022}
@@ -695,87 +695,83 @@
 \abx@aux@segm{0}{0}{ma2024}
 \@writefile{toc}{\contentsline {section}{\numberline {3.2}Preliminaries}{59}{section.3.2}\protected@file@percent }
 \newlabel{sec:c3-base}{{3.2}{59}{Preliminaries}{section.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.1}Representation of an instance}{59}{subsection.3.2.1}\protected@file@percent }
-\newlabel{sec:c3-input}{{3.2.1}{59}{Representation of an instance}{subsection.3.2.1}{}}
-\newlabel{eq:c3-template}{{3.1}{59}{Representation of an instance}{equation.3.1}{}}
-\newlabel{eq:c3-rep}{{3.2}{59}{Representation of an instance}{equation.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2.2}Contrastive prompt learning}{59}{subsection.3.2.2}\protected@file@percent }
-\newlabel{sec:c3-cpl}{{3.2.2}{59}{Contrastive prompt learning}{subsection.3.2.2}{}}
-\newlabel{eq:c3-cpl}{{3.3}{59}{Contrastive prompt learning}{equation.3.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Relation representation.}{59}{paragraph*.78}\protected@file@percent }
+\newlabel{sec:c3-input}{{3.2}{59}{Relation representation}{paragraph*.78}{}}
+\newlabel{eq:c3-template}{{3.1}{59}{Relation representation}{equation.3.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Contrastive prompt learning.}{59}{paragraph*.79}\protected@file@percent }
+\newlabel{sec:c3-cpl}{{3.2}{59}{Contrastive prompt learning}{paragraph*.79}{}}
 \abx@aux@cite{0}{li2024lyu}
 \abx@aux@segm{0}{0}{li2024lyu}
 \abx@aux@cite{0}{mullner2011}
 \abx@aux@segm{0}{0}{mullner2011}
-\@writefile{toc}{\contentsline {section}{\numberline {3.3}\textsc  {Sirus}: separating similar relations with label descriptions}{60}{section.3.3}\protected@file@percent }
-\newlabel{sec:c3-simlab}{{3.3}{60}{\textsc {Sirus}: separating similar relations with label descriptions}{section.3.3}{}}
+\newlabel{eq:c3-cpl}{{3.2}{60}{Contrastive prompt learning}{equation.3.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.3}Description-guided discriminative contrastive learning}{60}{section.3.3}\protected@file@percent }
+\newlabel{sec:c3-simlab}{{3.3}{60}{Description-guided discriminative contrastive learning}{section.3.3}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3.1}Clustering relations via label descriptions}{60}{subsection.3.3.1}\protected@file@percent }
 \newlabel{sec:c3-sirus}{{3.3.1}{60}{Clustering relations via label descriptions}{subsection.3.3.1}{}}
-\newlabel{eq:c3-centroid}{{3.4}{60}{Clustering relations via label descriptions}{equation.3.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Discriminative losses}{60}{subsection.3.3.2}\protected@file@percent }
-\newlabel{sec:c3-sirus-loss}{{3.3.2}{60}{Discriminative losses}{subsection.3.3.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Weighted supervised contrastive loss.}{60}{paragraph*.78}\protected@file@percent }
-\newlabel{eq:c3-wsc}{{3.5}{60}{Weighted supervised contrastive loss}{equation.3.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Overview of \textsc  {Sirus}. Relation descriptions are dynamically grouped into semantic clusters to identify similar relations. The resulting cluster structure guides three complementary learning objectives: weighted supervised contrastive loss ($\symcal {L}_{\mathrm {WSC}}$), cluster-based mutual information loss ($\symcal {L}_{\mathrm {CMI}}$), and double triplet loss ($\symcal {L}_{\mathrm {DT}}$). Colors indicate cluster membership, while thicker arrows represent greater emphasis on hard negatives.}}{61}{figure.caption.80}\protected@file@percent }
+\newlabel{fig:c3-sirus}{{3.1}{61}{Overview of \textsc {Sirus}. Relation descriptions are dynamically grouped into semantic clusters to identify similar relations. The resulting cluster structure guides three complementary learning objectives: weighted supervised contrastive loss ($\mathcal {L}_{\mathrm {WSC}}$), cluster-based mutual information loss ($\mathcal {L}_{\mathrm {CMI}}$), and double triplet loss ($\mathcal {L}_{\mathrm {DT}}$). Colors indicate cluster membership, while thicker arrows represent greater emphasis on hard negatives}{figure.caption.80}{}}
+\newlabel{eq:c3-centroid}{{3.3}{61}{Clustering relations via label descriptions}{equation.3.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.2}Multi-level discriminative objectives}{61}{subsection.3.3.2}\protected@file@percent }
+\newlabel{sec:c3-sirus-loss}{{3.3.2}{61}{Multi-level discriminative objectives}{subsection.3.3.2}{}}
 \abx@aux@cite{0}{oord2018}
 \abx@aux@segm{0}{0}{oord2018}
-\newlabel{eq:c3-weight}{{3.6}{61}{Weighted supervised contrastive loss}{equation.3.6}{}}
-\@writefile{toc}{\contentsline {paragraph}{Cluster-based mutual information loss.}{61}{paragraph*.79}\protected@file@percent }
-\newlabel{eq:c3-cmi}{{3.7}{61}{Cluster-based mutual information loss}{equation.3.7}{}}
-\@writefile{toc}{\contentsline {paragraph}{Double triplet loss.}{61}{paragraph*.80}\protected@file@percent }
-\newlabel{eq:c3-dt}{{3.8}{61}{Double triplet loss}{equation.3.8}{}}
-\newlabel{eq:c3-sirus}{{3.9}{61}{Double triplet loss}{equation.3.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3.3}Training and inference}{61}{subsection.3.3.3}\protected@file@percent }
-\newlabel{sec:c3-sirus-train}{{3.3.3}{61}{Training and inference}{subsection.3.3.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Weighted supervised contrastive loss.}{62}{paragraph*.81}\protected@file@percent }
+\newlabel{eq:c3-wsc}{{3.4}{62}{Weighted supervised contrastive loss}{equation.3.4}{}}
+\newlabel{eq:c3-weight}{{3.5}{62}{Weighted supervised contrastive loss}{equation.3.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Cluster-based mutual information loss.}{62}{paragraph*.82}\protected@file@percent }
+\newlabel{eq:c3-cmi}{{3.6}{62}{Cluster-based mutual information loss}{equation.3.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Double triplet loss.}{63}{paragraph*.83}\protected@file@percent }
+\newlabel{eq:c3-dt}{{3.8}{63}{Double triplet loss}{equation.3.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{Overall learning objective.}{63}{paragraph*.84}\protected@file@percent }
+\newlabel{eq:c3-sirus}{{3.9}{63}{Overall learning objective}{equation.3.9}{}}
 \abx@aux@cite{0}{anh2025mutual}
 \abx@aux@segm{0}{0}{anh2025mutual}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {3.1}{\ignorespaces Training of \textsc  {Sirus} on task $\symcal {T}_t$}}{62}{algorithm.3.1}\protected@file@percent }
-\newlabel{alg:c3-sirus}{{3.1}{62}{Training of \textsc {Sirus} on task $\mathcal {T}_t$}{algorithm.3.1}{}}
-\newlabel{eq:c3-sirus-pred}{{3.10}{62}{Training and inference}{equation.3.10}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.4}\textsc  {Pragas}: pairwise augmentation and guided sharpness-aware minimisation}{62}{section.3.4}\protected@file@percent }
-\newlabel{sec:c3-pairaug}{{3.4}{62}{\textsc {Pragas}: pairwise augmentation and guided sharpness-aware minimisation}{section.3.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces Overview of \textsc  {Pragas}: pairwise augmentation with its two losses, and GuidedSAM with the Salient Distillation score that adapts the radius (source: \ref {pub:pragas})}}{63}{figure.caption.81}\protected@file@percent }
-\newlabel{fig:c3-overview}{{3.1}{63}{Overview of \textsc {Pragas}: pairwise augmentation with its two losses, and GuidedSAM with the Salient Distillation score that adapts the radius (source: \pubref {pragas})}{figure.caption.81}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Construction of pairs}{63}{subsection.3.4.1}\protected@file@percent }
-\newlabel{sec:c3-mutual}{{3.4.1}{63}{Construction of pairs}{subsection.3.4.1}{}}
-\newlabel{eq:c3-pairs}{{3.11}{63}{Construction of pairs}{equation.3.11}{}}
-\newlabel{eq:c3-aug}{{3.12}{63}{Construction of pairs}{equation.3.12}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Supervision in two label spaces}{64}{subsection.3.4.2}\protected@file@percent }
-\newlabel{sec:c3-dual}{{3.4.2}{64}{Supervision in two label spaces}{subsection.3.4.2}{}}
-\@writefile{toc}{\contentsline {paragraph}{Single labels.}{64}{paragraph*.82}\protected@file@percent }
-\newlabel{eq:c3-ml}{{3.13}{64}{Single labels}{equation.3.13}{}}
-\@writefile{toc}{\contentsline {paragraph}{Pairs of labels.}{64}{paragraph*.83}\protected@file@percent }
-\newlabel{eq:c3-cl}{{3.14}{64}{Pairs of labels}{equation.3.14}{}}
-\newlabel{eq:c3-total}{{3.15}{64}{Pairs of labels}{equation.3.15}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.3}Sharpness-aware minimisation under sparsity}{64}{subsection.3.4.3}\protected@file@percent }
-\newlabel{sec:c3-samstudy}{{3.4.3}{64}{Sharpness-aware minimisation under sparsity}{subsection.3.4.3}{}}
-\newlabel{sec:c3-guided}{{3.4.3}{64}{Sharpness-aware minimisation under sparsity}{subsection.3.4.3}{}}
-\newlabel{eq:c3-samfull}{{3.16}{64}{Sharpness-aware minimisation under sparsity}{equation.3.16}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Average accuracy (\%) of CPL and of CPL with SAM applied naively to all training data}}{65}{table.caption.84}\protected@file@percent }
-\newlabel{tab:c3-samnaive}{{3.1}{65}{Average accuracy (\%) of CPL and of CPL with SAM applied naively to all training data}{table.caption.84}{}}
-\newlabel{eq:c3-samcur}{{3.17}{65}{Sharpness-aware minimisation under sparsity}{equation.3.17}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces SAM on all data (``SAM-full'') and on current-task data only (``SAM-current'') (source: \ref {pub:pragas})}}{65}{figure.caption.85}\protected@file@percent }
-\newlabel{fig:c3-samstudy}{{3.2}{65}{SAM on all data (``SAM-full'') and on current-task data only (``SAM-current'') (source: \pubref {pragas})}{figure.caption.85}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.4}Salient distillation}{65}{subsection.3.4.4}\protected@file@percent }
-\newlabel{sec:c3-sd}{{3.4.4}{65}{Salient distillation}{subsection.3.4.4}{}}
-\@writefile{toc}{\contentsline {paragraph}{Salient tokens.}{65}{paragraph*.86}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.4}Pairwise augmentation and sharpness-aware optimization}{64}{section.3.4}\protected@file@percent }
+\newlabel{sec:c3-pairaug}{{3.4}{64}{Pairwise augmentation and sharpness-aware optimization}{section.3.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.2}{\ignorespaces Overview of \textsc  {Pragas}, integrating pairwise augmentation with guided sharpness-aware optimization (source: \ref {pub:pragas}).}}{64}{figure.caption.85}\protected@file@percent }
+\newlabel{fig:c3-overview}{{3.2}{64}{Overview of \textsc {Pragas}, integrating pairwise augmentation with guided sharpness-aware optimization (source: \pubref {pragas})}{figure.caption.85}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.1}Pairwise augmentation}{64}{subsection.3.4.1}\protected@file@percent }
+\newlabel{sec:c3-mutual}{{3.4.1}{64}{Pairwise augmentation}{subsection.3.4.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Construction of composite instances.}{65}{paragraph*.86}\protected@file@percent }
+\newlabel{eq:c3-pairs}{{3.10}{65}{Construction of composite instances}{equation.3.10}{}}
+\newlabel{eq:c3-aug}{{3.11}{65}{Construction of composite instances}{equation.3.11}{}}
+\@writefile{toc}{\contentsline {paragraph}{Individual-relation discrimination.}{65}{paragraph*.87}\protected@file@percent }
+\newlabel{sec:c3-dual}{{3.4.1}{65}{Individual-relation discrimination}{paragraph*.87}{}}
+\newlabel{eq:c3-ml}{{3.13}{66}{Individual-relation discrimination}{equation.3.13}{}}
+\@writefile{toc}{\contentsline {paragraph}{Relation-pair contrastive learning.}{66}{paragraph*.88}\protected@file@percent }
+\newlabel{eq:c3-cl}{{3.15}{66}{Relation-pair contrastive learning}{equation.3.15}{}}
+\@writefile{toc}{\contentsline {paragraph}{Learning objective on composite instances.}{67}{paragraph*.89}\protected@file@percent }
+\newlabel{eq:c3-total}{{3.16}{67}{Learning objective on composite instances}{equation.3.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.2}Guided sharpness-aware optimization}{67}{subsection.3.4.2}\protected@file@percent }
+\newlabel{sec:c3-guided}{{3.4.2}{67}{Guided sharpness-aware optimization}{subsection.3.4.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Measuring representation deviation via salient distillation.}{67}{paragraph*.90}\protected@file@percent }
+\newlabel{sec:c3-sd}{{3.4.2}{67}{Measuring representation deviation via salient distillation}{paragraph*.90}{}}
 \abx@aux@cite{0}{park2019}
 \abx@aux@segm{0}{0}{park2019}
+\newlabel{eq:c3-salience}{{3.17}{68}{Measuring representation deviation via salient distillation}{equation.3.17}{}}
+\newlabel{eq:c3-dist}{{3.18}{68}{Measuring representation deviation via salient distillation}{equation.3.18}{}}
+\newlabel{eq:c3-angle}{{3.19}{68}{Measuring representation deviation via salient distillation}{equation.3.19}{}}
+\newlabel{eq:c3-sd}{{3.20}{68}{Measuring representation deviation via salient distillation}{equation.3.20}{}}
+\@writefile{toc}{\contentsline {paragraph}{Adaptive perturbation radius.}{68}{paragraph*.91}\protected@file@percent }
+\newlabel{sec:c3-gsam}{{3.4.2}{68}{Adaptive perturbation radius}{paragraph*.91}{}}
+\abx@aux@cite{0}{sherborne2023}
+\abx@aux@segm{0}{0}{sherborne2023}
 \abx@aux@cite{0}{kwon2021}
 \abx@aux@segm{0}{0}{kwon2021}
-\abx@aux@cite{0}{sherborne2023}
-\abx@aux@segm{0}{0}{sherborne2023}
-\abx@aux@cite{0}{sherborne2023}
-\abx@aux@segm{0}{0}{sherborne2023}
-\newlabel{eq:c3-salience}{{3.18}{66}{Salient tokens}{equation.3.18}{}}
-\@writefile{toc}{\contentsline {paragraph}{Relational drift.}{66}{paragraph*.87}\protected@file@percent }
-\newlabel{eq:c3-dist}{{3.19}{66}{Relational drift}{equation.3.19}{}}
-\newlabel{eq:c3-angle}{{3.20}{66}{Relational drift}{equation.3.20}{}}
-\newlabel{eq:c3-sd}{{3.21}{66}{Relational drift}{equation.3.21}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4.5}Adaptive radius}{66}{subsection.3.4.5}\protected@file@percent }
-\newlabel{sec:c3-gsam}{{3.4.5}{66}{Adaptive radius}{subsection.3.4.5}{}}
-\newlabel{eq:c3-asam}{{3.22}{66}{Adaptive radius}{equation.3.22}{}}
-\newlabel{eq:c3-rho}{{3.23}{66}{Adaptive radius}{equation.3.23}{}}
+\newlabel{eq:c3-rho}{{3.21}{69}{Adaptive perturbation radius}{equation.3.21}{}}
+\newlabel{eq:c3-asam}{{3.22}{69}{Adaptive perturbation radius}{equation.3.22}{}}
+\newlabel{eq:c3-gsam}{{3.23}{69}{Adaptive perturbation radius}{equation.3.23}{}}
 \abx@aux@cite{0}{qin2022}
 \abx@aux@segm{0}{0}{qin2022}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {3.1}{\ignorespaces Training procedure of \textsc  {Pragas} at task $\symcal {T}_t$}}{70}{algorithm.3.1}\protected@file@percent }
+\newlabel{alg:c3-train}{{3.1}{70}{Training procedure of \textsc {Pragas} at task $\mathcal {T}_t$}{algorithm.3.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Training procedure.}{70}{paragraph*.92}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.5}Experiments}{70}{section.3.5}\protected@file@percent }
+\newlabel{sec:c3-exp}{{3.5}{70}{Experiments}{section.3.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Settings}{70}{subsection.3.5.1}\protected@file@percent }
+\newlabel{sec:c3-settings}{{3.5.1}{70}{Settings}{subsection.3.5.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Streams.}{70}{paragraph*.93}\protected@file@percent }
 \abx@aux@cite{0}{cui2021}
 \abx@aux@segm{0}{0}{cui2021}
 \abx@aux@cite{0}{zhao2022}
@@ -792,15 +788,6 @@
 \abx@aux@segm{0}{0}{ma2024}
 \abx@aux@cite{0}{tran2024}
 \abx@aux@segm{0}{0}{tran2024}
-\newlabel{eq:c3-gsam}{{3.24}{67}{Adaptive radius}{equation.3.24}{}}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {3.2}{\ignorespaces Training of \textsc  {Pragas} on task $\symcal {T}_t$ (on top of a base framework with loss $\symcal {L}_0$)}}{67}{algorithm.3.2}\protected@file@percent }
-\newlabel{alg:c3-train}{{3.2}{67}{Training of \textsc {Pragas} on task $\mathcal {T}_t$ (on top of a base framework with loss $\mathcal {L}_0$)}{algorithm.3.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.5}Experiments}{67}{section.3.5}\protected@file@percent }
-\newlabel{sec:c3-exp}{{3.5}{67}{Experiments}{section.3.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.1}Settings}{67}{subsection.3.5.1}\protected@file@percent }
-\newlabel{sec:c3-settings}{{3.5.1}{67}{Settings}{subsection.3.5.1}{}}
-\@writefile{toc}{\contentsline {paragraph}{Streams.}{67}{paragraph*.88}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Compared methods.}{67}{paragraph*.89}\protected@file@percent }
 \abx@aux@cite{0}{devlin2019}
 \abx@aux@segm{0}{0}{devlin2019}
 \abx@aux@cite{0}{li2024bge}
@@ -813,41 +800,40 @@
 \abx@aux@segm{0}{0}{touvron2023}
 \abx@aux@cite{0}{dubey2024}
 \abx@aux@segm{0}{0}{dubey2024}
-\@writefile{toc}{\contentsline {paragraph}{Encoders and hyperparameters.}{68}{paragraph*.90}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Comparison with existing methods}{68}{subsection.3.5.2}\protected@file@percent }
-\newlabel{sec:c3-main}{{3.5.2}{68}{Comparison with existing methods}{subsection.3.5.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces Accuracy (\%) with BERT after the last task ($\symcal {T}_8$) and averaged over tasks (Avg). Means over six runs}}{68}{table.caption.91}\protected@file@percent }
-\newlabel{tab:c3-main}{{3.2}{68}{Accuracy (\%) with BERT after the last task ($\mathcal {T}_8$) and averaged over tasks (Avg). Means over six runs}{table.caption.91}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Paired tests of the gains in average accuracy over matched seeds ($\mitDelta $ in points; $d_z$ is Cohen's effect size)}}{69}{table.caption.92}\protected@file@percent }
-\newlabel{tab:c3-sig}{{3.3}{69}{Paired tests of the gains in average accuracy over matched seeds ($\Delta $ in points; $d_z$ is Cohen's effect size)}{table.caption.92}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}Separation of similar relations}{69}{subsection.3.5.3}\protected@file@percent }
-\newlabel{sec:c3-sirus-eval}{{3.5.3}{69}{Separation of similar relations}{subsection.3.5.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Confusion among relations that the clustering of descriptions has grouped as similar: CPL\_MI, ConPL and \textsc  {Sirus} (source: \ref {pub:sirus})}}{69}{figure.caption.93}\protected@file@percent }
-\newlabel{fig:c3-confusion}{{3.3}{69}{Confusion among relations that the clustering of descriptions has grouped as similar: CPL\_MI, ConPL and \textsc {Sirus} (source: \pubref {sirus})}{figure.caption.93}{}}
-\@writefile{toc}{\contentsline {paragraph}{Confusion among similar relations.}{69}{paragraph*.95}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.4}{\ignorespaces Relations of the two clusters in Figure~\ref {fig:c3-confusion} and their descriptions (source: \ref {pub:sirus})}}{70}{table.caption.94}\protected@file@percent }
-\newlabel{tab:c3-desc}{{3.4}{70}{Relations of the two clusters in Figure~\ref {fig:c3-confusion} and their descriptions (source: \pubref {sirus})}{table.caption.94}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.5}{\ignorespaces Ablation of the losses of \textsc  {Sirus} with BERT: accuracy (\%) after the last task and on average over the stream, as published in \ref {pub:sirus}}}{70}{table.caption.96}\protected@file@percent }
-\newlabel{tab:c3-sirus-abl}{{3.5}{70}{Ablation of the losses of \textsc {Sirus} with BERT: accuracy (\%) after the last task and on average over the stream, as published in \pubref {sirus}}{table.caption.96}{}}
-\@writefile{toc}{\contentsline {paragraph}{Contribution of the losses.}{70}{paragraph*.97}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.6}{\ignorespaces Accuracy (\%) of \textsc  {Sirus} after the last task with different clustering algorithms, as published in \ref {pub:sirus}; $|\symcal {Y}|$ is the number of relations}}{71}{table.caption.98}\protected@file@percent }
-\newlabel{tab:c3-cluster}{{3.6}{71}{Accuracy (\%) of \textsc {Sirus} after the last task with different clustering algorithms, as published in \pubref {sirus}; $|\mathcal {Y}|$ is the number of relations}{table.caption.98}{}}
-\@writefile{toc}{\contentsline {paragraph}{Choice of the clustering.}{71}{paragraph*.99}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Sensitivity and cost.}{71}{paragraph*.100}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.4}Pairwise augmentation and guided sharpness-aware minimisation}{71}{subsection.3.5.4}\protected@file@percent }
-\newlabel{sec:c3-pragas-eval}{{3.5.4}{71}{Pairwise augmentation and guided sharpness-aware minimisation}{subsection.3.5.4}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.1}Contribution of the components}{71}{subsubsection.3.5.4.1}\protected@file@percent }
-\newlabel{sec:c3-ablation}{{3.5.4.1}{71}{Contribution of the components}{subsubsection.3.5.4.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Compared methods.}{71}{paragraph*.94}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Encoders and hyperparameters.}{71}{paragraph*.95}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.2}Comparison with existing methods}{71}{subsection.3.5.2}\protected@file@percent }
+\newlabel{sec:c3-main}{{3.5.2}{71}{Comparison with existing methods}{subsection.3.5.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.1}{\ignorespaces Accuracy (\%) with BERT after the last task ($\symcal {T}_8$) and averaged over tasks (Avg). Means over six runs}}{71}{table.caption.96}\protected@file@percent }
+\newlabel{tab:c3-main}{{3.1}{71}{Accuracy (\%) with BERT after the last task ($\mathcal {T}_8$) and averaged over tasks (Avg). Means over six runs}{table.caption.96}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.2}{\ignorespaces Paired tests of the gains in average accuracy over matched seeds ($\mitDelta $ in points; $d_z$ is Cohen's effect size)}}{72}{table.caption.97}\protected@file@percent }
+\newlabel{tab:c3-sig}{{3.2}{72}{Paired tests of the gains in average accuracy over matched seeds ($\Delta $ in points; $d_z$ is Cohen's effect size)}{table.caption.97}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.3}Separation of similar relations}{72}{subsection.3.5.3}\protected@file@percent }
+\newlabel{sec:c3-sirus-eval}{{3.5.3}{72}{Separation of similar relations}{subsection.3.5.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Confusion among similar relations.}{72}{paragraph*.100}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3.3}{\ignorespaces Confusion among relations that the clustering of descriptions has grouped as similar: CPL\_MI, ConPL and \textsc  {Sirus} (source: \ref {pub:sirus})}}{73}{figure.caption.98}\protected@file@percent }
+\newlabel{fig:c3-confusion}{{3.3}{73}{Confusion among relations that the clustering of descriptions has grouped as similar: CPL\_MI, ConPL and \textsc {Sirus} (source: \pubref {sirus})}{figure.caption.98}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.3}{\ignorespaces Relations of the two clusters in Figure~\ref {fig:c3-confusion} and their descriptions (source: \ref {pub:sirus})}}{73}{table.caption.99}\protected@file@percent }
+\newlabel{tab:c3-desc}{{3.3}{73}{Relations of the two clusters in Figure~\ref {fig:c3-confusion} and their descriptions (source: \pubref {sirus})}{table.caption.99}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.4}{\ignorespaces Ablation of the losses of \textsc  {Sirus} with BERT: accuracy (\%) after the last task and on average over the stream, as published in \ref {pub:sirus}}}{73}{table.caption.101}\protected@file@percent }
+\newlabel{tab:c3-sirus-abl}{{3.4}{73}{Ablation of the losses of \textsc {Sirus} with BERT: accuracy (\%) after the last task and on average over the stream, as published in \pubref {sirus}}{table.caption.101}{}}
+\@writefile{toc}{\contentsline {paragraph}{Contribution of the losses.}{74}{paragraph*.102}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.5}{\ignorespaces Accuracy (\%) of \textsc  {Sirus} after the last task with different clustering algorithms, as published in \ref {pub:sirus}; $|\symcal {Y}|$ is the number of relations}}{74}{table.caption.103}\protected@file@percent }
+\newlabel{tab:c3-cluster}{{3.5}{74}{Accuracy (\%) of \textsc {Sirus} after the last task with different clustering algorithms, as published in \pubref {sirus}; $|\mathcal {Y}|$ is the number of relations}{table.caption.103}{}}
+\@writefile{toc}{\contentsline {paragraph}{Choice of the clustering.}{74}{paragraph*.104}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sensitivity and cost.}{74}{paragraph*.105}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.4}Pairwise augmentation and guided sharpness-aware minimisation}{74}{subsection.3.5.4}\protected@file@percent }
+\newlabel{sec:c3-pragas-eval}{{3.5.4}{74}{Pairwise augmentation and guided sharpness-aware minimisation}{subsection.3.5.4}{}}
 \abx@aux@cite{0}{wei2019eda}
 \abx@aux@segm{0}{0}{wei2019eda}
-\@writefile{lot}{\contentsline {table}{\numberline {3.7}{\ignorespaces Ablation on CPL + \textsc  {Pragas}: accuracy (\%) after the last task and on average}}{72}{table.caption.101}\protected@file@percent }
-\newlabel{tab:c3-abl}{{3.7}{72}{Ablation on CPL + \textsc {Pragas}: accuracy (\%) after the last task and on average}{table.caption.101}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.2}Structure or quantity?}{72}{subsubsection.3.5.4.2}\protected@file@percent }
-\newlabel{sec:c3-augbase}{{3.5.4.2}{72}{Structure or quantity?}{subsubsection.3.5.4.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.8}{\ignorespaces Matched-budget comparison of augmentation strategies on TACRED: average accuracy (\%) of CPL with each strategy}}{72}{table.caption.102}\protected@file@percent }
-\newlabel{tab:c3-augbase}{{3.8}{72}{Matched-budget comparison of augmentation strategies on TACRED: average accuracy (\%) of CPL with each strategy}{table.caption.102}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.3}The two losses}{72}{subsubsection.3.5.4.3}\protected@file@percent }
-\newlabel{sec:c3-lossabl}{{3.5.4.3}{72}{The two losses}{subsubsection.3.5.4.3}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.1}Contribution of the components}{75}{subsubsection.3.5.4.1}\protected@file@percent }
+\newlabel{sec:c3-ablation}{{3.5.4.1}{75}{Contribution of the components}{subsubsection.3.5.4.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.6}{\ignorespaces Ablation on CPL + \textsc  {Pragas}: accuracy (\%) after the last task and on average}}{75}{table.caption.106}\protected@file@percent }
+\newlabel{tab:c3-abl}{{3.6}{75}{Ablation on CPL + \textsc {Pragas}: accuracy (\%) after the last task and on average}{table.caption.106}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.2}Structure or quantity?}{75}{subsubsection.3.5.4.2}\protected@file@percent }
+\newlabel{sec:c3-augbase}{{3.5.4.2}{75}{Structure or quantity?}{subsubsection.3.5.4.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.7}{\ignorespaces Matched-budget comparison of augmentation strategies on TACRED: average accuracy (\%) of CPL with each strategy}}{75}{table.caption.107}\protected@file@percent }
+\newlabel{tab:c3-augbase}{{3.7}{75}{Matched-budget comparison of augmentation strategies on TACRED: average accuracy (\%) of CPL with each strategy}{table.caption.107}{}}
 \abx@aux@cite{0}{du2021}
 \abx@aux@segm{0}{0}{du2021}
 \abx@aux@cite{0}{hassan2025gcsam}
@@ -856,103 +842,105 @@
 \abx@aux@segm{0}{0}{li2024friendly}
 \abx@aux@cite{0}{mordido2023}
 \abx@aux@segm{0}{0}{mordido2023}
-\@writefile{lot}{\contentsline {table}{\numberline {3.9}{\ignorespaces Effect of removing a pair loss from CPL + \textsc  {Pragas}: average accuracy (\%) and significance of the difference to the full model}}{73}{table.caption.103}\protected@file@percent }
-\newlabel{tab:c3-lossabl}{{3.9}{73}{Effect of removing a pair loss from CPL + \textsc {Pragas}: average accuracy (\%) and significance of the difference to the full model}{table.caption.103}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.4}Analysis of the optimiser}{73}{subsubsection.3.5.4.4}\protected@file@percent }
-\newlabel{sec:c3-samvar}{{3.5.4.4}{73}{Analysis of the optimiser}{subsubsection.3.5.4.4}{}}
-\@writefile{toc}{\contentsline {paragraph}{Other variants of SAM.}{73}{paragraph*.104}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.10}{\ignorespaces Average accuracy (\%) with different sharpness-aware optimisers inside \textsc  {Pragas}}}{73}{table.caption.105}\protected@file@percent }
-\newlabel{tab:c3-samvar}{{3.10}{73}{Average accuracy (\%) with different sharpness-aware optimisers inside \textsc {Pragas}}{table.caption.105}{}}
-\@writefile{toc}{\contentsline {paragraph}{Sensitivity.}{73}{paragraph*.106}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.11}{\ignorespaces Average accuracy (\%) for different numbers $k_{\mathrm {s}}$ of salient tokens}}{74}{table.caption.107}\protected@file@percent }
-\newlabel{tab:c3-topk}{{3.11}{74}{Average accuracy (\%) for different numbers $k_{\mathrm {s}}$ of salient tokens}{table.caption.107}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.5}Forgetting and cost}{74}{subsubsection.3.5.4.5}\protected@file@percent }
-\newlabel{sec:c3-forget}{{3.5.4.5}{74}{Forgetting and cost}{subsubsection.3.5.4.5}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Accuracy (\%) on each task along the stream, for CPL without and with \textsc  {Pragas} (source: \ref {pub:pragas})}}{74}{figure.caption.108}\protected@file@percent }
-\newlabel{fig:c3-forget}{{3.4}{74}{Accuracy (\%) on each task along the stream, for CPL without and with \textsc {Pragas} (source: \pubref {pragas})}{figure.caption.108}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.12}{\ignorespaces Average accuracy (Avg, higher is better) and average forgetting ($\mathrm {FGT}$, lower is better) over six seeds}}{75}{table.caption.109}\protected@file@percent }
-\newlabel{tab:c3-fgt}{{3.12}{75}{Average accuracy (Avg, higher is better) and average forgetting ($\mathrm {FGT}$, lower is better) over six seeds}{table.caption.109}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.13}{\ignorespaces Total training time and overhead relative to CPL}}{75}{table.caption.110}\protected@file@percent }
-\newlabel{tab:c3-time}{{3.13}{75}{Total training time and overhead relative to CPL}{table.caption.110}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.5}Stronger encoders}{75}{subsection.3.5.5}\protected@file@percent }
-\newlabel{sec:c3-llm}{{3.5.5}{75}{Stronger encoders}{subsection.3.5.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3.14}{\ignorespaces Forgetting of LLM-based encoders trained without memory: accuracy (\%) after the first and after the last task (source: \ref {pub:sirus})}}{75}{table.caption.111}\protected@file@percent }
-\newlabel{tab:c3-nomem}{{3.14}{75}{Forgetting of LLM-based encoders trained without memory: accuracy (\%) after the first and after the last task (source: \pubref {sirus})}{table.caption.111}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.3}The two losses}{76}{subsubsection.3.5.4.3}\protected@file@percent }
+\newlabel{sec:c3-lossabl}{{3.5.4.3}{76}{The two losses}{subsubsection.3.5.4.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.8}{\ignorespaces Effect of removing a pair loss from CPL + \textsc  {Pragas}: average accuracy (\%) and significance of the difference to the full model}}{76}{table.caption.108}\protected@file@percent }
+\newlabel{tab:c3-lossabl}{{3.8}{76}{Effect of removing a pair loss from CPL + \textsc {Pragas}: average accuracy (\%) and significance of the difference to the full model}{table.caption.108}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.4}Analysis of the optimiser}{76}{subsubsection.3.5.4.4}\protected@file@percent }
+\newlabel{sec:c3-samvar}{{3.5.4.4}{76}{Analysis of the optimiser}{subsubsection.3.5.4.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Other variants of SAM.}{76}{paragraph*.109}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Sensitivity.}{76}{paragraph*.111}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.5.4.5}Forgetting and cost}{76}{subsubsection.3.5.4.5}\protected@file@percent }
+\newlabel{sec:c3-forget}{{3.5.4.5}{76}{Forgetting and cost}{subsubsection.3.5.4.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.9}{\ignorespaces Average accuracy (\%) with different sharpness-aware optimisers inside \textsc  {Pragas}}}{77}{table.caption.110}\protected@file@percent }
+\newlabel{tab:c3-samvar}{{3.9}{77}{Average accuracy (\%) with different sharpness-aware optimisers inside \textsc {Pragas}}{table.caption.110}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.10}{\ignorespaces Average accuracy (\%) for different numbers $k_{\mathrm {s}}$ of salient tokens}}{77}{table.caption.112}\protected@file@percent }
+\newlabel{tab:c3-topk}{{3.10}{77}{Average accuracy (\%) for different numbers $k_{\mathrm {s}}$ of salient tokens}{table.caption.112}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.11}{\ignorespaces Average accuracy (Avg, higher is better) and average forgetting ($\mathrm {FGT}$, lower is better) over six seeds}}{77}{table.caption.114}\protected@file@percent }
+\newlabel{tab:c3-fgt}{{3.11}{77}{Average accuracy (Avg, higher is better) and average forgetting ($\mathrm {FGT}$, lower is better) over six seeds}{table.caption.114}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.4}{\ignorespaces Accuracy (\%) on each task along the stream, for CPL without and with \textsc  {Pragas} (source: \ref {pub:pragas})}}{78}{figure.caption.113}\protected@file@percent }
+\newlabel{fig:c3-forget}{{3.4}{78}{Accuracy (\%) on each task along the stream, for CPL without and with \textsc {Pragas} (source: \pubref {pragas})}{figure.caption.113}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.12}{\ignorespaces Total training time and overhead relative to CPL}}{78}{table.caption.115}\protected@file@percent }
+\newlabel{tab:c3-time}{{3.12}{78}{Total training time and overhead relative to CPL}{table.caption.115}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.5}Stronger encoders}{78}{subsection.3.5.5}\protected@file@percent }
+\newlabel{sec:c3-llm}{{3.5.5}{78}{Stronger encoders}{subsection.3.5.5}{}}
 \abx@aux@cite{0}{le2024sharpseq}
 \abx@aux@segm{0}{0}{le2024sharpseq}
-\@writefile{lot}{\contentsline {table}{\numberline {3.15}{\ignorespaces Average accuracy (\%) with different backbone encoders}}{76}{table.caption.112}\protected@file@percent }
-\newlabel{tab:c3-llm}{{3.15}{76}{Average accuracy (\%) with different backbone encoders}{table.caption.112}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.6}Transfer to event detection}{76}{subsection.3.5.6}\protected@file@percent }
-\newlabel{sec:c3-ced}{{3.5.6}{76}{Transfer to event detection}{subsection.3.5.6}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {3.6}Discussion}{76}{section.3.6}\protected@file@percent }
-\newlabel{sec:c3-discussion}{{3.6}{76}{Discussion}{section.3.6}{}}
-\@writefile{toc}{\contentsline {paragraph}{Two ways of enriching the memory.}{76}{paragraph*.114}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Flatness.}{76}{paragraph*.115}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {3.16}{\ignorespaces F1 (\%) on continual event detection: \textsc  {Pragas} on top of SharpSeq. Standard deviations omitted}}{77}{table.caption.113}\protected@file@percent }
-\newlabel{tab:c3-ced}{{3.16}{77}{F1 (\%) on continual event detection: \textsc {Pragas} on top of SharpSeq. Standard deviations omitted}{table.caption.113}{}}
-\@writefile{toc}{\contentsline {paragraph}{Similar labels and sparse supervision.}{77}{paragraph*.116}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Limitations.}{77}{paragraph*.117}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {3.7}Conclusions of the chapter}{77}{section.3.7}\protected@file@percent }
-\newlabel{sec:c3-summary}{{3.7}{77}{Conclusions of the chapter}{section.3.7}{}}
-\@writefile{toc}{\contentsline {chapter}{\numberline {4}Continual End-to-End Information Extraction with Large Language Models and Distillation}{79}{chapter.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.13}{\ignorespaces Forgetting of LLM-based encoders trained without memory: accuracy (\%) after the first and after the last task (source: \ref {pub:sirus})}}{79}{table.caption.116}\protected@file@percent }
+\newlabel{tab:c3-nomem}{{3.13}{79}{Forgetting of LLM-based encoders trained without memory: accuracy (\%) after the first and after the last task (source: \pubref {sirus})}{table.caption.116}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3.14}{\ignorespaces Average accuracy (\%) with different backbone encoders}}{79}{table.caption.117}\protected@file@percent }
+\newlabel{tab:c3-llm}{{3.14}{79}{Average accuracy (\%) with different backbone encoders}{table.caption.117}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5.6}Transfer to event detection}{79}{subsection.3.5.6}\protected@file@percent }
+\newlabel{sec:c3-ced}{{3.5.6}{79}{Transfer to event detection}{subsection.3.5.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3.6}Discussion}{79}{section.3.6}\protected@file@percent }
+\newlabel{sec:c3-discussion}{{3.6}{79}{Discussion}{section.3.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Two ways of enriching the memory.}{79}{paragraph*.119}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3.15}{\ignorespaces F1 (\%) on continual event detection: \textsc  {Pragas} on top of SharpSeq. Standard deviations omitted}}{80}{table.caption.118}\protected@file@percent }
+\newlabel{tab:c3-ced}{{3.15}{80}{F1 (\%) on continual event detection: \textsc {Pragas} on top of SharpSeq. Standard deviations omitted}{table.caption.118}{}}
+\@writefile{toc}{\contentsline {paragraph}{Flatness.}{80}{paragraph*.120}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Similar labels and sparse supervision.}{80}{paragraph*.121}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Limitations.}{80}{paragraph*.122}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3.7}Conclusions of the chapter}{80}{section.3.7}\protected@file@percent }
+\newlabel{sec:c3-summary}{{3.7}{80}{Conclusions of the chapter}{section.3.7}{}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}Continual End-to-End Information Extraction with Large Language Models and Distillation}{82}{chapter.4}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{ch:four}{{4}{79}{Continual End-to-End Information Extraction with Large Language Models and Distillation}{chapter.4}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.1}Introduction}{79}{section.4.1}\protected@file@percent }
-\newlabel{sec:c4-intro}{{4.1}{79}{Introduction}{section.4.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Prompt, response format and label stripping: the input mentions events of old types (\textit  {Attack}, \textit  {Injure}), but the target of the current task contains only the new type (\textit  {Arrest}) (source: \ref {pub:midas})}}{80}{figure.caption.118}\protected@file@percent }
-\newlabel{fig:c4-stripping}{{4.1}{80}{Prompt, response format and label stripping: the input mentions events of old types (\textit {Attack}, \textit {Injure}), but the target of the current task contains only the new type (\textit {Arrest}) (source: \pubref {midas})}{figure.caption.118}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.2}Continual generative information extraction}{80}{section.4.2}\protected@file@percent }
-\newlabel{sec:c4-problem}{{4.2}{80}{Continual generative information extraction}{section.4.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Records and targets}{80}{subsection.4.2.1}\protected@file@percent }
-\newlabel{sec:c4-formal}{{4.2.1}{80}{Records and targets}{subsection.4.2.1}{}}
-\newlabel{eq:c4-taskwise}{{4.1}{81}{Records and targets}{equation.4.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}Measures}{81}{subsection.4.2.2}\protected@file@percent }
-\newlabel{sec:c4-eval}{{4.2.2}{81}{Measures}{subsection.4.2.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.3}Analysis of label stripping}{81}{section.4.3}\protected@file@percent }
-\newlabel{sec:c4-analysis}{{4.3}{81}{Analysis of label stripping}{section.4.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Effect on a classifier}{81}{subsection.4.3.1}\protected@file@percent }
-\newlabel{sec:c4-encoder}{{4.3.1}{81}{Effect on a classifier}{subsection.4.3.1}{}}
-\newlabel{prop:c4-strip}{{4.1}{82}{}{proposition.4.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Effect on a generator}{82}{subsection.4.3.2}\protected@file@percent }
-\newlabel{sec:c4-strip-gen}{{4.3.2}{82}{Effect on a generator}{subsection.4.3.2}{}}
-\newlabel{eq:c4-grad}{{4.2}{82}{Effect on a generator}{equation.4.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}Extent of the phenomenon}{82}{subsection.4.3.3}\protected@file@percent }
-\newlabel{sec:c4-extent}{{4.3.3}{82}{Extent of the phenomenon}{subsection.4.3.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Share of training inputs affected by label stripping and of old records removed from the targets, averaged over the tasks after the first and over task orders (source: \ref {pub:midas})}}{83}{figure.caption.119}\protected@file@percent }
-\newlabel{fig:c4-stripstat}{{4.2}{83}{Share of training inputs affected by label stripping and of old records removed from the targets, averaged over the tasks after the first and over task orders (source: \pubref {midas})}{figure.caption.119}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.4}The Midas framework}{83}{section.4.4}\protected@file@percent }
-\newlabel{sec:c4-method}{{4.4}{83}{The Midas framework}{section.4.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}Overview}{83}{subsection.4.4.1}\protected@file@percent }
-\newlabel{sec:c4-overview}{{4.4.1}{83}{Overview}{subsection.4.4.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Verified pseudo-labelling}{83}{subsection.4.4.2}\protected@file@percent }
-\newlabel{sec:c4-vpl}{{4.4.2}{83}{Verified pseudo-labelling}{subsection.4.4.2}{}}
-\newlabel{eq:c4-vpl}{{4.3}{83}{Verified pseudo-labelling}{equation.4.3}{}}
+\newlabel{ch:four}{{4}{82}{Continual End-to-End Information Extraction with Large Language Models and Distillation}{chapter.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Introduction}{82}{section.4.1}\protected@file@percent }
+\newlabel{sec:c4-intro}{{4.1}{82}{Introduction}{section.4.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.1}{\ignorespaces Prompt, response format and label stripping: the input mentions events of old types (\textit  {Attack}, \textit  {Injure}), but the target of the current task contains only the new type (\textit  {Arrest}) (source: \ref {pub:midas})}}{83}{figure.caption.123}\protected@file@percent }
+\newlabel{fig:c4-stripping}{{4.1}{83}{Prompt, response format and label stripping: the input mentions events of old types (\textit {Attack}, \textit {Injure}), but the target of the current task contains only the new type (\textit {Arrest}) (source: \pubref {midas})}{figure.caption.123}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}Continual generative information extraction}{83}{section.4.2}\protected@file@percent }
+\newlabel{sec:c4-problem}{{4.2}{83}{Continual generative information extraction}{section.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.1}Records and targets}{83}{subsection.4.2.1}\protected@file@percent }
+\newlabel{sec:c4-formal}{{4.2.1}{83}{Records and targets}{subsection.4.2.1}{}}
+\newlabel{eq:c4-taskwise}{{4.1}{84}{Records and targets}{equation.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2.2}Measures}{84}{subsection.4.2.2}\protected@file@percent }
+\newlabel{sec:c4-eval}{{4.2.2}{84}{Measures}{subsection.4.2.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}Analysis of label stripping}{84}{section.4.3}\protected@file@percent }
+\newlabel{sec:c4-analysis}{{4.3}{84}{Analysis of label stripping}{section.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.1}Effect on a classifier}{84}{subsection.4.3.1}\protected@file@percent }
+\newlabel{sec:c4-encoder}{{4.3.1}{84}{Effect on a classifier}{subsection.4.3.1}{}}
+\newlabel{prop:c4-strip}{{4.1}{85}{}{proposition.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.2}Effect on a generator}{85}{subsection.4.3.2}\protected@file@percent }
+\newlabel{sec:c4-strip-gen}{{4.3.2}{85}{Effect on a generator}{subsection.4.3.2}{}}
+\newlabel{eq:c4-grad}{{4.2}{85}{Effect on a generator}{equation.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3.3}Extent of the phenomenon}{85}{subsection.4.3.3}\protected@file@percent }
+\newlabel{sec:c4-extent}{{4.3.3}{85}{Extent of the phenomenon}{subsection.4.3.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.2}{\ignorespaces Share of training inputs affected by label stripping and of old records removed from the targets, averaged over the tasks after the first and over task orders (source: \ref {pub:midas})}}{86}{figure.caption.124}\protected@file@percent }
+\newlabel{fig:c4-stripstat}{{4.2}{86}{Share of training inputs affected by label stripping and of old records removed from the targets, averaged over the tasks after the first and over task orders (source: \pubref {midas})}{figure.caption.124}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}The Midas framework}{86}{section.4.4}\protected@file@percent }
+\newlabel{sec:c4-method}{{4.4}{86}{The Midas framework}{section.4.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.1}Overview}{86}{subsection.4.4.1}\protected@file@percent }
+\newlabel{sec:c4-overview}{{4.4.1}{86}{Overview}{subsection.4.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.2}Verified pseudo-labelling}{86}{subsection.4.4.2}\protected@file@percent }
+\newlabel{sec:c4-vpl}{{4.4.2}{86}{Verified pseudo-labelling}{subsection.4.4.2}{}}
+\newlabel{eq:c4-vpl}{{4.3}{86}{Verified pseudo-labelling}{equation.4.3}{}}
 \abx@aux@cite{0}{bengio2015}
 \abx@aux@segm{0}{0}{bengio2015}
 \abx@aux@cite{0}{ranzato2016}
 \abx@aux@segm{0}{0}{ranzato2016}
 \abx@aux@cite{0}{tarvainen2017}
 \abx@aux@segm{0}{0}{tarvainen2017}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Overview of \textsc  {Midas}, with the new type \textit  {Arrest} and the old types \textit  {Attack} and \textit  {Injure}: (a) verified pseudo-labelling; (b) self-distillation with an omission mask; (c) structure-preserving distillation (source: \ref {pub:midas})}}{84}{figure.caption.120}\protected@file@percent }
-\newlabel{fig:c4-overview}{{4.3}{84}{Overview of \textsc {Midas}, with the new type \textit {Arrest} and the old types \textit {Attack} and \textit {Injure}: (a) verified pseudo-labelling; (b) self-distillation with an omission mask; (c) structure-preserving distillation (source: \pubref {midas})}{figure.caption.120}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}Self-distillation on sampled outputs with an omission mask}{84}{subsection.4.4.3}\protected@file@percent }
-\newlabel{sec:c4-sd}{{4.4.3}{84}{Self-distillation on sampled outputs with an omission mask}{subsection.4.4.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.3}{\ignorespaces Overview of \textsc  {Midas}, with the new type \textit  {Arrest} and the old types \textit  {Attack} and \textit  {Injure}: (a) verified pseudo-labelling; (b) self-distillation with an omission mask; (c) structure-preserving distillation (source: \ref {pub:midas})}}{87}{figure.caption.125}\protected@file@percent }
+\newlabel{fig:c4-overview}{{4.3}{87}{Overview of \textsc {Midas}, with the new type \textit {Arrest} and the old types \textit {Attack} and \textit {Injure}: (a) verified pseudo-labelling; (b) self-distillation with an omission mask; (c) structure-preserving distillation (source: \pubref {midas})}{figure.caption.125}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.3}Self-distillation on sampled outputs with an omission mask}{87}{subsection.4.4.3}\protected@file@percent }
+\newlabel{sec:c4-sd}{{4.4.3}{87}{Self-distillation on sampled outputs with an omission mask}{subsection.4.4.3}{}}
 \abx@aux@cite{0}{ko2024distillm}
 \abx@aux@segm{0}{0}{ko2024distillm}
-\newlabel{eq:c4-sd}{{4.4}{85}{Self-distillation on sampled outputs with an omission mask}{equation.4.4}{}}
-\@writefile{toc}{\contentsline {paragraph}{Omission mask.}{85}{paragraph*.121}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.4}Structure-preserving distillation}{85}{subsection.4.4.4}\protected@file@percent }
-\newlabel{sec:c4-ptd}{{4.4.4}{85}{Structure-preserving distillation}{subsection.4.4.4}{}}
-\@writefile{toc}{\contentsline {paragraph}{Token level.}{85}{paragraph*.122}\protected@file@percent }
-\newlabel{eq:c4-kd}{{4.5}{85}{Token level}{equation.4.5}{}}
-\@writefile{toc}{\contentsline {paragraph}{Span level.}{86}{paragraph*.123}\protected@file@percent }
-\newlabel{eq:c4-spanrep}{{4.6}{86}{Span level}{equation.4.6}{}}
-\newlabel{eq:c4-importance}{{4.7}{86}{Span level}{equation.4.7}{}}
-\newlabel{eq:c4-span}{{4.8}{86}{Span level}{equation.4.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.5}Training procedure}{86}{subsection.4.4.5}\protected@file@percent }
-\newlabel{sec:c4-objective}{{4.4.5}{86}{Training procedure}{subsection.4.4.5}{}}
-\newlabel{eq:c4-total}{{4.9}{86}{Training procedure}{equation.4.9}{}}
+\newlabel{eq:c4-sd}{{4.4}{88}{Self-distillation on sampled outputs with an omission mask}{equation.4.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Omission mask.}{88}{paragraph*.126}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.4}Structure-preserving distillation}{88}{subsection.4.4.4}\protected@file@percent }
+\newlabel{sec:c4-ptd}{{4.4.4}{88}{Structure-preserving distillation}{subsection.4.4.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{Token level.}{88}{paragraph*.127}\protected@file@percent }
+\newlabel{eq:c4-kd}{{4.5}{88}{Token level}{equation.4.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Span level.}{89}{paragraph*.128}\protected@file@percent }
+\newlabel{eq:c4-spanrep}{{4.6}{89}{Span level}{equation.4.6}{}}
+\newlabel{eq:c4-importance}{{4.7}{89}{Span level}{equation.4.7}{}}
+\newlabel{eq:c4-span}{{4.8}{89}{Span level}{equation.4.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4.5}Training procedure}{89}{subsection.4.4.5}\protected@file@percent }
+\newlabel{sec:c4-objective}{{4.4.5}{89}{Training procedure}{subsection.4.4.5}{}}
+\newlabel{eq:c4-total}{{4.9}{89}{Training procedure}{equation.4.9}{}}
 \abx@aux@cite{0}{cui2021}
 \abx@aux@segm{0}{0}{cui2021}
 \abx@aux@cite{0}{wang2023olora}
@@ -975,87 +963,87 @@
 \abx@aux@segm{0}{0}{kim2026csd}
 \abx@aux@cite{0}{shin2026amid}
 \abx@aux@segm{0}{0}{shin2026amid}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {4.1}{\ignorespaces Training of \textsc  {Midas} on task $\symcal {T}_t$}}{87}{algorithm.4.1}\protected@file@percent }
-\newlabel{alg:c4-train}{{4.1}{87}{Training of \textsc {Midas} on task $\mathcal {T}_t$}{algorithm.4.1}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.5}Experiments}{87}{section.4.5}\protected@file@percent }
-\newlabel{sec:c4-exp}{{4.5}{87}{Experiments}{section.4.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Settings}{87}{subsection.4.5.1}\protected@file@percent }
-\newlabel{sec:c4-settings}{{4.5.1}{87}{Settings}{subsection.4.5.1}{}}
-\@writefile{toc}{\contentsline {paragraph}{Streams.}{87}{paragraph*.124}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {4.1}{\ignorespaces Training of \textsc  {Midas} on task $\symcal {T}_t$}}{90}{algorithm.4.1}\protected@file@percent }
+\newlabel{alg:c4-train}{{4.1}{90}{Training of \textsc {Midas} on task $\mathcal {T}_t$}{algorithm.4.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.5}Experiments}{90}{section.4.5}\protected@file@percent }
+\newlabel{sec:c4-exp}{{4.5}{90}{Experiments}{section.4.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.1}Settings}{90}{subsection.4.5.1}\protected@file@percent }
+\newlabel{sec:c4-settings}{{4.5.1}{90}{Settings}{subsection.4.5.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Streams.}{90}{paragraph*.129}\protected@file@percent }
 \abx@aux@cite{0}{qwen3}
 \abx@aux@segm{0}{0}{qwen3}
-\@writefile{toc}{\contentsline {paragraph}{Compared methods.}{88}{paragraph*.125}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Implementation.}{88}{paragraph*.126}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.2}Classification of events and arguments}{88}{subsection.4.5.2}\protected@file@percent }
-\newlabel{sec:c4-main}{{4.5.2}{88}{Classification of events and arguments}{subsection.4.5.2}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold}}{88}{table.caption.127}\protected@file@percent }
-\newlabel{tab:c4-cee}{{4.1}{88}{Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold}{table.caption.127}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Classification F1 of events (solid) and arguments (dashed) on ACE and GENEVA, for the types introduced at each task, along the stream (source: \ref {pub:midas})}}{89}{figure.caption.128}\protected@file@percent }
-\newlabel{fig:c4-pertask}{{4.4}{89}{Classification F1 of events (solid) and arguments (dashed) on ACE and GENEVA, for the types introduced at each task, along the stream (source: \pubref {midas})}{figure.caption.128}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.3}Identification}{89}{subsection.4.5.3}\protected@file@percent }
-\newlabel{sec:c4-ident}{{4.5.3}{89}{Identification}{subsection.4.5.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Identification F1 (\%) after the last task. The best competitor may differ from column to column}}{89}{table.caption.129}\protected@file@percent }
-\newlabel{tab:c4-ident}{{4.2}{89}{Identification F1 (\%) after the last task. The best competitor may differ from column to column}{table.caption.129}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B}}{90}{table.caption.130}\protected@file@percent }
-\newlabel{tab:c4-cre}{{4.3}{90}{Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B}{table.caption.130}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.4}Relation extraction}{90}{subsection.4.5.4}\protected@file@percent }
-\newlabel{sec:c4-cre}{{4.5.4}{90}{Relation extraction}{subsection.4.5.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.5}Forgetting}{90}{subsection.4.5.5}\protected@file@percent }
-\newlabel{sec:c4-forget}{{4.5.5}{90}{Forgetting}{subsection.4.5.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Average forgetting $\mathrm {FGT}$ (lower is better) of event classification, next to $\mathrm {Last}$, for \textsc  {Midas}, the method with the lowest $\mathrm {FGT}$ on each corpus, and IncLoRA}}{91}{table.caption.131}\protected@file@percent }
-\newlabel{tab:c4-fgt}{{4.4}{91}{Average forgetting $\mathrm {FGT}$ (lower is better) of event classification, next to $\mathrm {Last}$, for \textsc {Midas}, the method with the lowest $\mathrm {FGT}$ on each corpus, and IncLoRA}{table.caption.131}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.6}Ablation}{91}{subsection.4.5.6}\protected@file@percent }
-\newlabel{sec:c4-ablation}{{4.5.6}{91}{Ablation}{subsection.4.5.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.5}{\ignorespaces Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks}}{91}{table.caption.132}\protected@file@percent }
-\newlabel{tab:c4-abl}{{4.5}{91}{Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks}{table.caption.132}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.6}{\ignorespaces Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records}}{92}{table.caption.133}\protected@file@percent }
-\newlabel{tab:c4-q}{{4.6}{92}{Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records}{table.caption.133}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.7}Role of the memory}{92}{subsection.4.5.7}\protected@file@percent }
-\newlabel{sec:c4-memory}{{4.5.7}{92}{Role of the memory}{subsection.4.5.7}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.7}{\ignorespaces Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label}}{92}{table.caption.134}\protected@file@percent }
-\newlabel{tab:c4-memory}{{4.7}{92}{Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label}{table.caption.134}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.8}Combination, other models and cost}{92}{subsection.4.5.8}\protected@file@percent }
-\newlabel{sec:c4-backbones}{{4.5.8}{92}{Combination, other models and cost}{subsection.4.5.8}{}}
-\@writefile{toc}{\contentsline {paragraph}{Combination with continual LoRA.}{92}{paragraph*.135}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.8}{\ignorespaces \textsc  {Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task}}{93}{table.caption.136}\protected@file@percent }
-\newlabel{tab:c4-integr}{{4.8}{93}{\textsc {Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task}{table.caption.136}{}}
-\@writefile{toc}{\contentsline {paragraph}{Other language models.}{93}{paragraph*.137}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {4.9}{\ignorespaces Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm {FGT}$) and argument classification F1 after the last task}}{93}{table.caption.138}\protected@file@percent }
-\newlabel{tab:c4-backbones}{{4.9}{93}{Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm {FGT}$) and argument classification F1 after the last task}{table.caption.138}{}}
-\@writefile{toc}{\contentsline {paragraph}{Cost.}{93}{paragraph*.139}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.6}Distillation between different language models}{93}{section.4.6}\protected@file@percent }
-\newlabel{sec:c4-eventkd}{{4.6}{93}{Distillation between different language models}{section.4.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.1}Structure of events}{94}{subsection.4.6.1}\protected@file@percent }
-\newlabel{sec:c4-eventkd2}{{4.6.1}{94}{Structure of events}{subsection.4.6.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4.10}{\ignorespaces \textsc  {EventKD}: F1 (\%) of the student trained alone, of the student distilled and of the teacher, for two families of models (source: \ref {pub:eventkd})}}{94}{table.caption.140}\protected@file@percent }
-\newlabel{tab:c4-eventkd}{{4.10}{94}{\textsc {EventKD}: F1 (\%) of the student trained alone, of the student distilled and of the teacher, for two families of models (source: \pubref {eventkd})}{table.caption.140}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.2}Different vocabularies}{94}{subsection.4.6.2}\protected@file@percent }
-\newlabel{sec:c4-discord}{{4.6.2}{94}{Different vocabularies}{subsection.4.6.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.3}A pipeline for maintaining an extractor}{95}{subsection.4.6.3}\protected@file@percent }
-\newlabel{sec:c4-pipeline}{{4.6.3}{95}{A pipeline for maintaining an extractor}{subsection.4.6.3}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {4.7}Discussion}{95}{section.4.7}\protected@file@percent }
-\newlabel{sec:c4-discussion}{{4.7}{95}{Discussion}{section.4.7}{}}
-\@writefile{toc}{\contentsline {paragraph}{Training signal and forgetting.}{95}{paragraph*.141}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Events and relations.}{95}{paragraph*.142}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Limitations.}{95}{paragraph*.143}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4.8}Conclusions of the chapter}{96}{section.4.8}\protected@file@percent }
-\newlabel{sec:c4-summary}{{4.8}{96}{Conclusions of the chapter}{section.4.8}{}}
-\@writefile{toc}{\contentsline {chapter}{Conclusions and Recommendations}{97}{section*.144}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{List of Publications of the Dissertation}{98}{section*.146}\protected@file@percent }
-\newlabel{pub:mozila}{{{{[P1]}}}{98}{List of Publications of the Dissertation}{Item.7}{}}
-\newlabel{pub:pragas}{{{{[P2]}}}{98}{List of Publications of the Dissertation}{Item.8}{}}
-\newlabel{pub:midas}{{{{[P3]}}}{98}{List of Publications of the Dissertation}{Item.9}{}}
-\newlabel{pub:sirus}{{{{[P4]}}}{98}{List of Publications of the Dissertation}{Item.10}{}}
-\newlabel{pub:minion}{{{{[P5]}}}{98}{List of Publications of the Dissertation}{Item.11}{}}
-\newlabel{pub:eventkd}{{{{[P6]}}}{98}{List of Publications of the Dissertation}{Item.12}{}}
-\newlabel{pub:discord}{{{{[P7]}}}{98}{List of Publications of the Dissertation}{Item.13}{}}
-\@writefile{toc}{\contentsline {chapter}{References}{99}{section*.148}\protected@file@percent }
-\@writefile{toc}{\contentsline {chapter}{\numberline {A}Title of Appendix A}{112}{appendix.A}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Compared methods.}{91}{paragraph*.130}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Implementation.}{91}{paragraph*.131}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.2}Classification of events and arguments}{91}{subsection.4.5.2}\protected@file@percent }
+\newlabel{sec:c4-main}{{4.5.2}{91}{Classification of events and arguments}{subsection.4.5.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.1}{\ignorespaces Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold}}{91}{table.caption.132}\protected@file@percent }
+\newlabel{tab:c4-cee}{{4.1}{91}{Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold}{table.caption.132}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4.4}{\ignorespaces Classification F1 of events (solid) and arguments (dashed) on ACE and GENEVA, for the types introduced at each task, along the stream (source: \ref {pub:midas})}}{92}{figure.caption.133}\protected@file@percent }
+\newlabel{fig:c4-pertask}{{4.4}{92}{Classification F1 of events (solid) and arguments (dashed) on ACE and GENEVA, for the types introduced at each task, along the stream (source: \pubref {midas})}{figure.caption.133}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.3}Identification}{92}{subsection.4.5.3}\protected@file@percent }
+\newlabel{sec:c4-ident}{{4.5.3}{92}{Identification}{subsection.4.5.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.2}{\ignorespaces Identification F1 (\%) after the last task. The best competitor may differ from column to column}}{92}{table.caption.134}\protected@file@percent }
+\newlabel{tab:c4-ident}{{4.2}{92}{Identification F1 (\%) after the last task. The best competitor may differ from column to column}{table.caption.134}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.3}{\ignorespaces Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B}}{93}{table.caption.135}\protected@file@percent }
+\newlabel{tab:c4-cre}{{4.3}{93}{Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B}{table.caption.135}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.4}Relation extraction}{93}{subsection.4.5.4}\protected@file@percent }
+\newlabel{sec:c4-cre}{{4.5.4}{93}{Relation extraction}{subsection.4.5.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.5}Forgetting}{93}{subsection.4.5.5}\protected@file@percent }
+\newlabel{sec:c4-forget}{{4.5.5}{93}{Forgetting}{subsection.4.5.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.4}{\ignorespaces Average forgetting $\mathrm {FGT}$ (lower is better) of event classification, next to $\mathrm {Last}$, for \textsc  {Midas}, the method with the lowest $\mathrm {FGT}$ on each corpus, and IncLoRA}}{94}{table.caption.136}\protected@file@percent }
+\newlabel{tab:c4-fgt}{{4.4}{94}{Average forgetting $\mathrm {FGT}$ (lower is better) of event classification, next to $\mathrm {Last}$, for \textsc {Midas}, the method with the lowest $\mathrm {FGT}$ on each corpus, and IncLoRA}{table.caption.136}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.6}Ablation}{94}{subsection.4.5.6}\protected@file@percent }
+\newlabel{sec:c4-ablation}{{4.5.6}{94}{Ablation}{subsection.4.5.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.5}{\ignorespaces Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks}}{94}{table.caption.137}\protected@file@percent }
+\newlabel{tab:c4-abl}{{4.5}{94}{Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks}{table.caption.137}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.6}{\ignorespaces Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records}}{95}{table.caption.138}\protected@file@percent }
+\newlabel{tab:c4-q}{{4.6}{95}{Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records}{table.caption.138}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.7}Role of the memory}{95}{subsection.4.5.7}\protected@file@percent }
+\newlabel{sec:c4-memory}{{4.5.7}{95}{Role of the memory}{subsection.4.5.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.7}{\ignorespaces Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label}}{95}{table.caption.139}\protected@file@percent }
+\newlabel{tab:c4-memory}{{4.7}{95}{Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label}{table.caption.139}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5.8}Combination, other models and cost}{95}{subsection.4.5.8}\protected@file@percent }
+\newlabel{sec:c4-backbones}{{4.5.8}{95}{Combination, other models and cost}{subsection.4.5.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{Combination with continual LoRA.}{95}{paragraph*.140}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.8}{\ignorespaces \textsc  {Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task}}{96}{table.caption.141}\protected@file@percent }
+\newlabel{tab:c4-integr}{{4.8}{96}{\textsc {Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task}{table.caption.141}{}}
+\@writefile{toc}{\contentsline {paragraph}{Other language models.}{96}{paragraph*.142}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4.9}{\ignorespaces Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm {FGT}$) and argument classification F1 after the last task}}{96}{table.caption.143}\protected@file@percent }
+\newlabel{tab:c4-backbones}{{4.9}{96}{Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm {FGT}$) and argument classification F1 after the last task}{table.caption.143}{}}
+\@writefile{toc}{\contentsline {paragraph}{Cost.}{96}{paragraph*.144}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.6}Distillation between different language models}{96}{section.4.6}\protected@file@percent }
+\newlabel{sec:c4-eventkd}{{4.6}{96}{Distillation between different language models}{section.4.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.1}Structure of events}{97}{subsection.4.6.1}\protected@file@percent }
+\newlabel{sec:c4-eventkd2}{{4.6.1}{97}{Structure of events}{subsection.4.6.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4.10}{\ignorespaces \textsc  {EventKD}: F1 (\%) of the student trained alone, of the student distilled and of the teacher, for two families of models (source: \ref {pub:eventkd})}}{97}{table.caption.145}\protected@file@percent }
+\newlabel{tab:c4-eventkd}{{4.10}{97}{\textsc {EventKD}: F1 (\%) of the student trained alone, of the student distilled and of the teacher, for two families of models (source: \pubref {eventkd})}{table.caption.145}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.2}Different vocabularies}{97}{subsection.4.6.2}\protected@file@percent }
+\newlabel{sec:c4-discord}{{4.6.2}{97}{Different vocabularies}{subsection.4.6.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6.3}A pipeline for maintaining an extractor}{98}{subsection.4.6.3}\protected@file@percent }
+\newlabel{sec:c4-pipeline}{{4.6.3}{98}{A pipeline for maintaining an extractor}{subsection.4.6.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4.7}Discussion}{98}{section.4.7}\protected@file@percent }
+\newlabel{sec:c4-discussion}{{4.7}{98}{Discussion}{section.4.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{Training signal and forgetting.}{98}{paragraph*.146}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Events and relations.}{98}{paragraph*.147}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Limitations.}{98}{paragraph*.148}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.8}Conclusions of the chapter}{99}{section.4.8}\protected@file@percent }
+\newlabel{sec:c4-summary}{{4.8}{99}{Conclusions of the chapter}{section.4.8}{}}
+\@writefile{toc}{\contentsline {chapter}{Conclusions and Recommendations}{100}{section*.149}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{List of Publications of the Dissertation}{101}{section*.151}\protected@file@percent }
+\newlabel{pub:mozila}{{{{[P1]}}}{101}{List of Publications of the Dissertation}{Item.7}{}}
+\newlabel{pub:pragas}{{{{[P2]}}}{101}{List of Publications of the Dissertation}{Item.8}{}}
+\newlabel{pub:midas}{{{{[P3]}}}{101}{List of Publications of the Dissertation}{Item.9}{}}
+\newlabel{pub:sirus}{{{{[P4]}}}{101}{List of Publications of the Dissertation}{Item.10}{}}
+\newlabel{pub:minion}{{{{[P5]}}}{101}{List of Publications of the Dissertation}{Item.11}{}}
+\newlabel{pub:eventkd}{{{{[P6]}}}{101}{List of Publications of the Dissertation}{Item.12}{}}
+\newlabel{pub:discord}{{{{[P7]}}}{101}{List of Publications of the Dissertation}{Item.13}{}}
+\@writefile{toc}{\contentsline {chapter}{References}{102}{section*.153}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Title of Appendix A}{115}{appendix.A}\protected@file@percent }
 \@writefile{lof}{\addvspace {10\p@ }}
 \@writefile{lot}{\addvspace {10\p@ }}
-\newlabel{app:a}{{A}{112}{Title of Appendix A}{appendix.A}{}}
+\newlabel{app:a}{{A}{115}{Title of Appendix A}{appendix.A}{}}
 \ttl@finishall
-\abx@aux@read@bbl@mdfivesum{F33EB2293F648A2C0FB03D239D538FCC}
+\abx@aux@read@bbl@mdfivesum{CBB88FB63D7C433C0AB31AD94158EAD1}
 \abx@aux@defaultrefcontext{0}{cao2020}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{yu2021}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{cui2021}{none/global//global/global/global}
@@ -1191,4 +1179,4 @@
 \abx@aux@defaultrefcontext{0}{ranzato2016}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{tarvainen2017}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{kim2026csd}{none/global//global/global/global}
-\gdef \@abspage@last{127}
+\gdef \@abspage@last{129}

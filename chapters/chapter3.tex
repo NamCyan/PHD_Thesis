@@ -25,237 +25,440 @@ Together, PairAug and GuidedSAM constitute \textsc{Pragas}, a framework designed
 %% ==========================================================================================
 \section{Preliminaries}\label{sec:c3-base}
 
-The methods of this chapter follow the formulation of Section~\ref{sec:c1-cre} with $m=1$ and share the input representation and the contrastive backbone described here.
+The methods investigated in this chapter follow the FCRE formulation introduced in Section~\ref{sec:c1-cre}, with a memory budget of one exemplar per relation ($m=1$). We first introduce the common input representation and contrastive learning formulation underlying the proposed methods.
 
-\subsection{Representation of an instance}\label{sec:c3-input}
-The representation is read at a mask token \ref{eq:c1-re-prompt}. The input is completed by a template that combines the sentence, its two entities and learnable tokens $[v_k]$ (realised by unused vocabulary items),
+\paragraph{Relation representation.}\label{sec:c3-input}
+Following the prompt-based representation strategy introduced in Equation~\eqref{eq:c1-re-prompt}, we construct an input template that combines the original sentence $x$, its head and tail entities, and a sequence of learnable prompt tokens:
 \begin{equation}\label{eq:c3-template}
   \mathcal{F}(x)=x\;[v_{0:n_0-1}]\;e_{\mathrm{h}}\;[v_{n_0:n_1-1}]\;\texttt{[MASK]}\;[v_{n_1:n_2-1}]\;e_{\mathrm{t}}\;[v_{n_2:n_3-1}],
 \end{equation}
-with $n_0,\dots,n_3$ the boundaries of the learnable spans, and
-\begin{equation}\label{eq:c3-rep}
-  \mathbf{h}_x=f_\theta\bigl(\mathcal{F}(x)\bigr)\big[\texttt{[MASK]}\big]
-\end{equation}
-is the hidden state at the mask. It plays the part that the span representation had in Chapter~\ref{ch:two}. Labels are predicted by the nearest class prototype.
+where $[v_k]$ denotes a learnable prompt token initialized using an unused vocabulary token, and $n_0,\ldots,n_3$ specify the boundaries of the learnable token sequences. The prompted input $\mathcal{F}(x)$ is encoded by $f_\theta$, and the relation representation $\mathbf{h}_x$ is the contextualized vector at the \texttt{[MASK]} position, as in Equation~\eqref{eq:c1-re-prompt}. For an instance $x_i$ of a batch we write $\mathbf{h}_i=\mathbf{h}_{x_i}$ and $y_i$ for its label. The resulting representation serves as the basis for contrastive learning and relation prediction. Following the prototype-based classification approach described in Equation~\eqref{eq:c1-re-proto}, the predicted relation is determined by the nearest class prototype in the representation space.
 
-\subsection{Contrastive prompt learning}\label{sec:c3-cpl}
-CPL \cite{ma2024} trains the representation with a margin-based variant of the supervised contrastive loss~\eqref{eq:c1-supcon}. With $s_{ip}=\cos(\mathbf{h}_i,\mathbf{h}_p)$ and a relaxation factor $\zeta_{ip}$ that modulates the strength of each pair,
+\paragraph{Contrastive prompt learning.}\label{sec:c3-cpl}
+Contrastive Prompt Learning (CPL) \cite{ma2024} provides a representative contrastive learning framework for FCRE. Extending the supervised contrastive objective introduced in Equation~\eqref{eq:c1-supcon}, CPL incorporates a relaxation factor $\zeta_{ij}$ to modulate the contribution of individual sample pairs:
 \begin{equation}\label{eq:c3-cpl}
-  \mathcal{L}_{\mathrm{CPL}}(i)=-\sum_{p\in P(i)}\log\frac{\exp(\zeta_{ip}\,s_{ip}/\tau)}{\sum_{a\in I}\exp(\zeta_{ia}\,s_{ia}/\tau)} .
+  \mathcal{L}_{\mathrm{CPL}}(i)
+  =-\frac{1}{|P(i)|}\sum_{p\in P(i)}
+  \log
+  \frac{\exp\bigl(\zeta_{ip}\cos(\mathbf{h}_i,\mathbf{h}_p)/\tau\bigr)}
+  {\sum_{a\in I\setminus\{i\}}\exp\bigl(\zeta_{ia}\cos(\mathbf{h}_i,\mathbf{h}_a)/\tau\bigr)},
 \end{equation}
-The memory of CPL is enlarged by sentences written by a chat model. Similar labels receive no special treatment.
-
+where $I$, $P(i)$ and $\tau$ are as in Equation~\eqref{eq:c1-supcon}. CPL additionally employs language model-based data augmentation to enrich the replay memory. Although its contrastive objective encourages inter-class separation, it does not explicitly account for semantic similarities among relation labels. This limitation motivates the discriminative representation learning approach presented in the following section.
 %% ==========================================================================================
-\section{\textsc{Sirus}: separating similar relations with label descriptions}\label{sec:c3-simlab}
 
-\textsc{Sirus} \pubref{sirus} addresses the collapse of similar labels. It builds on the representation of Section~\ref{sec:c3-input} and replaces the contrastive objective of CPL by three losses that are aware of which relations are similar. The information on similarity is taken from the textual descriptions of the relations, which are written once per label and do not depend on the sampled examples. Section~\ref{sec:c3-sirus} explains how the descriptions are grouped, Section~\ref{sec:c3-sirus-loss} how the groups enter the losses, and Section~\ref{sec:c3-sirus-train} how training and inference proceed.
+\section{Description-guided discriminative contrastive learning}\label{sec:c3-simlab}
+
+This section investigates how semantic information encoded in relation descriptions can be leveraged to enhance the discrimination of semantically similar relations under limited supervision. To this end, we introduce \textsc{Sirus} \pubref{sirus}, a representation learning framework that dynamically identifies groups of similar relations through description-based clustering. Building upon the prompt-based representation introduced in Section~\ref{sec:c3-input}, the framework incorporates three complementary learning objectives that exploit semantic relationships among relation labels to identify informative hard negatives, strengthen the alignment between instances and their corresponding label descriptions, and enhance class separation at both the intra-cluster and inter-cluster levels. Figure~\ref{fig:c3-sirus} illustrates the overall framework. Relation descriptions are first clustered using a dynamic agglomerative clustering algorithm (left). The resulting clusters guide the selection of hard negatives and the formulation of three complementary learning objectives (right).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ch3-sirus.pdf}
+  \caption{Overview of \textsc{Sirus}. Relation descriptions are dynamically grouped into semantic clusters to identify similar relations. The resulting cluster structure guides three complementary learning objectives: weighted supervised contrastive loss ($\mathcal{L}_{\mathrm{WSC}}$), cluster-based mutual information loss ($\mathcal{L}_{\mathrm{CMI}}$), and double triplet loss ($\mathcal{L}_{\mathrm{DT}}$). Colors indicate cluster membership, while thicker arrows represent greater emphasis on hard negatives.}\label{fig:c3-sirus}
+\end{figure}
 
 \subsection{Clustering relations via label descriptions}\label{sec:c3-sirus}
-A label description summarises the meaning of a relation, for instance ``country: sovereign state of this item (not to be used for human beings)'' (Table~\ref{tab:c3-desc}). Because it is written for the label rather than estimated from instances, it is more consistent than a prototype averaged over a few sentences, an observation also made for few-shot relation extraction \cite{li2024lyu}. \textsc{Sirus} therefore uses descriptions to decide which relations are close in meaning.
 
-Let $\{(r,\mathrm{desc}_r)\}_{r\in\mathcal{Y}_{\le t}}$ be the relations seen so far with their descriptions. The description of $r$ is encoded by the same encoder $f_\theta$ as the sentences, but without the template~\eqref{eq:c3-template}: its embedding $\mathbf{d}_r$ is the mean of the token representations of the raw description. The embeddings are grouped by agglomerative clustering \cite{mullner2011}, which merges the closest groups until their distance exceeds a threshold $\delta_{\mathrm{c}}$. The number of clusters therefore follows from the data and need not be fixed in advance. Each relation $r$ receives a cluster index $\kappa(r)\in\{1,\dots,K\}$, and the centroid of cluster $k$ is
+Identifying semantically similar relations is an essential step toward learning discriminative representations. Under few-shot supervision, however, estimating semantic similarities from instance-based prototypes can be unreliable, as the limited examples may not adequately capture the underlying meaning of each relation. In contrast, textual label descriptions provide explicit semantic information that is independent of the sampled training instances \cite{li2024lyu}. Table~\ref{tab:c3-desc} presents several examples of relation descriptions. Motivated by this observation, we exploit label descriptions to identify groups of semantically related classes.
+
+Let $\{(r,\mathrm{desc}_r)\}_{r\in\mathcal{Y}_{\leq t}}$ denote the set of relations encountered up to task $t$ and their corresponding textual descriptions. Each description is encoded using the same encoder $f_\theta$ employed for instance representation, without applying the prompt template in Equation~\eqref{eq:c3-template}. The description representation $\mathbf{d}_r$ is obtained by mean pooling over its contextualized token representations.
+
+We apply agglomerative clustering \cite{mullner2011} to the description representations. Starting with each relation as an individual cluster, the algorithm progressively merges the closest clusters until their distance exceeds a predefined threshold $\delta_{\mathrm{c}}$. This approach allows the number of clusters to be determined adaptively without specifying it in advance. Let $\kappa(r)\in\{1,\ldots,K\}$ denote the cluster assignment of relation $r$. The centroid of the $k$-th cluster is computed as
 \begin{equation}\label{eq:c3-centroid}
-  \mathbf{c}_k=\frac{1}{|C_k|}\sum_{r\in C_k}\mathbf{d}_r,\qquad C_k=\{r:\kappa(r)=k\}.
+  \mathbf{c}_k=\frac{1}{|C_k|}\sum_{r\in C_k}\mathbf{d}_r,
+  \qquad C_k=\{r\in\mathcal{Y}_{\leq t}:\kappa(r)=k\}.
 \end{equation}
-The clustering is repeated at every mini-batch with the current encoder. The descriptions thus move with the representation, and a relation can change its cluster as training proceeds. Relations of the same cluster are the \emph{hard negatives} of each other: they are the ones a model is likely to confuse, and they deserve more weight in the training signal.
 
-\subsection{Discriminative losses}\label{sec:c3-sirus-loss}
-Three losses use the clusters. They act at three levels: between instances, between an instance and the descriptions, and between an instance and the clusters.
+Since the description representations evolve as the encoder is updated, the clustering procedure is performed at each training mini-batch to reflect the current semantic structure of the representation space. Consequently, cluster assignments can adapt throughout the learning process. Instances belonging to different relations within the same cluster are regarded as hard negatives, as their semantic similarities may make them particularly difficult to distinguish. The resulting cluster structure provides the foundation for the discriminative learning objectives introduced in the following subsection.
 
-\paragraph{Weighted supervised contrastive loss.} The supervised contrastive loss~\eqref{eq:c1-supcon} is modified so that negatives from the same cluster weigh more,
+\subsection{Multi-level discriminative objectives}\label{sec:c3-sirus-loss}
+
+The semantic structure identified through description-based clustering provides additional supervision for discriminative representation learning. As illustrated in Figure~\ref{fig:c3-sirus}, we exploit this structure through three complementary learning objectives that operate on different types of interactions in the representation space: instance--instance, instance--description, and instance--centroid interactions. While the first objective emphasizes the discrimination of instances from similar relations, the remaining objectives introduce semantic and geometric constraints to further organize the representation space.
+
+\paragraph{Weighted supervised contrastive loss.}
+Conventional supervised contrastive learning, introduced in Equation~\eqref{eq:c1-supcon}, encourages representations of the same class to be close while separating those of different classes. However, not all negative pairs are equally informative for learning discriminative representations. In particular, instances associated with semantically similar relations often require greater attention during training. To account for this observation, we extend the supervised contrastive objective by incorporating a similarity-dependent weighting mechanism:
 \begin{equation}\label{eq:c3-wsc}
-  \mathcal{L}_{\mathrm{WSC}}(x)=-\sum_{p\in P(x)}\log\frac{\exp(\cos(\mathbf{h}_x,\mathbf{h}_p)/\tau)}{\sum_{\bar x\neq x}\omega(x,\bar x)\,\exp(\cos(\mathbf{h}_x,\mathbf{h}_{\bar x})/\tau)},
+  \mathcal{L}_{\mathrm{WSC}}(i)
+  =-\frac{1}{|P(i)|}\sum_{p\in P(i)}
+  \log
+  \frac{\exp\bigl(\cos(\mathbf{h}_i,\mathbf{h}_p)/\tau\bigr)}
+  {\sum_{a\in I\setminus\{i\}}\omega_{ia}
+  \exp\bigl(\cos(\mathbf{h}_i,\mathbf{h}_a)/\tau\bigr)},
 \end{equation}
-where $P(x)$ is the set of instances with the label $y$ of $x$, and the weight of a negative $\bar x$ with label $\bar y$ is
+where $I$, $P(i)$ and $\tau$ are as in Equation~\eqref{eq:c1-supcon}. The weight of a negative $a$ depends on the descriptions of the two labels:
 \begin{equation}\label{eq:c3-weight}
-  \omega(x,\bar x)=\begin{cases}1+\beta_{\mathrm{w}}\cos(\mathbf{d}_{y},\mathbf{d}_{\bar y}) & \text{if } \kappa(y)=\kappa(\bar y),\\ 1 & \text{otherwise},\end{cases}
+  \omega_{ia}=
+  \begin{cases}
+    1+\beta_{\mathrm{w}}\cos(\mathbf{d}_{y_i},\mathbf{d}_{y_a}),
+    & \text{if } \kappa(y_i)=\kappa(y_a),\\
+    1, & \text{otherwise},
+  \end{cases}
 \end{equation}
-with a weighting factor $\beta_{\mathrm{w}}$. A negative from a similar relation thus enters the denominator with a larger weight, and the more similar the two descriptions, the larger the weight.
+where $\beta_{\mathrm{w}}$ controls the influence of description similarity on pair weighting. Rather than relying solely on instance representations to identify informative negatives, this mechanism exploits complementary semantic information from relation descriptions. It places greater emphasis on distinguishing relations within the same semantic cluster, with the weighting determined by their description similarity.
 
-\paragraph{Cluster-based mutual information loss.} The second loss ties each instance to the description of its own relation and separates it from the descriptions of other relations. It maximises a lower bound on the mutual information between the two, in the InfoNCE form \cite{oord2018}, with the weighting~\eqref{eq:c3-weight} on the negatives. With a trainable matrix $W$ and $g(\mathbf{h},\mathbf{d})=\exp(\mathbf{h}^{\top}W\mathbf{d}/\tau)$,
+\paragraph{Cluster-based mutual information loss.}
+Although the weighted supervised contrastive objective exploits label descriptions to determine pairwise weights, it does not explicitly align instance representations with the semantic information encoded in these descriptions. Such alignment is particularly desirable under few-shot supervision, where individual instances may capture only a limited aspect of the corresponding relation.
+
+To this end, we formulate a cluster-based mutual information objective based on InfoNCE \cite{oord2018}. Let $g(\mathbf{h},\mathbf{d})=\exp(\mathbf{h}^{\top}W\mathbf{d}/\tau)$ denote a compatibility function parameterized by a trainable matrix $W$. The objective is defined as
 \begin{equation}\label{eq:c3-cmi}
-  \mathcal{L}_{\mathrm{CMI}}(x)=-\log\frac{g(\mathbf{h}_x,\mathbf{d}_y)}{g(\mathbf{h}_x,\mathbf{d}_y)+\sum_{\bar x\in N(x)}\omega(x,\bar x)\,g(\mathbf{h}_x,\mathbf{d}_{\bar y})},
+  \mathcal{L}_{\mathrm{CMI}}(i)
+  =-\log
+  \frac{g(\mathbf{h}_i,\mathbf{d}_{y_i})}
+  {g(\mathbf{h}_i,\mathbf{d}_{y_i})
+  +\sum_{a\in N(i)}
+  \omega_{ia}\,g(\mathbf{h}_i,\mathbf{d}_{y_a})},
 \end{equation}
-where $N(x)$ contains the instances of the mini-batch whose relation differs from $y$. Through this loss the global information of the description is transferred to the instance representation, which is what a few examples cannot supply.
+where $N(i)=\{a\in I:y_a\neq y_i\}$ is the set of instances of the mini-batch with a relation different from $y_i$. The weighting function in Equation~\eqref{eq:c3-weight} is retained to emphasize descriptions of semantically similar negative relations.
 
-\paragraph{Double triplet loss.} The third loss arranges instances with respect to the clusters. With the cosine distance $D(\mathbf{a},\mathbf{b})=1-\cos(\mathbf{a},\mathbf{b})$, margins $\mu_1,\mu_2$, the centroid $\mathbf{c}^{+}_x=\mathbf{c}_{\kappa(y)}$ of the cluster of $y$ and the nearest foreign centroid $\mathbf{c}^{-}_x=\mathbf{c}_{\bar k}$ with $\bar k=\operatorname{arg\,min}_{k\neq\kappa(y)}D(\mathbf{h}_x,\mathbf{c}_k)$,
+This objective encourages instance representations to capture the semantic characteristics of their corresponding relations while distinguishing them from alternative relation descriptions. It therefore complements instance-level contrastive learning by introducing semantic supervision that is less dependent on the number and diversity of available training examples.
+
+\paragraph{Double triplet loss.}
+The preceding objectives primarily consider pairwise interactions involving individual instances and relation descriptions. To additionally exploit the geometric structure of semantic clusters, we introduce a double triplet objective that organizes instance representations with respect to both their corresponding descriptions and cluster centroids.
+
+Let $d_{\cos}(\mathbf{a},\mathbf{b})=1-\cos(\mathbf{a},\mathbf{b})$ denote the cosine distance. For an instance $i$, we define $\mathbf{c}^{+}_i=\mathbf{c}_{\kappa(y_i)}$ as the centroid of its associated cluster and $\mathbf{c}^{-}_i=\mathbf{c}_{\bar k}$ as the nearest centroid among the remaining clusters, where
+\begin{equation}
+  \bar k=\operatorname*{arg\,min}_{k\neq\kappa(y_i)}
+  d_{\cos}(\mathbf{h}_i,\mathbf{c}_k).
+\end{equation}
+The double triplet loss is formulated as
 \begin{equation}\label{eq:c3-dt}
-  \mathcal{L}_{\mathrm{DT}}(x)=\max\bigl(0,D(\mathbf{h}_x,\mathbf{d}_y)-D(\mathbf{h}_x,\mathbf{c}^{+}_x)+\mu_1\bigr)+\max\bigl(0,D(\mathbf{h}_x,\mathbf{c}^{+}_x)-D(\mathbf{h}_x,\mathbf{c}^{-}_x)+\mu_2\bigr).
+\begin{aligned}
+  \mathcal{L}_{\mathrm{DT}}(i)
+  ={}&\max\bigl(0,d_{\cos}(\mathbf{h}_i,\mathbf{d}_{y_i})
+  -d_{\cos}(\mathbf{h}_i,\mathbf{c}^{+}_i)+\mu_1\bigr)\\
+  &+\max\bigl(0,d_{\cos}(\mathbf{h}_i,\mathbf{c}^{+}_i)
+  -d_{\cos}(\mathbf{h}_i,\mathbf{c}^{-}_i)+\mu_2\bigr),
+\end{aligned}
 \end{equation}
-The first term requires an instance to be closer to its own description than to the centre of its cluster, which separates relations \emph{within} a cluster. The second requires it to be closer to its own cluster than to any other, which separates the clusters.
+where $\mu_1$ and $\mu_2$ are margin hyperparameters.
 
-The complete objective is
+The first term encourages each instance to be closer to its relation-specific description than to the centroid representing the shared semantics of its cluster, thereby promoting intra-cluster discrimination. The second term encourages the instance to remain closer to its associated cluster centroid than to the nearest competing centroid, thereby promoting inter-cluster separation. Together, these constraints encourage a structured representation space that maintains both relation-specific distinctions and broader semantic organization.
+
+\paragraph{Overall learning objective.}
+The three objectives provide complementary supervision for learning discriminative representations from limited training data. Their weighted combination constitutes the overall learning objective of \textsc{Sirus}:
 \begin{equation}\label{eq:c3-sirus}
-  \mathcal{L}_{\textsc{Sirus}}=\lambda_1\mathcal{L}_{\mathrm{WSC}}+\lambda_2\mathcal{L}_{\mathrm{CMI}}+\lambda_3\mathcal{L}_{\mathrm{DT}},
+  \mathcal{L}_{\textsc{Sirus}}
+  =\lambda_1\mathcal{L}_{\mathrm{WSC}}
+  +\lambda_2\mathcal{L}_{\mathrm{CMI}}
+  +\lambda_3\mathcal{L}_{\mathrm{DT}},
 \end{equation}
-with weights $\lambda_1,\lambda_2,\lambda_3$.
+where each loss is averaged over the anchors $i\in I$ of the mini-batch, and $\lambda_1$, $\lambda_2$, and $\lambda_3$ control the relative contributions of the three objectives.
 
-\subsection{Training and inference}\label{sec:c3-sirus-train}
-Algorithm~\ref{alg:c3-sirus} summarises the training on task $\mathcal{T}_t$. The parameters are initialised from the previous task, and the model is trained on the union of the new data and the memory. At every mini-batch the descriptions of all relations seen so far are re-encoded and re-clustered before the loss is computed. After training, the memory receives for each new relation the instance closest to the mean of its representations.
+% \subsection{Training and inference}\label{sec:c3-sirus-train}
+% Algorithm~\ref{alg:c3-sirus} summarises the training on task $\mathcal{T}_t$. The parameters are initialised from the previous task, and the model is trained on the union of the new data and the memory. At every mini-batch the descriptions of all relations seen so far are re-encoded and re-clustered before the loss is computed. After training, the memory receives for each new relation the instance closest to the mean of its representations.
 
-\begin{algorithm}[!htbp]
-\caption{Training of \textsc{Sirus} on task $\mathcal{T}_t$}\label{alg:c3-sirus}
-\begin{algorithmic}[1]
-\Require parameters $\theta_{t-1}$; data $\mathcal{D}_t$; memory $\mathcal{M}_{<t}$; descriptions of $\mathcal{Y}_{\le t}$; threshold $\delta_{\mathrm{c}}$
-\Ensure parameters $\theta_t$; memory $\mathcal{M}_t$
-\State $\theta\gets\theta_{t-1}$
-\For{each mini-batch of $\mathcal{D}_t\cup\mathcal{M}_{<t}$}
-  \State encode the descriptions: $\mathbf{d}_r$ for all $r\in\mathcal{Y}_{\le t}$
-  \State cluster $\{\mathbf{d}_r\}$ with threshold $\delta_{\mathrm{c}}$; obtain $\kappa(\cdot)$ and the centroids~\eqref{eq:c3-centroid}
-  \State update $\theta$ by a gradient step on $\mathcal{L}_{\textsc{Sirus}}$ \Comment{Equation~\eqref{eq:c3-sirus}}
-\EndFor
-\State $\theta_t\gets\theta$; for each $r\in\mathcal{Y}_t$ add to $\mathcal{M}_t$ the instance closest to the mean representation of $r$
-\end{algorithmic}
-\end{algorithm}
+% \begin{algorithm}[!htbp]
+% \caption{Training of \textsc{Sirus} on task $\mathcal{T}_t$}\label{alg:c3-sirus}
+% \begin{algorithmic}[1]
+% \Require parameters $\theta_{t-1}$; data $\mathcal{D}_t$; memory $\mathcal{M}_{<t}$; descriptions of $\mathcal{Y}_{\le t}$; threshold $\delta_{\mathrm{c}}$
+% \Ensure parameters $\theta_t$; memory $\mathcal{M}_t$
+% \State $\theta\gets\theta_{t-1}$
+% \For{each mini-batch of $\mathcal{D}_t\cup\mathcal{M}_{<t}$}
+%   \State encode the descriptions: $\mathbf{d}_r$ for all $r\in\mathcal{Y}_{\le t}$
+%   \State cluster $\{\mathbf{d}_r\}$ with threshold $\delta_{\mathrm{c}}$; obtain $\kappa(\cdot)$ and the centroids~\eqref{eq:c3-centroid}
+%   \State update $\theta$ by a gradient step on $\mathcal{L}_{\textsc{Sirus}}$ \Comment{Equation~\eqref{eq:c3-sirus}}
+% \EndFor
+% \State $\theta_t\gets\theta$; for each $r\in\mathcal{Y}_t$ add to $\mathcal{M}_t$ the instance closest to the mean representation of $r$
+% \end{algorithmic}
+% \end{algorithm}
 
-Prediction uses both the instances and the descriptions. With $\mathbf{p}_r$ the prototype of relation $r$, the mean representation of its stored instances, an input $x$ is assigned to
-\begin{equation}\label{eq:c3-sirus-pred}
-  \hat y=\operatorname*{arg\,max}_{r\in\mathcal{Y}_{\le t}}\ \bigl[\cos(\mathbf{h}_x,\mathbf{p}_r)+\cos(\mathbf{h}_x,\mathbf{d}_r)\bigr].
-\end{equation}
-The prototype, which rests on a single exemplar for old relations, is thus complemented by the description, which does not depend on the exemplar.
+% Prediction uses both the instances and the descriptions. With $\mathbf{p}_r$ the prototype of relation $r$, the mean representation of its stored instances, an input $x$ is assigned to
+% \begin{equation}\label{eq:c3-sirus-pred}
+%   \hat y=\operatorname*{arg\,max}_{r\in\mathcal{Y}_{\le t}}\ \bigl[\cos(\mathbf{h}_x,\mathbf{p}_r)+\cos(\mathbf{h}_x,\mathbf{d}_r)\bigr].
+% \end{equation}
+% The prototype, which rests on a single exemplar for old relations, is thus complemented by the description, which does not depend on the exemplar.
 
-A companion work, \textsc{Minion} \pubref{minion}, pursues the same goal from the side of the prototypes, which it places on a fixed orthogonal frame instead of estimating them from the examples, and, like \textsc{Sirus}, transfers the information of label descriptions to the instance representations through contrastive learning; it is not detailed here.
 
-In summary, \textsc{Sirus} settles \emph{which} labels have to be kept apart and \emph{where} they should lie. What it leaves open are the conditions under which the separation can be learned and retained, namely how much supervision there is and how the parameters move. These are the concern of \textsc{Pragas}, presented next.
+% In summary, \textsc{Sirus} settles \emph{which} labels have to be kept apart and \emph{where} they should lie. What it leaves open are the conditions under which the separation can be learned and retained, namely how much supervision there is and how the parameters move. These are the concern of \textsc{Pragas}, presented next.
 
 %% ==========================================================================================
-\section{\textsc{Pragas}: pairwise augmentation and guided sharpness-aware minimisation}\label{sec:c3-pairaug}
+\section{Pairwise augmentation and sharpness-aware optimization}\label{sec:c3-pairaug}
 
-\textsc{Pragas} \pubref{pragas} adds two losses and an optimiser to a contrastive FCRE framework, whose objective is denoted $\mathcal{L}_0$. In the final framework of the chapter the base is \textsc{Sirus}, $\mathcal{L}_0=\mathcal{L}_{\textsc{Sirus}}$; with CPL as the base, $\mathcal{L}_0=\mathcal{L}_{\mathrm{CPL}}$, the effect of \textsc{Pragas} can be measured on a framework that does not model similar labels. The first component, pairwise augmentation (PairAug), is presented in Sections~\ref{sec:c3-mutual} and~\ref{sec:c3-dual}; the second, guided sharpness-aware minimisation (GuidedSAM), in Sections~\ref{sec:c3-samstudy} to~\ref{sec:c3-gsam}. Pairwise augmentation was introduced in a preliminary version \cite{anh2025mutual} and is formalised here as in \pubref{pragas}.
+While description-guided contrastive learning improves the discrimination of similar relations, limited supervision remains a major challenge for representation generalization and knowledge retention. To address these issues, we introduce \textsc{Pragas} \pubref{pragas}, which comprises two complementary components, as illustrated in Figure~\ref{fig:c3-overview}. Pairwise Augmentation (PairAug) enriches training supervision through composite instances constructed from existing examples, while Guided Sharpness-Aware Minimization (GuidedSAM) adaptively regulates the perturbation radius based on changes in the relational structure of salient token representations.
+
+Both components are designed to complement existing contrastive learning frameworks. Let $\mathcal{L}_0$ denote the underlying learning objective. We primarily integrate \textsc{Pragas} with \textsc{Sirus} ($\mathcal{L}_0=\mathcal{L}_{\textsc{Sirus}}$) and additionally consider CPL ($\mathcal{L}_0=\mathcal{L}_{\mathrm{CPL}}$) to investigate its broader applicability.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/ch3_overview.pdf}
-  \caption{Overview of \textsc{Pragas}: pairwise augmentation with its two losses, and GuidedSAM with the Salient Distillation score that adapts the radius (source: \pubref{pragas})}\label{fig:c3-overview}
+  \caption{Overview of \textsc{Pragas}, integrating pairwise augmentation with guided sharpness-aware optimization (source: \pubref{pragas}).}
+  \label{fig:c3-overview}
 \end{figure}
 
-\subsection{Construction of pairs}\label{sec:c3-mutual}
-Let $\mathcal{D}^{+}_t=\mathcal{D}_t\cup\mathcal{M}_{<t}$ be the data available at task $t$ and $n$ its size. Every pair of examples with different labels is admissible,
+\subsection{Pairwise augmentation}\label{sec:c3-mutual}
+
+The effectiveness of contrastive learning depends substantially on the diversity of training instances and the informative interactions among them. In FCRE, however, both the limited supervision for newly introduced relations and the restricted replay memory constrain the diversity of such interactions. Although external generative models can be employed to alleviate data scarcity, they introduce additional computational requirements and dependencies on the quality of generated instances. Instead, we investigate how additional supervision can be derived directly from the available training data through Pairwise Augmentation (PairAug), extending our preliminary work in \cite{anh2025mutual}.
+
+\paragraph{Construction of composite instances.}
+At task $t$, let $\mathcal{D}^{+}_t=\mathcal{D}_t\cup\mathcal{M}_{<t}$ denote the available training data, consisting of $n$ instances. PairAug constructs additional training instances by combining examples associated with different relation labels. The set of admissible pairs is defined as
 \begin{equation}\label{eq:c3-pairs}
-  \mathcal{P}=\bigl\{\{i,j\}:\ 1\le i<j\le n,\ y_i\neq y_j\bigr\},
+  \mathcal{P}=
+  \bigl\{\{i,j\}:1\leq i<j\leq n,\ y_i\neq y_j\bigr\}.
 \end{equation}
-and gives one composite, the concatenation $\oplus$ of the two inputs with a separator, labelled by the pair of labels:
+For each pair, the corresponding inputs are concatenated with a separator token while retaining their individual relation labels. The resulting augmented dataset is
 \begin{equation}\label{eq:c3-aug}
-  \mathcal{D}_{\mathrm{aug}}=\bigl\{\bigl(x_i\oplus x_j,\ (y_i,y_j)\bigr):\ \{i,j\}\in\mathcal{P}\bigr\},\qquad |\mathcal{D}_{\mathrm{aug}}|\le\tbinom{n}{2}.
+  \mathcal{D}_{\mathrm{aug}}
+  =
+  \bigl\{\bigl(x_i\oplus x_j,(y_i,y_j)\bigr):
+  \{i,j\}\in\mathcal{P}\bigr\},
 \end{equation}
-The size grows quadratically. In the FewRel stream $n=50+10(t-1)$ for $t\ge2$, so the bound is $1{,}770$ composites at the second task and $7{,}140$ at the eighth. No external resource is involved, and, as memory and new data are paired, old labels take part in many composites although each of them has a single exemplar.
+where $\oplus$ denotes the concatenation of two prompted inputs.
 
-A composite is a harder instance than its parts. The encoder sees two contexts in one pass, with attention free to mix them, and has to represent each relation without contamination from the other. A shortcut that would work in an isolated sentence, such as the presence of a certain word, is of no use when the word may belong to the other sentence. The construction differs from interpolation, which places a virtual example between two classes and gives it a soft label: here two complete examples are juxtaposed, and both labels must be recovered.
+Let $n_r$ denote the number of available instances associated with relation $r$. The number of admissible composite instances is
+\begin{equation}
+  |\mathcal{D}_{\mathrm{aug}}|
+  =
+  \binom{n}{2}
+  -
+  \sum_{r\in\mathcal{Y}_{\leq t}}\binom{n_r}{2}.
+\end{equation}
+The number of admissible composites thus grows quadratically with the size of the available data. In training, the pairs are enumerated in random order and each instance enters at most four composites, so that the composites used at a task are of the order of $n$ and every instance, old or new, appears in several different contexts. Combining current-task and replay instances in this way allows previously learned relations to participate in diverse training contexts despite having only one stored exemplar per relation.
 
-\subsection{Supervision in two label spaces}\label{sec:c3-dual}
-For the $k$-th composite, built from $\{i,j\}$, two representations are read, $\mathbf{h}^{i}_k$ and $\mathbf{h}^{j}_k$, at the masks of the two parts. Let $L=|\mathcal{D}_{\mathrm{aug}}|$.
+Unlike augmentation strategies that interpolate representations or generate new sentences, PairAug retains the original linguistic content and relation annotations of both constituent instances. Encoding two relational contexts jointly introduces additional contextual interactions, requiring the model to distinguish relation-specific information in the presence of another relation. Based on this construction, we introduce two complementary learning objectives operating in the individual-relation and relation-pair spaces.
 
-\paragraph{Single labels.} Because the two parts have different labels, their representations should differ even though the context is shared. With the cosine dissimilarity $d_{\cos}(\mathbf{a},\mathbf{b})=1-\cos(\mathbf{a},\mathbf{b})$ and a margin $\mu_{\mathrm{ML}}$, the margin loss penalises parts that are closer than the margin:
-%% NOTE FOR THE AUTHOR: the paper prints max(0, m - sim(.,.)) with sim = cosine SIMILARITY, which would pull
-%% the two parts together and contradicts its own explanation ("pushes these two representations apart").
-%% The dissimilarity form below agrees with the explanation. Check it against the code before submission.
+\paragraph{Individual-relation discrimination.}\label{sec:c3-dual}
+Given a composite instance $u$ constructed from examples $i$ and $j$, we extract two contextualized representations, $\mathbf{h}^{i}_u$ and $\mathbf{h}^{j}_u$, from their respective \texttt{[MASK]} positions. Since the constituent instances correspond to different relations, their representations should remain distinguishable despite being encoded within a shared context.
+
+To explicitly encourage this distinction, we introduce a separation loss on the cosine similarity of the two parts. Let $\mathcal{U}$ denote the current mini-batch of composite instances. The loss is defined as
 \begin{equation}\label{eq:c3-ml}
-  \mathcal{L}_{\mathrm{ML}}=\frac{1}{L}\sum_{k=1}^{L}\max\bigl(0,\ \mu_{\mathrm{ML}}-d_{\cos}(\mathbf{h}^{i}_k,\mathbf{h}^{j}_k)\bigr).
+  \mathcal{L}_{\mathrm{ML}}
+  =
+  \frac{1}{|\mathcal{U}|}\sum_{u\in\mathcal{U}}
+  \log\Bigl(1+\exp\bigl(\cos(\mathbf{h}^{i}_u,\mathbf{h}^{j}_u)/T_{\mathrm{ML}}\bigr)\Bigr),
 \end{equation}
-The loss thus acts on the boundary between two labels that occur in a common context. Pairs are drawn among all labels, not only similar ones, so the loss strengthens discrimination in general; which labels are similar is the information contributed by \textsc{Sirus}.
+where $T_{\mathrm{ML}}$ is a temperature. The loss is a smooth version of a margin penalty: it decreases monotonically as the two representations move apart, and its gradient is largest when the two parts are similar.
 
-\paragraph{Pairs of labels.} Each unordered pair $\{y_i,y_j\}$ is regarded as a class. With the mean representation $\bar{\mathbf{h}}_k=\tfrac12(\mathbf{h}^i_k+\mathbf{h}^j_k)$, composites of the same pair of labels, $P(k)$, are positives, and the other composites of the batch, $N(k)$, are negatives:
+This objective penalizes insufficient separation between different relations encoded within the same composite instance. In contrast to the description-guided objectives introduced in Section~\ref{sec:c3-sirus-loss}, which explicitly emphasize semantically similar relations, the margin objective operates across arbitrary pairs of distinct relations, providing complementary supervision for relation discrimination.
+
+\paragraph{Relation-pair contrastive learning.}
+While the margin objective focuses on distinguishing individual relations within each composite instance, the augmented data also provide supervision at the level of relation combinations. Specifically, composite instances constructed from the same pair of relation labels should exhibit consistent representations regardless of their constituent examples or concatenation order.
+
+We therefore associate each composite instance with an unordered relation pair $\{y_i,y_j\}$ and construct its representation by averaging the two constituent representations:
+\begin{equation}
+  \bar{\mathbf{h}}_u
+  =
+  \frac{1}{2}
+  \bigl(\mathbf{h}^{i}_u+\mathbf{h}^{j}_u\bigr).
+\end{equation}
+
+Following the supervised contrastive formulation in Equation~\eqref{eq:c1-supcon}, let $P(u)\subseteq\mathcal{U}\setminus\{u\}$ denote the set of other composite instances associated with the same unordered relation pair as $u$, and define $\mathcal{U}^{+}=\{u\in\mathcal{U}:|P(u)|>0\}$. The relation-pair contrastive objective is formulated as
 \begin{equation}\label{eq:c3-cl}
-  \mathcal{L}_{\mathrm{CL}}=-\frac1L\sum_{k=1}^{L}\frac{1}{|P(k)|}\sum_{p\in P(k)}\log\frac{\exp(\cos(\bar{\mathbf{h}}_k,\bar{\mathbf{h}}_p)/\tau)}{\sum_{a\in N(k)}\exp(\cos(\bar{\mathbf{h}}_k,\bar{\mathbf{h}}_a)/\tau)}.
+  \mathcal{L}_{\mathrm{CL}}
+  =
+  -\frac{1}{|\mathcal{U}^{+}|}
+  \sum_{u\in\mathcal{U}^{+}}
+  \frac{1}{|P(u)|}
+  \sum_{p\in P(u)}
+  \log
+  \frac{
+    \exp\bigl(\cos(\bar{\mathbf{h}}_u,\bar{\mathbf{h}}_p)/\tau\bigr)
+  }{
+    \sum_{a\in\mathcal{U}\setminus\{u\}}
+    \exp\bigl(\cos(\bar{\mathbf{h}}_u,\bar{\mathbf{h}}_a)/\tau\bigr)
+  }.
 \end{equation}
-The number of these classes grows with the square of the number of labels. To keep all of them distinguishable the representation has to place the single labels so that every pair is recognisable, hence the term structures the space globally, while $\mathcal{L}_{\mathrm{ML}}$ acts locally.
+When $\mathcal{U}^{+}$ is empty, this objective is omitted for the corresponding mini-batch.
 
-The training objective is
+For the $|\mathcal{Y}_{\leq t}|$ observed relations, the construction introduces up to $\binom{|\mathcal{Y}_{\leq t}|}{2}$ distinct relation-pair classes. Discriminating among these classes provides additional constraints on the organization of the representation space beyond those imposed by individual relation labels. Thus, while the margin objective encourages local discrimination within composite instances, the contrastive objective promotes consistency and separation across different relation combinations.
+
+\paragraph{Learning objective on composite instances.}
+The composites carry, besides the pair of labels, the individual label of each part. The two part representations of the mini-batch, $\{\mathbf{h}^{i}_u,\mathbf{h}^{j}_u\}_{u\in\mathcal{U}}$, are therefore also trained with the supervised contrastive loss of Equation~\eqref{eq:c1-supcon} under their individual labels, denoted $\mathcal{L}_{\mathrm{SC}}^{\mathrm{aug}}$. The objective on composite instances is
 \begin{equation}\label{eq:c3-total}
-  \mathcal{L}=\mathcal{L}_0+\lambda_{\mathrm{ML}}\mathcal{L}_{\mathrm{ML}}+\lambda_{\mathrm{CL}}\mathcal{L}_{\mathrm{CL}}.
+  \mathcal{L}_{\mathrm{aug}}
+  =
+  \lambda_{\mathrm{ML}}\mathcal{L}_{\mathrm{ML}}
+  +\lambda_{\mathrm{CL}}\mathcal{L}_{\mathrm{CL}}
+  +\lambda_{\mathrm{SC}}\mathcal{L}_{\mathrm{SC}}^{\mathrm{aug}},
 \end{equation}
+where $\lambda_{\mathrm{ML}}$, $\lambda_{\mathrm{CL}}$ and $\lambda_{\mathrm{SC}}$ weight the three terms. It is used in the replay stage of each task (see the training procedure Algorithm~\ref{alg:c3-train}), whereas the base objective $\mathcal{L}_0$ is used when the current-task data are learned. PairAug can therefore enrich the supervision of existing contrastive learning frameworks without modifying their original representation or prediction mechanisms.
 
-\subsection{Sharpness-aware minimisation under sparsity}\label{sec:c3-samstudy}\label{sec:c3-guided}
-In Chapter~\ref{ch:two} SAM was restricted to the objectives of the current task, on the ground that the replayed data were thin. FCRE, with one exemplar per label, is the extreme case and allows the argument to be tested. SAM is first applied to all the data,
-\begin{equation}\label{eq:c3-samfull}
-  \min_\theta\ \max_{\|\boldsymbol{\epsilon}\|_2\le\rho}\ \mathcal{L}\bigl(\mathcal{D}_t\cup\mathcal{M}_{<t};\theta+\boldsymbol{\epsilon}\bigr).
-\end{equation}
-Table~\ref{tab:c3-samnaive} shows no reliable benefit. With BERT the change is below $0.2$ points; with a stronger encoder the result rises by $0.99$ points on TACRED and falls by $0.52$ on FewRel.
+% \paragraph{Sharpness-aware optimization under limited supervision.}\label{sec:c3-samstudy}
+% As an initial investigation, we apply conventional SAM to the entire available training dataset, including both current-task and replay instances:
+% \begin{equation}\label{eq:c3-samfull}
+%   \min_\theta
+%   \max_{\|\boldsymbol{\epsilon}\|_2\leq\rho}
+%   \mathcal{L}
+%   \bigl(\mathcal{D}_t\cup\mathcal{M}_{<t};
+%   \theta+\boldsymbol{\epsilon}\bigr).
+% \end{equation}
 
-\begin{table}[!htbp]
-  \centering
-  \caption{Average accuracy (\%) of CPL and of CPL with SAM applied naively to all training data}\label{tab:c3-samnaive}
-  \begin{tabular}{l cc cc}
-    \toprule
-    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Encoder & CPL & + SAM & CPL & + SAM\\
-    \midrule
-    BERT & 75.53 & 75.71 & 66.60 & 66.68\\
-    LLM2Vec (Mistral) & 82.51 & 81.99 & 75.32 & 76.31\\
-    \bottomrule
-  \end{tabular}
-\end{table}
+% \begin{table}[!htbp]
+%   \centering
+%   \caption{Average accuracy (\%) of CPL with and without conventional SAM applied to all training data.}
+%   \label{tab:c3-samnaive}
+%   \begin{tabular}{l cc cc}
+%     \toprule
+%     & \multicolumn{2}{c}{FewRel}
+%     & \multicolumn{2}{c}{TACRED}\\
+%     \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+%     Encoder & CPL & + SAM & CPL & + SAM\\
+%     \midrule
+%     BERT & 75.53 & 75.71 & 66.60 & 66.68\\
+%     LLM2Vec (Mistral) & 82.51 & 81.99 & 75.32 & 76.31\\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
 
-The \emph{data-density hypothesis} explains this. SAM estimates the worst direction from the gradient of the batch to which it is applied. If a label contributes one sentence, that gradient reflects the sentence rather than the label; the direction is close to random and the perturbed gradient misleads the update. If the hypothesis is right, the benefit should return when the memory is exempted,
-\begin{equation}\label{eq:c3-samcur}
-  \min_\theta\ \Bigl(\mathcal{L}(\mathcal{M}_{<t};\theta)+\max_{\|\boldsymbol{\epsilon}\|_2\le\rho}\mathcal{L}(\mathcal{D}_t;\theta+\boldsymbol{\epsilon})\Bigr),
-\end{equation}
-and this is what Figure~\ref{fig:c3-samstudy} shows. Two conclusions follow. Sharpness should be estimated on data with trustworthy gradients, which confirms the selective rule of Chapter~\ref{ch:two} and gives it a reason. And SAM by itself brings little as long as the supervision is poor: the density must be raised, and this is the part of PairAug.
+% As shown in Table~\ref{tab:c3-samnaive}, directly incorporating SAM into CPL yields limited and inconsistent improvements across datasets and encoder architectures. With BERT, the improvements are below $0.2$ percentage points on both benchmarks. With LLM2Vec, SAM improves average accuracy by $0.99$ percentage points on TACRED but reduces it by $0.52$ percentage points on FewRel.
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{figures/ch3_sam_study.pdf}
-  \caption{SAM on all data (``SAM-full'') and on current-task data only (``SAM-current'') (source: \pubref{pragas})}\label{fig:c3-samstudy}
-\end{figure}
+% One possible explanation concerns the reliability of gradient estimates under limited supervision. SAM approximates an adversarial parameter perturbation using gradients computed from the available training instances. When historical relations are represented by only one exemplar each, their gradients may reflect instance-specific characteristics rather than the broader distribution of previously learned relations. Consequently, including these instances in perturbation estimation may compromise the reliability of the resulting sharpness-aware updates.
 
-\subsection{Salient distillation}\label{sec:c3-sd}
-There remains the radius. In SAM it is fixed, and expresses how far from the current point a flat minimum is sought. In a stream the appropriate distance depends on the task: if the new relations resemble the old ones, small careful steps suffice and larger ones are risky; if they are remote, representations have to move. The radius should therefore follow the observed \emph{drift} of the model away from its predecessor. The score defined here measures the drift on the tokens that carry the relation.
+% Motivated by this observation and the selective optimization strategy introduced in Chapter~\ref{ch:two}, we investigate an alternative formulation in which sharpness-aware optimization is restricted to current-task data:
+% \begin{equation}\label{eq:c3-samcur}
+%   \min_\theta
+%   \Bigl(
+%   \mathcal{L}(\mathcal{M}_{<t};\theta)
+%   +
+%   \max_{\|\boldsymbol{\epsilon}\|_2\leq\rho}
+%   \mathcal{L}(\mathcal{D}_t;\theta+\boldsymbol{\epsilon})
+%   \Bigr).
+% \end{equation}
 
-\paragraph{Salient tokens.} Let $A\in\mathbb{R}^{S\times S}$ be the attention matrix of the last layer of the previous model $f_{\theta_{t-1}}$, averaged over the heads, for an input of $S$ tokens. The salience of token $j$ is the attention it receives from all tokens,
+% \begin{figure}[!htbp]
+%   \centering
+%   \includegraphics[width=0.85\textwidth]{figures/ch3_sam_study.pdf}
+%   \caption{Comparison of sharpness-aware optimization on all training data and current-task data only (source: \pubref{pragas}).}
+%   \label{fig:c3-samstudy}
+% \end{figure}
+
+% The results in Figure~\ref{fig:c3-samstudy} support the selective application of sharpness-aware optimization under limited supervision. These observations suggest that the effectiveness of SAM in continual learning depends not only on the geometry of the loss landscape but also on the reliability of the data used to estimate it. Nevertheless, restricting the perturbation to current-task data does not address another limitation of conventional SAM: its reliance on a fixed perturbation radius throughout the learning process.
+ 
+\subsection{Guided sharpness-aware optimization}\label{sec:c3-guided}
+
+While PairAug enriches the supervision available for discriminative representation learning, effective knowledge retention also requires an optimization strategy that is robust to limited supervision. As investigated in Section \ref{sec:c2-samoo} of Chapter~\ref{ch:two}, the effectiveness of sharpness-aware optimization depends on the reliability of the training data used to estimate the local loss landscape. This issue becomes particularly pronounced in FCRE, where each previously learned relation is represented by only one replay exemplar. Our empirical investigation in \pubref{pragas} further supports this observation, showing that restricting SAM to current-task data is more effective than applying it indiscriminately to both current and replay instances. Accordingly, we retain the selective application of sharpness-aware optimization in this chapter.
+
+Nevertheless, an important limitation of conventional SAM remains: the perturbation radius is fixed throughout training, regardless of how the model's representations evolve as new relations are introduced. To address this limitation, we introduce GuidedSAM, which dynamically adjusts the perturbation radius according to the deviation in relational representation geometry between the current and previous models.
+
+\paragraph{Measuring representation deviation via salient distillation.}\label{sec:c3-sd}
+As the model adapts to newly introduced relations, its internal representations progressively evolve. The extent of these changes may provide useful information about the stability of previously acquired knowledge. Rather than applying sharpness-aware optimization with a fixed perturbation radius, we investigate whether changes in the representation space can guide the optimization process.
+
+Directly comparing all token representations, however, may introduce unnecessary sensitivity to changes that are less relevant to relation extraction. We therefore introduce Salient Distillation (SD), which measures representation deviation between consecutive models by focusing on informative tokens and their relational structure.
+
+Given an input sequence of $S$ tokens, let $A\in\mathbb{R}^{S\times S}$ denote the attention matrix of the final layer of a model, averaged across attention heads. The salience score of token $j$ is computed as
 \begin{equation}\label{eq:c3-salience}
-  a_j=\sum_{i=1}^{S}A_{ij},
+  a_j=\sum_{i=1}^{S}A_{ij}.
 \end{equation}
-and $\mathcal{S}$ denotes the set of the $k_{\mathrm{s}}$ tokens of highest salience. A short sentence contains many tokens that are irrelevant to the relation, and a comparison over all tokens would be dominated by them.
+The salient tokens of a model are the $k_{\mathrm{s}}$ tokens with the highest scores. They are selected separately by the previous model $f_{\theta_{t-1}}$ and by the current model $f_\theta$, each from its own attention, so that each model is represented by the tokens it attends to most.
 
-\paragraph{Relational drift.} Let $\mathbf{t}_i$ and $\mathbf{s}_i$ be the last-layer vectors of salient token $i$ in the previous and in the current model. Following relational distillation \cite{park2019}, distances and angles are compared rather than the vectors. With the Huber function $\ell_\delta$ with threshold $\delta=1$ and the mean pairwise distance $\bar d$ of the mini-batch,
-\begin{align}
-  \Delta_{\mathrm{D}}&=\sum_{(i,j)\in\mathcal{S}^{2}}\ell_\delta\Bigl(\tfrac{1}{\bar d}\|\mathbf{t}_i-\mathbf{t}_j\|_2,\ \tfrac{1}{\bar d}\|\mathbf{s}_i-\mathbf{s}_j\|_2\Bigr),\label{eq:c3-dist}\\
-  \Delta_{\mathrm{A}}&=\sum_{(i,j,l)\in\mathcal{S}^{3}}\ell_\delta\Bigl(\cos(\mathbf{t}_i-\mathbf{t}_j,\,\mathbf{t}_i-\mathbf{t}_l),\ \cos(\mathbf{s}_i-\mathbf{s}_j,\,\mathbf{s}_i-\mathbf{s}_l)\Bigr),\label{eq:c3-angle}
-\end{align}
-where $\bar d$ is computed for each model separately. The Salient Distillation score is
+Following relational knowledge distillation \cite{park2019}, we characterize representation deviation through changes in pairwise distances and angular relationships rather than directly comparing individual token vectors. Let $\mathbf{t}_i$ denote the contextualized representation of the $i$-th salient token of the previous model, and $\mathbf{s}_i$ that of the $i$-th salient token of the current model, $i=1,\dots,k_{\mathrm{s}}$, with tokens ranked by salience. Since the comparison involves only the distances and angles within each set, the two sets need not coincide.
+
+Let $\mathcal{Q}_2$ and $\mathcal{Q}_3$ denote the sets of valid pairs and triplets of distinct salient tokens. We define the distance-based deviation as
+\begin{equation}\label{eq:c3-dist}
+  \Gamma_{\mathrm{D}}
+  =
+  \sum_{(i,j)\in\mathcal{Q}_2}
+  \ell_{\mathrm{H}}
+  \left(
+    \frac{\|\mathbf{t}_i-\mathbf{t}_j\|_2}{\bar d_{\mathrm{T}}},
+    \frac{\|\mathbf{s}_i-\mathbf{s}_j\|_2}{\bar d_{\mathrm{S}}}
+  \right),
+\end{equation}
+where $\bar d_{\mathrm{T}}$ and $\bar d_{\mathrm{S}}$ denote the mean pairwise distances computed separately for the previous and current models, and $\ell_{\mathrm{H}}$ is the Huber loss with threshold $1$.
+
+Complementarily, the angular deviation captures changes in the relative orientation of token representations:
+\begin{equation}\label{eq:c3-angle}
+\begin{aligned}
+  \Gamma_{\mathrm{A}}
+  =\sum_{(i,j,l)\in\mathcal{Q}_3}
+  \ell_{\mathrm{H}}\bigl(
+  &\cos(\mathbf{t}_i-\mathbf{t}_j,
+         \mathbf{t}_i-\mathbf{t}_l),\\
+  &\cos(\mathbf{s}_i-\mathbf{s}_j,
+         \mathbf{s}_i-\mathbf{s}_l)
+  \bigr).
+\end{aligned}
+\end{equation}
+
+The overall representation deviation is quantified by the Salient Distillation score:
 \begin{equation}\label{eq:c3-sd}
-  \Delta_{\mathrm{SD}}=\lambda_{\mathrm{D}}\Delta_{\mathrm{D}}+\lambda_{\mathrm{A}}\Delta_{\mathrm{A}}.
+  \Gamma_{\mathrm{SD}}
+  =
+  \lambda_{\mathrm{D}}\Gamma_{\mathrm{D}}
+  +\lambda_{\mathrm{A}}\Gamma_{\mathrm{A}},
 \end{equation}
-Despite its name, the score is not minimised. It is a measuring instrument; the information it gives goes to the optimiser. A distillation loss would oppose every change of geometry, including the changes needed to learn new relations.
+where $\lambda_{\mathrm{D}}$ and $\lambda_{\mathrm{A}}$ balance the contributions of the two relational components.
 
-\subsection{Adaptive radius}\label{sec:c3-gsam}
-Two variants of SAM (Section~\ref{sec:c3-sam}) are needed here. \emph{Adaptive} SAM (ASAM) \cite{kwon2021} scales the neighbourhood by the magnitude of each parameter, which makes it invariant to a rescaling of the weights,
-\begin{equation}\label{eq:c3-asam}
-  \boldsymbol{\epsilon}^{*}=\rho\,\frac{\theta^{2}\odot\nabla_\theta\mathcal{L}(\theta)}{\|\theta\odot\nabla_\theta\mathcal{L}(\theta)\|_2},
-\end{equation}
-where $\odot$ and the square are element-wise. \emph{Trust-region-aware} minimisation (TRAM) \cite{sherborne2023} replaces the fixed radius by a quantity that depends on how much the function computed by the model has changed. GuidedSAM takes the idea of TRAM, with the drift measured by Salient Distillation, and the normalisation of ASAM.
+Unlike conventional knowledge distillation, SD is not introduced as an additional objective to be minimized. Instead, it serves as a diagnostic signal that characterizes the evolution of the representation space. This distinction is important in continual learning, where changes in representations are not necessarily undesirable but may also reflect the acquisition of new knowledge.
 
-GuidedSAM sets the radius at step $\varsigma$ to
+\paragraph{Adaptive perturbation radius.}\label{sec:c3-gsam}
+Conventional SAM employs a fixed perturbation radius to define the neighborhood over which the sharpness of the loss landscape is evaluated. However, a fixed radius does not account for the evolving relationship between knowledge acquisition and retention throughout continual learning.
+
+Inspired by trust-region-aware minimization (TRAM) \cite{sherborne2023}, GuidedSAM incorporates the representation deviation measured by SD into the estimation of the perturbation radius. Let $\Gamma_{\mathrm{SD}}^{(\varsigma')}$ be the score computed on the mini-batch of step $\varsigma'$ between the current parameters $\theta_{\varsigma'}$ and the previous model $\theta_{t-1}$. At optimization step $\varsigma$ of task $t$, the radius is defined from the running mean of the scores observed so far in the task,
 \begin{equation}\label{eq:c3-rho}
-  \rho_\varsigma=\operatorname{clip}\bigl(\lambda_\rho\,\Delta_{\mathrm{SD}}(\theta_\varsigma,\theta_{t-1}),\ \rho_{\min},\rho_{\max}\bigr),
+  \rho_\varsigma
+  =
+  \operatorname{clip}
+  \Bigl(
+    \lambda_\rho\,
+    \bar{\Gamma}_{\mathrm{SD}}^{(\varsigma)},
+    \rho_{\min},
+    \rho_{\max}
+  \Bigr),
+  \qquad
+  \bar{\Gamma}_{\mathrm{SD}}^{(\varsigma)}=\frac{1}{\varsigma}\sum_{\varsigma'=1}^{\varsigma}\Gamma_{\mathrm{SD}}^{(\varsigma')},
 \end{equation}
-with a scale $\lambda_\rho$ and bounds $\rho_{\min},\rho_{\max}$. The logic is that of a trust region \cite{sherborne2023}. A small score means that the geometry of the previous model is intact and the current region can be trusted, so the search stays local. A large score signals that the model is drifting; the local gradient deserves less trust, and the optimiser looks for flatness in a wider neighbourhood, with the aim of a minimum that tolerates the change and serves old and new labels alike. As sensitivity to the scale of the parameters is undesirable, the perturbation is normalised as in ASAM (Equation~\eqref{eq:c3-asam}). With weight decay $\kappa$ the update is
+where $\lambda_\rho$ controls the sensitivity of the radius to representation deviation, while $\rho_{\min}$ and $\rho_{\max}$ bound its variation. The running mean smooths the fluctuations of the score between mini-batches. On the first task, where no previous model exists, a fixed radius is used.
+
+A small deviation indicates that the relational structure of the current representations remains relatively consistent with that of the previous model. In this case, GuidedSAM evaluates sharpness within a smaller neighborhood. Conversely, a large deviation motivates the use of a wider neighborhood, encouraging solutions that are more robust to parameter perturbations during adaptation. This mechanism allows the sharpness-aware objective to respond dynamically to changes in the representation space rather than imposing a uniform neighborhood throughout training.
+
+To account for the sensitivity of sharpness measurements to parameter scales, we further adopt the parameter-dependent normalization of Adaptive Sharpness-Aware Minimization (ASAM) \cite{kwon2021}. Following the selective strategy above, sharpness-aware optimization is applied only in the first stage of each task, in which the model learns the current-task data $\mathcal{D}_t$ with the base objective, and the perturbation is estimated from $\mathcal{L}_0(\mathcal{D}_t;\theta)$; the replay stage, which includes the composite instances of PairAug, uses the standard update. ASAM rescales the SAM perturbation of Equation~\eqref{eq:c2-sam-eps} element-wise by the magnitude of the parameters:
+\begin{equation}\label{eq:c3-asam}
+  \boldsymbol{\epsilon}^{*}
+  =
+  \rho
+  \frac{
+    \theta^{2}\odot\nabla_\theta\mathcal{L}_0(\mathcal{D}_t;\theta)
+  }{
+    \|\theta\odot\nabla_\theta\mathcal{L}_0(\mathcal{D}_t;\theta)\|_2
+  },
+\end{equation}
+where $\odot$ and the square operation are element-wise.
+
+Combining this normalization with the adaptive radius in Equation~\eqref{eq:c3-rho}, GuidedSAM computes the perturbation at step $\varsigma$ as
 \begin{equation}\label{eq:c3-gsam}
-  \boldsymbol{\epsilon}_\varsigma=\rho_\varsigma\frac{\theta_\varsigma^{2}\odot\nabla\mathcal{L}(\theta_\varsigma)}{\|\theta_\varsigma\odot\nabla\mathcal{L}(\theta_\varsigma)\|_2},\qquad
-  \theta_{\varsigma+1}=\theta_\varsigma-\eta\bigl(\nabla\mathcal{L}(\theta_\varsigma+\boldsymbol{\epsilon}_\varsigma)+\kappa\theta_\varsigma\bigr).
+  \boldsymbol{\epsilon}_\varsigma
+  =
+  \rho_\varsigma
+  \frac{
+    \theta_\varsigma^{2}\odot
+    \nabla_\theta\mathcal{L}_0(\mathcal{D}_t;\theta_\varsigma)
+  }{
+    \|\theta_\varsigma\odot
+    \nabla_\theta\mathcal{L}_0(\mathcal{D}_t;\theta_\varsigma)\|_2
+  }.
 \end{equation}
-According to Section~\ref{sec:c3-samstudy}, the perturbed step is taken on the current-task data, and the memory is optimised in the ordinary way. Algorithm~\ref{alg:c3-train} summarises the training. The previous model is needed by most base methods anyway, and the attention weights are a by-product of the forward pass, so that the extra cost over SAM is small.
+
+The model parameters are subsequently updated using the gradient evaluated at the perturbed parameters, following the two-stage optimization procedure of SAM. GuidedSAM thus integrates representation-level information into sharpness-aware optimization without introducing an additional distillation objective.
 
 \begin{algorithm}[!htbp]
-\caption{Training of \textsc{Pragas} on task $\mathcal{T}_t$ (on top of a base framework with loss $\mathcal{L}_0$)}\label{alg:c3-train}
+\caption{Training procedure of \textsc{Pragas} at task $\mathcal{T}_t$}
+\label{alg:c3-train}
 \begin{algorithmic}[1]
-\Require teacher $\theta_{t-1}$; data $\mathcal{D}_t$; memory $\mathcal{M}_{<t}$; weights $\lambda_{\mathrm{ML}},\lambda_{\mathrm{CL}},\lambda_\rho$; bounds $\rho_{\min},\rho_{\max}$
-\Ensure parameters $\theta_t$; memory $\mathcal{M}_t$
-\State $\theta\gets\theta_{t-1}$; $\mathcal{D}^{+}_t\gets\mathcal{D}_t\cup\mathcal{M}_{<t}$
-\State build $\mathcal{D}_{\mathrm{aug}}$ from the admissible pairs $\mathcal{P}$ of $\mathcal{D}^{+}_t$ \Comment{Equation~\eqref{eq:c3-aug}}
-\For{each training epoch}
-  \For{each mini-batch}
-    \State compute $\mathcal{L}_0$ on the batch and $\mathcal{L}_{\mathrm{ML}},\mathcal{L}_{\mathrm{CL}}$ on a batch of composites
-    \State compute salient token sets and $\Delta_{\mathrm{SD}}$ between $\theta$ and $\theta_{t-1}$ on the current-task part of the batch
-    \State $\rho_\varsigma\gets\operatorname{clip}(\lambda_\rho\Delta_{\mathrm{SD}},\rho_{\min},\rho_{\max})$
-    \State $\boldsymbol{\epsilon}\gets\rho_\varsigma\,\theta^{2}\odot\nabla\mathcal{L}/\|\theta\odot\nabla\mathcal{L}\|_2$ on current-task data; no perturbation on the buffer part
-    \State $\theta\gets\theta-\eta\bigl(\nabla\mathcal{L}(\theta+\boldsymbol{\epsilon})+\kappa\theta\bigr)$
-  \EndFor
+\Require Previous model $\theta_{t-1}$, current-task data $\mathcal{D}_t$, replay memory $\mathcal{M}_{<t}$, loss weights $\lambda_{\mathrm{ML}},\lambda_{\mathrm{CL}},\lambda_{\mathrm{SC}}$, radius scale $\lambda_\rho$, radius bounds $\rho_{\min},\rho_{\max}$
+\Ensure Updated model $\theta_t$ and replay memory $\mathcal{M}_t$
+\State $\theta\gets\theta_{t-1}$
+\Statex \textit{Stage 1: learning the current task with GuidedSAM}
+\For{each epoch and each mini-batch of $\mathcal{D}_t$}
+  \State Compute $\mathcal{L}_0$ on the mini-batch
+  \State Select the salient tokens of $\theta_{t-1}$ and of $\theta$; compute $\Gamma_{\mathrm{SD}}$ (Equation~\eqref{eq:c3-sd})
+  \State Compute $\rho_\varsigma$ from the running mean of $\Gamma_{\mathrm{SD}}$ (Equation~\eqref{eq:c3-rho})
+  \State Compute $\boldsymbol{\epsilon}_\varsigma$ (Equation~\eqref{eq:c3-gsam}); update $\theta$ with the gradient of $\mathcal{L}_0$ at $\theta+\boldsymbol{\epsilon}_\varsigma$
 \EndFor
-\State $\theta_t\gets\theta$; choose one exemplar per relation of $\mathcal{Y}_t$ and add it to $\mathcal{M}_t$
+\Statex \textit{Stage 2: replay with composite instances (for $t>1$)}
+\State Construct composites from $\mathcal{D}_t\cup\mathcal{M}_{<t}$ (Equation~\eqref{eq:c3-aug}), each instance used at most four times
+\For{each epoch and each mini-batch of composites}
+  \State Update $\theta$ with the gradient of $\mathcal{L}_{\mathrm{aug}}$ (Equation~\eqref{eq:c3-total}) by the base optimizer
+\EndFor
+\State $\theta_t\gets\theta$; $\mathcal{M}_t\gets\mathcal{M}_{<t}$
+\For{each newly introduced relation $r\in\mathcal{Y}_t$}
+  \State Select one exemplar of relation $r$ and add it to $\mathcal{M}_t$
+\EndFor
+\State \Return $\theta_t,\mathcal{M}_t$
 \end{algorithmic}
 \end{algorithm}
+
+\paragraph{Training procedure.}
+PairAug and GuidedSAM address complementary aspects of learning under limited supervision and act in two successive stages of each task, as summarized in Algorithm~\ref{alg:c3-train}. In the first stage, the model learns the current-task data with the base objective $\mathcal{L}_0$, and GuidedSAM adapts the optimization to the observed evolution of the representation space. In the second stage, from the second task on, the model is trained on composite instances built from the current data and the memory with $\mathcal{L}_{\mathrm{aug}}$ and the standard optimizer; old relations are thus rehearsed through composites in which they appear next to new ones.
+At inference time, neither augmented instances nor sharpness-aware optimization is required. The prediction procedure remains identical to that of the underlying contrastive learning framework.
 
 %% ==========================================================================================
 \section{Experiments}\label{sec:c3-exp}
@@ -329,17 +532,17 @@ This subsection examines the first step of the framework, \textsc{Sirus}, with r
   \centering
   \caption{Relations of the two clusters in Figure~\ref{fig:c3-confusion} and their descriptions (source: \pubref{sirus})}\label{tab:c3-desc}
   \small
-  \begin{tabular}{c p{4.2cm} p{8.3cm}}
+  \begin{tabular}{l p{8.3cm}}
     \toprule
-    Index & Relation & Description\\
+    Relation & Description\\
     \midrule
-    1 & headquarters location & city where an organization's headquarters is or has been situated\\
-    2 & work location & location where persons or organizations were actively participating in employment, business, or other work\\
-    3 & location of formation & location where a group or organization was formed\\
-    4 & located in the administrative territorial entity & the item is located on the territory of the following administrative entity\\
-    5 & country of citizenship & the object is a country that recognizes the subject as its citizen\\
-    6 & country & sovereign state of this item (not to be used for human beings)\\
-    7 & country of origin & country of origin of this item (creative work, food, phrase, product, etc.)\\
+    headquarters location & city where an organization's headquarters is or has been situated\\
+    work location & location where persons or organizations were actively participating in employment, business, or other work\\
+    location of formation & location where a group or organization was formed\\
+    located in the administrative territorial entity & the item is located on the territory of the following administrative entity\\
+    country of citizenship & the object is a country that recognizes the subject as its citizen\\
+    country & sovereign state of this item (not to be used for human beings)\\
+    country of origin & country of origin of this item (creative work, food, phrase, product, etc.)\\
     \bottomrule
   \end{tabular}
 \end{table}

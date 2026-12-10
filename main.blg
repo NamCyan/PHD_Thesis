@@ -1,18 +1,18 @@
 [0] Config.pm:328> INFO - This is Biber 2.21
 [0] Config.pm:331> INFO - Logfile is 'main.blg'
-[39] biber-darwin:342> INFO - === Tue Dec  8, 2026, 09:11:32
-[48] Biber.pm:421> INFO - Reading 'main.bcf'
-[125] Biber.pm:1002> INFO - Found 135 citekeys in bib section 0
-[134] Biber.pm:4487> INFO - Processing section 0
-[139] Biber.pm:4678> INFO - Looking for bibtex file 'references.bib' for section 0
-[142] bibtex.pm:1713> INFO - LaTeX decoding ...
-[208] bibtex.pm:1519> INFO - Found BibTeX data source 'references.bib'
-[889] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[890] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
-[890] Biber.pm:4307> INFO - Sorting list 'none/global//global/global/global' of type 'entry' with template 'none' and locale 'en-US'
-[890] Biber.pm:4313> INFO - No sort tailoring available for locale 'en-US'
-[942] bbl.pm:676> INFO - Writing 'main.bbl' with encoding 'UTF-8'
-[994] bbl.pm:779> INFO - Output to main.bbl
-[994] Biber.pm:132> WARN - legacy month field '10-11' in entry 'han2018' is not an integer - this will probably not sort properly.
-[994] Biber.pm:132> WARN - legacy month field 'June' in entry 'li2024friendly' is not an integer - this will probably not sort properly.
-[994] Biber.pm:134> INFO - WARNINGS: 2
+[41] biber-darwin:342> INFO - === Tue Dec  8, 2026, 15:48:32
+[52] Biber.pm:421> INFO - Reading 'main.bcf'
+[129] Biber.pm:1002> INFO - Found 135 citekeys in bib section 0
+[138] Biber.pm:4487> INFO - Processing section 0
+[144] Biber.pm:4678> INFO - Looking for bibtex file 'references.bib' for section 0
+[147] bibtex.pm:1713> INFO - LaTeX decoding ...
+[210] bibtex.pm:1519> INFO - Found BibTeX data source 'references.bib'
+[879] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[879] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[879] Biber.pm:4307> INFO - Sorting list 'none/global//global/global/global' of type 'entry' with template 'none' and locale 'en-US'
+[879] Biber.pm:4313> INFO - No sort tailoring available for locale 'en-US'
+[931] bbl.pm:676> INFO - Writing 'main.bbl' with encoding 'UTF-8'
+[982] bbl.pm:779> INFO - Output to main.bbl
+[982] Biber.pm:132> WARN - legacy month field '10-11' in entry 'han2018' is not an integer - this will probably not sort properly.
+[982] Biber.pm:132> WARN - legacy month field 'June' in entry 'li2024friendly' is not an integer - this will probably not sort properly.
+[982] Biber.pm:134> INFO - WARNINGS: 2

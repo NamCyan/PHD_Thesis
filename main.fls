@@ -368,12 +368,12 @@ INPUT ./chapters/chapter3.tex
 INPUT ./chapters/chapter3.tex
 INPUT ./chapters/chapter3.tex
 INPUT chapters/chapter3.tex
+INPUT ./figures/ch3-sirus.pdf
+INPUT ./figures/ch3-sirus.pdf
+INPUT ./figures/ch3-sirus.pdf
 INPUT ./figures/ch3_overview.pdf
 INPUT ./figures/ch3_overview.pdf
 INPUT ./figures/ch3_overview.pdf
-INPUT ./figures/ch3_sam_study.pdf
-INPUT ./figures/ch3_sam_study.pdf
-INPUT ./figures/ch3_sam_study.pdf
 INPUT ./figures/ch3_confusion.pdf
 INPUT ./figures/ch3_confusion.pdf
 INPUT ./figures/ch3_confusion.pdf

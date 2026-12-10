@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.12.3)  8 DEC 2026 09:11
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.12.3)  10 DEC 2026 12:29
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1198,21 +1198,16 @@ Underfull \hbox (badness 10000) in paragraph at lines 11--1
 
 ] (./main.toc [3
 
-]
-
-LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/sc' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/n' instead on input line 94.
-
-[4]
+] [4]
 Underfull \hbox (badness 10000) in paragraph at lines 138--138
  []|| [][]\TU/TimesNewRoman(0)/b/n/13 CONTINUAL END-TO-END INFORMATION EXTRACTION 
  []
 
-[5])
+)
 \tf@toc=\write5
 \openout5 = `main.toc'.
 
- (./frontmatter/abbreviations.tex [6]
+ (./frontmatter/abbreviations.tex [5]
 LaTeX Font Info:    Font shape `TU/texgyretermes-math.otf(2)/m/n' will be
 (Font)              scaled to size 12.00128pt on input line 45.
 LaTeX Font Info:    Font shape `TU/texgyretermes-math.otf(2)/m/n' will be
@@ -1246,25 +1241,30 @@ LaTeX Font Info:    Font shape `TU/texgyretermes-math.otf(3)/b/n' will be
 (Font)              scaled to size 8.87904pt on input line 45.
 LaTeX Font Info:    Font shape `TU/texgyretermes-math.otf(3)/b/n' will be
 (Font)              scaled to size 6.59929pt on input line 45.
-[7
+[6
 
 
-]) [8
+]) [7
 
 
 ] (./main.lot
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/sc' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/n' instead on input line 7.
+
+
 Underfull \hbox (badness 1616) in paragraph at lines 12--12
  []|| [][]\TU/TimesNewRoman(0)/m/sc/13 Comparison of training time per epoch (in seconds) on an 
  []
 
-[9
+[8
 
 
-] [10])
+] [9])
 \tf@lot=\write6
 \openout6 = `main.lot'.
 
- [11] (./main.lof
+ [10] (./main.lof
 Underfull \hbox (badness 1888) in paragraph at lines 6--6
  []|| [][]\TU/TimesNewRoman(0)/m/sc/13 Overview of Mozila: Language model head preservation, 
  []
@@ -1279,7 +1279,22 @@ Underfull \hbox (badness 4927) in paragraph at lines 8--8
  []|| [][]\TU/TimesNewRoman(0)/m/sc/13 Comparison of selective sharpness-aware optimization on 
  []
 
-[12
+
+Underfull \hbox (badness 1173) in paragraph at lines 14--14
+ []|| [][]\TU/TimesNewRoman(0)/m/sc/13 Overview of Sirus. Relation descriptions are dynamically 
+ []
+
+
+Underfull \hbox (badness 3492) in paragraph at lines 14--14
+ \TU/TimesNewRoman(0)/m/sc/13 objectives: weighted supervised contrastive loss ($[][]$), 
+ []
+
+
+Underfull \hbox (badness 2302) in paragraph at lines 14--14
+ \TU/TimesNewRoman(0)/m/sc/13 cluster-based mutual information loss ($[][]$), and double 
+ []
+
+[11
 
 
 ]
@@ -1291,7 +1306,7 @@ Underfull \hbox (badness 1189) in paragraph at lines 21--21
 \tf@lof=\write7
 \openout7 = `main.lof'.
 
- [13] (./chapters/introduction.tex
+ [12] (./chapters/introduction.tex
 Underfull \hbox (badness 1052) in paragraph at lines 5--7
 \TU/TimesNewRoman(0)/m/sc/13 research area in natural language processing (NLP), addresses this demand by
  []
@@ -1547,113 +1562,121 @@ Underfull \hbox (badness 1231) in paragraph at lines 735--736
 Chapter 3.
 [57
 
-] [58]
+] [58] [59]
+File: figures/ch3-sirus.pdf Graphic file (type pdf)
+<use figures/ch3-sirus.pdf>
 
-LaTeX Font Warning: Font shape `TU/Arial(0)/b/sc' undefined
-(Font)              using `TU/Arial(0)/b/n' instead on input line 49.
 
-[59] [60] [61]
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 56.
+
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 56.
+
+[60] [61] [62] [63]
 File: figures/ch3_overview.pdf Graphic file (type pdf)
 <use figures/ch3_overview.pdf>
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 129.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 183.
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 129.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 183.
 
-[62] [63] [64]
-File: figures/ch3_sam_study.pdf Graphic file (type pdf)
-<use figures/ch3_sam_study.pdf>
- [65] [66] [67] [68]
+[64] [65] [66] [67] [68] [69] [70] [71]
 File: figures/ch3_confusion.pdf Graphic file (type pdf)
 <use figures/ch3_confusion.pdf>
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 325.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 528.
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 325.
-
-[69]
-
-LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 351.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 528.
 
 
-LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 351.
-
-[70]
-
-LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 370.
+Overfull \hbox (25.11266pt too wide) in paragraph at lines 535--548
+ [][] 
+ []
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 370.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 554.
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 396.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 554.
+
+[72] [73]
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 573.
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 396.
-
-[71] [72]
-
-LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 442.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 573.
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 442.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 599.
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 462.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 599.
+
+[74] [75]
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 645.
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 462.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 645.
 
-[73]
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 665.
+
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 665.
+
+[76]
 File: figures/ch3_forgetting.pdf Graphic file (type pdf)
 <use figures/ch3_forgetting.pdf>
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 502.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 705.
 
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 502.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 705.
 
-[74] [75]
-
-LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 588.
-
+[77] [78]
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 588.
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 791.
 
-[76] [77]) (./chapters/chapter4.tex [78]
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 791.
+
+[79] [80]) (./chapters/chapter4.tex [81]
 Chapter 4.
-[79
+[82
 
 ]
 File: figures/ch4_prompt.pdf Graphic file (type pdf)
 <use figures/ch4_prompt.pdf>
- [80] [81]
+ [83] [84]
 File: figures/ch4_stripping_stats.pdf Graphic file (type pdf)
 <use figures/ch4_stripping_stats.pdf>
- [82]
+ [85]
 File: figures/ch4_overview.pdf Graphic file (type pdf)
 <use figures/ch4_overview.pdf>
 
@@ -1665,7 +1688,7 @@ LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 92.
 
-[83] [84] [85] [86] [87]
+[86] [87] [88] [89] [90]
 LaTeX Font Info:    Calculating math sizes for size <11> on input line 194.
 LaTeX Font Info:    Font shape `TU/texgyretermes-math.otf(2)/m/n' will be
 (Font)              scaled to size 11.00117pt on input line 194.
@@ -1679,10 +1702,10 @@ LaTeX Font Info:    Font shape `TU/texgyretermes-math.otf(3)/m/n' will be
 (Font)              scaled to size 7.69914pt on input line 194.
 LaTeX Font Info:    Font shape `TU/texgyretermes-math.otf(3)/m/n' will be
 (Font)              scaled to size 5.4994pt on input line 194.
- [88]
+ [91]
 File: figures/ch4_pertask.pdf Graphic file (type pdf)
 <use figures/ch4_pertask.pdf>
- [89]
+ [92]
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 290.
@@ -1691,7 +1714,7 @@ LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 290.
 
-[90] [91]
+[93] [94]
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 380.
@@ -1700,7 +1723,7 @@ LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 380.
 
-[92] [93]
+[95] [96]
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 433.
@@ -1709,7 +1732,7 @@ LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 433.
 
-[94] [95]) (./chapters/conclusion.tex [96]) (./publications.tex [97
+[97] [98]) (./chapters/conclusion.tex [99]) (./publications.tex [100
 
 
 ] (./publications-list.tex
@@ -1717,7 +1740,7 @@ Underfull \hbox (badness 1158) in paragraph at lines 8--9
 \TU/TimesNewRoman(0)/m/it/13 wise Augmentation and Guided Sharpness-Aware Optimization\TU/TimesNewRoman(0)/m/sc/13 ”, Journal
  []
 
-)) [98
+)) [101
 
 
 ]
@@ -1725,35 +1748,35 @@ Underfull \hbox (badness 1412) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/it/13 Models Better Continual Few-Shot Relation Extractors\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint
  []
 
-[99
+[102
 
 
-] [100]
+] [103]
 Overfull \hbox (9.73369pt too wide) in paragraph at lines 33--33
 []\TU/TimesNewRoman(0)/m/sc/13 V.D. Lai (2022), “  \TU/TimesNewRoman(0)/m/it/13 Event extraction: A survey\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint arXiv:2210.03419. 
  []
 
-[101] [102] [103]
+[104] [105] [106]
 Overfull \hbox (20.4198pt too wide) in paragraph at lines 33--33
 []\TU/TimesNewRoman(0)/m/sc/13 Qwen Team (2025), “  \TU/TimesNewRoman(0)/m/it/13 Qwen3 Technical Report\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint arXiv:2505.09388. 
  []
 
-[104]
+[107]
 Underfull \hbox (badness 1558) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 “  \TU/TimesNewRoman(0)/m/it/13 SharpSeq: Empowering Continual Event Detection through Sharpness-
  []
 
-[105]
+[108]
 Underfull \hbox (badness 1803) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 “  \TU/TimesNewRoman(0)/m/it/13 Linear mode connectivity in multitask and continual learning\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv
  []
 
-[106]
+[109]
 Underfull \hbox (badness 1259) in paragraph at lines 33--33
 []\TU/TimesNewRoman(0)/m/sc/13 S. Lai, C. Ma, F. Zhu, Z. Zhao, X. Lin, G. Meng, Q. Zhang (2025),
  []
 
-[107]
+[110]
 Underfull \hbox (badness 2189) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 in Neural Information Processing Systems, Vol. 38, Main Conference,
  []
@@ -1768,14 +1791,14 @@ Underfull \hbox (badness 1466) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 (2024), “  \TU/TimesNewRoman(0)/m/it/13 Unlocking Continual Learning Abilities in Language Models\TU/TimesNewRoman(0)/m/sc/13 ”,
  []
 
-[108] [109]
+[111] [112]
 Underfull \hbox (badness 2707) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 (2024), “  \TU/TimesNewRoman(0)/m/it/13 Robust multi-task learning with excess risks\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint
  []
 
-[110] (./chapters/appendix.tex [111]
+[113] (./chapters/appendix.tex [114]
 Appendix A.
-) [112
+) [115
 
 ] (./main.aux)
  ***********
@@ -1787,18 +1810,18 @@ L3 programming layer <2026-01-19>
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 2354C245AF1E6E985926B31604CD3988;23864.
+(rerunfilecheck)             Checksum: C614B03C3C3F2481387DE7F17A0DF29B;22451.
 Package logreq Info: Writing requests to 'main.run.xml'.
 \openout1 = `main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 30900 strings out of 468168
- 595349 string characters out of 5432815
- 1619341 words of memory out of 5000000
- 59120 multiletter control sequences out of 15000+600000
+ 30886 strings out of 468168
+ 595062 string characters out of 5432815
+ 1619372 words of memory out of 5000000
+ 59106 multiletter control sequences out of 15000+600000
  640321 words of font info for 188 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  88i,15n,131p,1989b,5669s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.xdv (127 pages, 3168496 bytes).
+Output written on main.xdv (129 pages, 3252440 bytes).
