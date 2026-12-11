@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.12.3)  11 DEC 2026 18:10
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.12.3)  11 DEC 2026 19:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1270,11 +1270,11 @@ Underfull \hbox (badness 1616) in paragraph at lines 12--12
 [8
 
 
-])
+] [9])
 \tf@lot=\write6
 \openout6 = `main.lot'.
 
- [9] (./main.lof
+ [10] (./main.lof
 Underfull \hbox (badness 1888) in paragraph at lines 6--6
  []|| [][]\TU/TimesNewRoman(0)/m/sc/13 Overview of Mozila: Language model head preservation, 
  []
@@ -1309,7 +1309,7 @@ Underfull \hbox (badness 1215) in paragraph at lines 16--16
  []|| [][]\TU/TimesNewRoman(0)/m/sc/13 Forgetting of LLM-based encoders trained with contrastive 
  []
 
-[10
+[11
 
 
 ]
@@ -1317,11 +1317,16 @@ Underfull \hbox (badness 1189) in paragraph at lines 22--22
  \TU/TimesNewRoman(0)/m/sc/13 types \TU/TimesNewRoman(0)/m/it/13 Attack \TU/TimesNewRoman(0)/m/sc/13 and \TU/TimesNewRoman(0)/m/it/13 Injure\TU/TimesNewRoman(0)/m/sc/13 : (a) verified pseudo-labelling; (b) 
  []
 
+
+Underfull \hbox (badness 2698) in paragraph at lines 24--24
+ []|| [][]\TU/TimesNewRoman(0)/m/sc/13 Sharpness-aware optimization on all training data and on 
+ []
+
 )
 \tf@lof=\write7
 \openout7 = `main.lof'.
 
- [11] (./chapters/introduction.tex
+ [12] (./chapters/introduction.tex
 Underfull \hbox (badness 1052) in paragraph at lines 5--7
 \TU/TimesNewRoman(0)/m/sc/13 research area in natural language processing (NLP), addresses this demand by
  []
@@ -1648,7 +1653,7 @@ Overfull \hbox (7.29893pt too wide) in paragraph at lines 630--640
  [][] 
  []
 
-[75]
+[75] [76]
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 664.
@@ -1657,7 +1662,6 @@ LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 664.
 
-[76]
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
 (Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 687.
@@ -1773,15 +1777,20 @@ Underfull \hbox (badness 1048) in paragraph at lines 794--806
 \TU/TimesNewRoman(0)/m/sc/13 from systematically incomplete supervision. To address this challenge, Midas
  []
 
-[108]) (./chapters/conclusion.tex [109]) (./publications.tex [110
+[108]) (./chapters/conclusion.tex [109] [110
 
 
-] (./publications-list.tex
+] [111]
+Underfull \hbox (badness 1478) in paragraph at lines 145--159
+\TU/TimesNewRoman(0)/m/sc/13 distillation [][P6][] and cross-vocabulary knowledge distillation [][P7][] provide
+ []
+
+[112]) (./publications.tex [113] (./publications-list.tex
 Underfull \hbox (badness 1158) in paragraph at lines 8--9
 \TU/TimesNewRoman(0)/m/it/13 wise Augmentation and Guided Sharpness-Aware Optimization\TU/TimesNewRoman(0)/m/sc/13 ”, Journal
  []
 
-)) [111
+)) [114
 
 
 ]
@@ -1789,35 +1798,35 @@ Underfull \hbox (badness 1412) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/it/13 Models Better Continual Few-Shot Relation Extractors\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint
  []
 
-[112
+[115
 
 
-] [113]
+] [116]
 Overfull \hbox (9.73369pt too wide) in paragraph at lines 33--33
 []\TU/TimesNewRoman(0)/m/sc/13 V.D. Lai (2022), “  \TU/TimesNewRoman(0)/m/it/13 Event extraction: A survey\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint arXiv:2210.03419. 
  []
 
-[114] [115] [116]
+[117] [118] [119]
 Overfull \hbox (20.4198pt too wide) in paragraph at lines 33--33
 []\TU/TimesNewRoman(0)/m/sc/13 Qwen Team (2025), “  \TU/TimesNewRoman(0)/m/it/13 Qwen3 Technical Report\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint arXiv:2505.09388. 
  []
 
-[117]
+[120]
 Underfull \hbox (badness 1558) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 “  \TU/TimesNewRoman(0)/m/it/13 SharpSeq: Empowering Continual Event Detection through Sharpness-
  []
 
-[118]
+[121]
 Underfull \hbox (badness 1803) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 “  \TU/TimesNewRoman(0)/m/it/13 Linear mode connectivity in multitask and continual learning\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv
  []
 
-[119]
+[122]
 Underfull \hbox (badness 1259) in paragraph at lines 33--33
 []\TU/TimesNewRoman(0)/m/sc/13 S. Lai, C. Ma, F. Zhu, Z. Zhao, X. Lin, G. Meng, Q. Zhang (2025),
  []
 
-[120]
+[123]
 Underfull \hbox (badness 2189) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 in Neural Information Processing Systems, Vol. 38, Main Conference,
  []
@@ -1832,21 +1841,46 @@ Underfull \hbox (badness 1466) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 (2024), “  \TU/TimesNewRoman(0)/m/it/13 Unlocking Continual Learning Abilities in Language Models\TU/TimesNewRoman(0)/m/sc/13 ”,
  []
 
-[121] [122]
+[124] [125]
 Underfull \hbox (badness 2707) in paragraph at lines 33--33
 \TU/TimesNewRoman(0)/m/sc/13 (2024), “  \TU/TimesNewRoman(0)/m/it/13 Robust multi-task learning with excess risks\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint
  []
 
-[123]
+[126]
 Underfull \hbox (badness 5302) in paragraph at lines 33--33
 []\TU/TimesNewRoman(0)/m/sc/13 Gemma Team (2025), “  \TU/TimesNewRoman(0)/m/it/13 Gemma 3 Technical Report\TU/TimesNewRoman(0)/m/sc/13 ”, arXiv preprint
  []
 
-(./chapters/appendix.tex [124]
-Appendix A.
-) [125
+(./chapters/appendix.tex [127]
 
-] (./main.aux)
+LaTeX Font Warning: Font shape `TU/Arial(0)/b/sc' undefined
+(Font)              using `TU/Arial(0)/b/n' instead on input line 10.
+
+File: figures/ch3_sam_study.pdf Graphic file (type pdf)
+<use figures/ch3_sam_study.pdf>
+[128
+
+
+]
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 89.
+
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 89.
+
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 108.
+
+
+LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/scit' undefined
+(Font)              using `TU/TimesNewRoman(0)/m/sc' instead on input line 108.
+
+[129] [130]) [131
+
+] [132] [133] [134] [135] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
@@ -1856,18 +1890,18 @@ L3 programming layer <2026-01-19>
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: D12A717DF996A2F9D0C938E20486B116;19365.
+(rerunfilecheck)             Checksum: 71B19E8C1DDB5231FA1683F34E02C8E9;299.
 Package logreq Info: Writing requests to 'main.run.xml'.
 \openout1 = `main.run.xml'.
 
  ) 
 Here is how much of TeX's memory you used:
- 30885 strings out of 468168
- 595204 string characters out of 5432815
- 1616877 words of memory out of 5000000
- 59105 multiletter control sequences out of 15000+600000
- 640313 words of font info for 187 fonts, out of 8000000 for 9000
+ 30908 strings out of 468168
+ 595881 string characters out of 5432815
+ 1673083 words of memory out of 5000000
+ 59125 multiletter control sequences out of 15000+600000
+ 640329 words of font info for 189 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
  88i,15n,131p,1989b,5669s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.xdv (138 pages, 3516088 bytes).
+Output written on main.xdv (149 pages, 3768240 bytes).

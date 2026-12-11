@@ -1,17 +1,17 @@
 # Fdb version 4
-["biber main"] 1796987008.86957 "main.bcf" "main.bbl" "main" 1796987468.19218 0
-  "main.bcf" 1796987461.38354 126553 b2cb45b714dcfbb9aa7d095db8edd79d "xelatex"
+["biber main"] 1796989461.08266 "main.bcf" "main.bbl" "main" 1796991734.03242 0
+  "main.bcf" 1796991727.53113 126553 b2cb45b714dcfbb9aa7d095db8edd79d "xelatex"
   "references.bib" 1796962337.82622 71110 839d61bd63f1f215becc7702fa799eda ""
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["xdvipdfmx"] 1796987461.51367 "main.xdv" "main.pdf" "main" 1796987468.19374 0
-  "main.xdv" 1796987461.38456 3516088 0c4b3f9837f7b4a1e855d4c3f6d71f2a "xelatex"
+["xdvipdfmx"] 1796991727.65764 "main.xdv" "main.pdf" "main" 1796991734.03422 0
+  "main.xdv" 1796991727.53263 3768240 86167622d54f2e16bd398ac9dca727d3 "xelatex"
   (generated)
   "main.pdf"
   (rewritten before read)
-["xelatex"] 1796987456.44752 "/Users/namcyan/Downloads/luan-an-latex/thesis-en/main.tex" "main.xdv" "main" 1796987468.19224 0
+["xelatex"] 1796991722.60793 "/Users/namcyan/Downloads/luan-an-latex/thesis-en/main.tex" "main.xdv" "main" 1796991734.03249 0
   "/Users/namcyan/Downloads/luan-an-latex/thesis-en/main.tex" 1796276275.31017 1465 c566de1d5491173935ed8ec8613cc5b1 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/adobe/zapfding/pzdr.tfm" 1136768653 1528 f853c4d1b4e0550255e02831fdc8496f ""
@@ -135,12 +135,12 @@
   "/usr/local/texlive/2026/texmf-var/web2c/xetex/xelatex.fmt" 1796295502 5948563 89d41638fe77f682b9cde5f5c449409b ""
   "/usr/local/texlive/2026/texmf.cnf" 1774209515 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
   "TS1TimesNewRoman(0).fd" 0 -1 0 ""
-  "chapters/appendix.tex" 1796186992 223 14005e1a1e4ea36f3de3da138ab5ff21 ""
+  "chapters/appendix.tex" 1796991711.87306 22588 9a06b1eab49d329410be5fcae9f450a6 ""
   "chapters/chapter1.tex" 1796962315.61514 61778 0f04cbfa2bdf2f30b41f043c9190796e ""
-  "chapters/chapter2.tex" 1796979839.4469 83491 f22a1dc39c05616652b6531efa22da01 ""
-  "chapters/chapter3.tex" 1796987450.94105 86631 7fc47ff5f5c09bd8124d27b19b980281 ""
-  "chapters/chapter4.tex" 1796987293.59443 73632 6fe5f77a1b8f433af8f8b333fb09955e ""
-  "chapters/conclusion.tex" 1796186990 377 bf22fee091f9cef37b3558d5d3d601f0 ""
+  "chapters/chapter2.tex" 1796989455.98517 83491 f22a1dc39c05616652b6531efa22da01 ""
+  "chapters/chapter3.tex" 1796989455.98584 86925 30eb02652fa750f09c75d67fa1085c3f ""
+  "chapters/chapter4.tex" 1796989455.98627 73774 37477584583fe1fb85b06e2b948fb4a8 ""
+  "chapters/conclusion.tex" 1796987937.93746 9690 723bee469d754c7ba9f229f3a28c53e1 ""
   "chapters/introduction.tex" 1796486618.9651 26906 e0ce5e064eb58f7392613bb62cabc73f ""
   "figures/ch1_CIE.png" 1796357596.95203 1350214 4211ce6e478690d341394bee957425db ""
   "figures/ch1_task_examples.png" 1796307075.82332 978074 dd7fa652c4a7142f79146c4ded786889 ""
@@ -156,6 +156,7 @@
   "figures/ch3_forgetting.pdf" 1796202730 27953 f1664fad1b04a7cb8df91db009a62502 ""
   "figures/ch3_nomem.pdf" 1796896007.86083 25213 990e306dab12d382cdc1021210ac7a5b ""
   "figures/ch3_overview.pdf" 1796202730 113180 c9175693ccd44cc71611519b0f3d4e5f ""
+  "figures/ch3_sam_study.pdf" 1796202730 18945 1deaa3982ea7d38dd56a281e6bebc36a ""
   "figures/ch4_overview.pdf" 1796202730 158196 8ca335fed51f39684e74c8cb4605ee53 ""
   "figures/ch4_pertask.pdf" 1796275818.9422 91786 5024a11dd4ad9768a191f4fb621b154c ""
   "figures/ch4_prompt.pdf" 1796202730 78697 6ae0deb292fe33a3e52ff471cb1f7577 ""
@@ -167,14 +168,14 @@
   "frontmatter/titlepage.tex" 1796186982 499 a8932079a7368fc9c4f192570bf2d0ac ""
   "hustthesis.cls" 1796632388.41049 11320 25c81f9223502500fc85459d88ee82f7 ""
   "info.tex" 1796203284 1281 709eb488d426ab17d767b9335d25d94d ""
-  "main.aux" 1796987461.33714 90781 fa079927ec94db4588e472c1c9e3c70f "xelatex"
-  "main.bbl" 1796987011.3245 311053 adfd30da738a744cb1324cfe1098b845 "biber main"
-  "main.lof" 1796987461.38448 4534 6f921ec4253bacec72c400e54207b440 "xelatex"
-  "main.lot" 1796987461.38445 6116 f5ab63bb824aeeed5797445fb2892cc0 "xelatex"
-  "main.out" 1796987461.38022 19365 d12a717df996a2f9d0c938e20486b116 "xelatex"
-  "main.run.xml" 1796987461.38427 2374 16d12ad5c8b14711a49930d8f27413cf "xelatex"
+  "main.aux" 1796991727.48702 97212 e01a1a66fc99280aa5f82aa40c776d8f "xelatex"
+  "main.bbl" 1796989463.58226 311053 adfd30da738a744cb1324cfe1098b845 "biber main"
+  "main.lof" 1796991727.53251 4705 a16a8c0cd5c4851673f2157c6d893948 "xelatex"
+  "main.lot" 1796991727.53248 7867 a6bff0016f159216af3c7eb54f8e040b "xelatex"
+  "main.out" 1796991727.52753 299 71b19e8c1ddb5231fa1683f34e02c8e9 "xelatex"
+  "main.run.xml" 1796991727.53219 2374 16d12ad5c8b14711a49930d8f27413cf "xelatex"
   "main.tex" 1796276275.31017 1465 c566de1d5491173935ed8ec8613cc5b1 ""
-  "main.toc" 1796987461.38443 16368 d76b36856d880324ef7a5a0e551f6802 "xelatex"
+  "main.toc" 1796991727.53244 17186 694781b3c117d240efbd970302dc1a0b "xelatex"
   "publications-list.tex" 1796277273.1961 2381 103a0484676466383cb881eeba268688 ""
   "publications.tex" 1796187090 157 bc8e000b89fad808e2b75dc15bda80e1 ""
   (generated)

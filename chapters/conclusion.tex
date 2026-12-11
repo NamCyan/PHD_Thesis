@@ -1,6 +1,185 @@
-\frontchapter{Conclusions and Recommendations}
+\frontchapter{Conclusions and Future Work}
+\label{ch:conclusion}
 
-Concise summary of the new results of the dissertation, theoretical and/or experimental. Do not list what was done and do not add commentary; state the new scientific contributions explicitly.
+This dissertation has investigated continual learning methods for
+information extraction, with the objective of enabling extraction
+models to acquire new knowledge while preserving previously learned
+capabilities. Although continual learning has received considerable
+attention in machine learning, information extraction introduces
+specific challenges arising from evolving semantic label spaces,
+limited historical supervision, and the structural dependencies
+underlying extracted information. To address these challenges,
+the dissertation has focused on three research problems:
+the effective optimization of competing learning objectives and
+the preservation of pretrained knowledge in continual information
+extraction; discriminative representation learning and knowledge
+retention under few-shot supervision; and the extension of continual
+learning to end-to-end information extraction with large language
+models.
 
-\section*{Recommendations for further research}
-Suggestions for further work to complete the topic or continue the research direction.
+\section*{A. Research achievements}
+
+To address the aforementioned research problems, this dissertation
+has made three principal contributions:
+
+\begin{itemize}
+
+  \item \textbf{A unified multi-objective learning framework for
+  continual information extraction.}
+  The dissertation has proposed \textsc{Mozila}, a framework that
+  integrates Language Modeling Head Preservation and Sharpness-Aware
+  Multi-Objective Optimization to improve the balance between
+  knowledge acquisition and retention. Rather than treating
+  continual learning as the optimization of a single aggregated
+  objective, the proposed approach explicitly considers the
+  interactions among competing learning objectives and the
+  robustness of their optimization. Furthermore, the framework
+  exploits linguistic knowledge encoded in the pretrained language
+  modeling head and enriches historical supervision through
+  synthetic representations. The experimental results demonstrate
+  the effectiveness of these mechanisms in mitigating catastrophic
+  forgetting and improving continual event detection performance.
+  This contribution is presented in Chapter~\ref{ch:two} and
+  reported in \pubref{mozila}.
+
+  \item \textbf{Discriminative representation learning and adaptive
+  optimization under few-shot supervision.}
+  The dissertation has investigated the challenges of learning
+  and maintaining discriminative representations when only a few
+  training instances are available for each newly introduced
+  semantic label. To address these challenges, \textsc{Sirus}
+  exploits semantic relationships among relation descriptions
+  to guide contrastive learning, with particular emphasis on
+  distinguishing semantically similar relations. Complementarily,
+  \textsc{Pragas} enriches the available supervision through
+  pairwise augmentation and introduces a guided sharpness-aware
+  optimization mechanism that adapts to changes in relational
+  representation geometry. Together, these approaches improve
+  the effectiveness of few-shot continual relation extraction
+  across different encoder architectures. Their broader
+  applicability is further demonstrated through the integration
+  of \textsc{Pragas} into existing continual learning frameworks
+  and its extension to continual event detection.
+  These contributions are presented in Chapter~\ref{ch:three}
+  and reported in \pubref{sirus} and \pubref{pragas}.
+
+  \item \textbf{A knowledge-preserving framework for end-to-end
+  continual information extraction.}
+  The dissertation has extended continual information extraction
+  beyond candidate-based classification by formulating continual
+  generative information extraction with LLMs. Within this
+  formulation, we have identified label stripping as an additional
+  source of catastrophic forgetting arising from systematically
+  incomplete training supervision. To address this problem,
+  \textsc{Midas} integrates verified pseudo-labeling, omission-aware
+  on-policy self-distillation, and structure-preserving distillation.
+  These mechanisms recover missing historical supervision,
+  mitigate the omission of previously learned information, and
+  preserve the semantic and structural dependencies underlying
+  extraction records. Extensive experiments on continual event
+  and relation extraction demonstrate the effectiveness of the
+  proposed framework across different language models and memory
+  configurations. This contribution is presented in
+  Chapter~\ref{ch:four} and reported in \pubref{midas}.
+
+\end{itemize}
+
+The proposed approaches have been extensively evaluated on
+established event detection, event extraction, and relation
+extraction benchmarks under different continual learning
+scenarios. Collectively, the findings of this dissertation
+highlight three complementary aspects of effective continual
+information extraction: the optimization of competing learning
+objectives, the acquisition and preservation of discriminative
+representations, and the construction of reliable supervision
+for knowledge retention. By investigating these aspects across
+both discriminative and generative paradigms, the dissertation
+contributes to a more comprehensive understanding of catastrophic
+forgetting and provides methodological foundations for developing
+information extraction systems capable of adapting to evolving
+semantic requirements.
+
+\section*{B. Future research directions}
+
+Despite the encouraging results achieved in this dissertation,
+several research problems remain open. Future work will focus
+on the following directions:
+
+\begin{itemize}
+
+  \item \textbf{Adaptive mechanisms for balancing knowledge
+  acquisition and retention.}
+  The proposed frameworks introduce different mechanisms for
+  balancing the acquisition of new knowledge and the preservation
+  of previously learned information. However, several aspects of
+  this balance remain dependent on predefined hyperparameters,
+  including the relative contributions of learning objectives,
+  knowledge distillation strengths, and perturbation scales.
+  Since the characteristics of incoming tasks may vary considerably
+  throughout the learning process, fixed configurations may not
+  remain appropriate across all stages. An important research
+  direction is to develop adaptive learning mechanisms that
+  dynamically regulate the stability--plasticity trade-off
+  according to the characteristics of incoming data, the reliability
+  of historical supervision, and the evolution of model
+  representations.
+
+  \item \textbf{Continual information extraction with limited
+  or inaccessible historical data.}
+  Although the dissertation has investigated continual learning
+  under restricted memory budgets, preserving knowledge without
+  access to historical training data remains a challenging problem.
+  In particular, the effectiveness of supervision recovery in
+  generative information extraction depends on the knowledge
+  retained by previously trained models, making it susceptible
+  to error accumulation over long task sequences.
+  Future research will investigate more reliable mechanisms for
+  reconstructing historical supervision, potentially through
+  uncertainty estimation, synthetic data generation, and the
+  exploitation of external semantic knowledge. These mechanisms
+  could further reduce the dependence on replay memory and
+  improve the applicability of continual learning in scenarios
+  where historical data cannot be retained.
+
+  \item \textbf{Efficient continual learning for large language
+  models.}
+  The computational requirements of multi-objective optimization,
+  sharpness-aware optimization, and on-policy knowledge distillation
+  remain important considerations, particularly when adapting
+  large-scale pretrained models. Future research will investigate
+  more computationally efficient alternatives that preserve the
+  benefits of these learning mechanisms while reducing training
+  overhead. Another promising direction is to extend knowledge
+  preservation beyond successive versions of the same model,
+  enabling knowledge transfer between heterogeneous language
+  models. Our complementary investigations of structure-aware
+  distillation \pubref{eventkd} and cross-vocabulary knowledge
+  distillation \pubref{discord} provide potential foundations
+  for this direction.
+
+  \item \textbf{Continual information extraction in more realistic
+  and diverse environments.}
+  The dissertation has primarily considered class-incremental
+  learning scenarios in which new semantic labels are introduced
+  sequentially through predefined tasks. In practical environments,
+  however, information extraction systems may encounter changes
+  not only in semantic label spaces but also in data distributions,
+  domains, languages, and extraction schemas. Furthermore,
+  previously learned schemas may be refined or reorganized rather
+  than simply expanded with additional labels. Extending the
+  proposed methods to such evolving environments, potentially
+  without explicit task boundaries, represents an important
+  direction for future research. This extension would bring
+  continual information extraction closer to practical systems
+  that must continuously acquire, revise, and preserve structured
+  knowledge from evolving sources of information.
+
+\end{itemize}
+
+Overall, the research presented in this dissertation provides
+a foundation for developing adaptive information extraction
+systems that can learn continuously under evolving supervision
+and semantic requirements. Further advances in reliable
+supervision, adaptive optimization, and efficient knowledge
+preservation are expected to contribute toward more robust,
+scalable, and sustainable information extraction systems.

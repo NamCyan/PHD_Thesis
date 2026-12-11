@@ -27,12 +27,21 @@
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {4.1}{\ignorespaces Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold}}{100}{table.caption.143}%
 \contentsline {table}{\numberline {4.2}{\ignorespaces Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B}}{102}{table.caption.146}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Identification F1 (\%) after the last task. The best competitor may differ from column to column}}{102}{table.caption.148}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Identification F1 (\%) after the last task. The best competitor may differ from column to column}}{103}{table.caption.148}%
 \contentsline {table}{\numberline {4.4}{\ignorespaces Average forgetting $\mathrm {FGT}$ (lower is better) of event classification, next to $\mathrm {Last}$, for \textsc {Midas}, the method with the lowest $\mathrm {FGT}$ on each corpus, and IncLoRA}}{103}{table.caption.150}%
 \contentsline {table}{\numberline {4.5}{\ignorespaces Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks}}{104}{table.caption.152}%
 \contentsline {table}{\numberline {4.6}{\ignorespaces Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records}}{105}{table.caption.154}%
 \contentsline {table}{\numberline {4.7}{\ignorespaces Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label}}{105}{table.caption.156}%
 \contentsline {table}{\numberline {4.8}{\ignorespaces \textsc {Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task}}{106}{table.caption.158}%
 \contentsline {table}{\numberline {4.9}{\ignorespaces Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm {FGT}$) and argument classification F1 after the last task}}{106}{table.caption.160}%
-\addvspace {10\p@ }
+\contentsline {table}{\numberline {A.1}{\ignorespaces Average accuracy (\%) of CPL with and without conventional SAM applied to all training data}}{128}{table.caption.174}%
+\contentsline {table}{\numberline {A.2}{\ignorespaces Paired tests of the gains in average accuracy over matched seeds ($\mitDelta $ in points; $d_z$ is Cohen's effect size)}}{129}{table.caption.176}%
+\contentsline {table}{\numberline {A.3}{\ignorespaces Final accuracy (\%) of \textsc {Sirus} on TACRED with BERT for different loss weights ($\mitlambda _1=1$)}}{129}{table.caption.177}%
+\contentsline {table}{\numberline {A.4}{\ignorespaces F1 (\%) after each task and averaged over tasks of SharpSeq + \textsc {Pragas} with different sharpness-aware optimizers. Standard deviations omitted}}{130}{table.caption.178}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Average forgetting $\mathrm {FGT}$ (lower is better) of event and relation classification}}{131}{table.caption.179}%
+\contentsline {table}{\numberline {B.2}{\ignorespaces Trigger identification F1 (\%) after the last task (Last) and averaged over tasks (Avg)}}{132}{table.caption.180}%
+\contentsline {table}{\numberline {B.3}{\ignorespaces Argument identification F1 (\%) on the event benchmarks with arguments, and entity identification F1 (\%) on the relation benchmarks}}{132}{table.caption.181}%
+\contentsline {table}{\numberline {B.4}{\ignorespaces Argument classification F1 (\%) after the last task (Last) and averaged over tasks (Avg)}}{133}{table.caption.182}%
+\contentsline {table}{\numberline {B.5}{\ignorespaces Event classification F1 (\%) after each task}}{134}{table.caption.183}%
+\contentsline {table}{\numberline {B.6}{\ignorespaces Relation classification F1 (\%) after each task}}{135}{table.caption.184}%
 \contentsfinish 

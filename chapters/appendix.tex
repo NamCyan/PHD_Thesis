@@ -1,5 +1,393 @@
-%% Appendices are optional and must not be longer than the main part. Avoid source code.
-%% Figures/tables here are numbered A.1, B.1, ...
-\chapter{Title of Appendix A}\label{app:a}
+\frontchapter{Appendix}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{-1}}
 
-Supplementary data, forms, photographs.
+% Heading of an appendix part: "Appendix A. Title", numbered but kept out of the table of contents
+\newcommand\appendixpart[1]{%
+  \par\addvspace{18pt}\refstepcounter{chapter}%
+  {\noindent\raggedright\sffamily\bfseries\fontsize{15}{19}\selectfont\appendixname~\thechapter.\ #1\par}\nobreak\vspace{10pt}\nobreak}
+
+%% ==========================================================================================
+\appendixpart{Additional analyses of \textsc{Sirus} and \textsc{Pragas}}\label{app:c3}
+
+This appendix complements the experimental analyses presented in Chapter~\ref{ch:three}.
+
+\section{Sharpness-aware optimization under limited supervision}\label{app:c3-sam}
+
+We first evaluate conventional SAM on both current-task and replay data using the following objective:
+\begin{equation}\label{eq:app-samfull}
+  \min_\theta
+  \max_{\|\boldsymbol{\epsilon}\|_2\leq\rho}
+  \mathcal{L}
+  \bigl(\mathcal{D}_t\cup\mathcal{M}_{<t};
+  \theta+\boldsymbol{\epsilon}\bigr).
+\end{equation}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Average accuracy (\%) of CPL with and without conventional SAM applied to all training data}\label{tab:app-samnaive}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Encoder & CPL & + SAM & CPL & + SAM\\
+    \midrule
+    BERT & 75.53 & 75.71 & 66.60 & 66.68\\
+    LLM2Vec (Mistral) & 82.51 & 81.99 & 75.32 & 76.31\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:app-samnaive}, conventional SAM provides limited and inconsistent improvements across datasets and encoder architectures.
+
+Following the selective optimization strategy introduced in Chapter~\ref{ch:two}, we restrict sharpness-aware optimization to current-task data:
+\begin{equation}\label{eq:app-samcur}
+  \min_\theta
+  \Bigl(
+  \mathcal{L}(\mathcal{M}_{<t};\theta)
+  +
+  \max_{\|\boldsymbol{\epsilon}\|_2\leq\rho}
+  \mathcal{L}(\mathcal{D}_t;\theta+\boldsymbol{\epsilon})
+  \Bigr).
+\end{equation}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/ch3_sam_study.pdf}
+  \caption{Sharpness-aware optimization on all training data and on current-task data only (source: \pubref{pragas})}\label{fig:app-samstudy}
+\end{figure}
+
+The results in Figure~\ref{fig:app-samstudy} support selective sharpness-aware optimization under limited supervision, motivating the design of GuidedSAM in Section~\ref{sec:c3-guided}.
+
+\section{Statistical significance}\label{app:c3-sig}
+
+Table~\ref{tab:app-sig} reports paired $t$-tests, Wilcoxon signed-rank tests, and Cohen's paired effect sizes for the improvements obtained with \textsc{Pragas}. All six comparisons are significant under the paired $t$-test at the unadjusted $5\%$ level, with four remaining significant after Bonferroni correction. Five comparisons are significant under the unadjusted Wilcoxon test, but none remains significant after correction. The results should be interpreted with caution given the limited number of paired observations.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Paired tests of the gains in average accuracy over matched seeds ($\Delta$ in points; $d_z$ is Cohen's effect size)}\label{tab:app-sig}
+  \small
+  \begin{tabular}{l r l l r}
+    \toprule
+    Comparison & $\Delta$ & Paired $t$-test & Wilcoxon & $d_z$\\
+    \midrule
+    FewRel: CPL + \textsc{Pragas} vs CPL & $+3.23$ & $p=8.2\cdot10^{-5}$ & $p=0.031$ & 4.76\\
+    FewRel: CPL + \textsc{Pragas} vs \textsc{Sirus} & $+1.08$ & $p=0.0069$ & $p=0.063$ & 1.80\\
+    FewRel: \textsc{Sirus} + \textsc{Pragas} vs \textsc{Sirus} & $+2.25$ & $p=1.3\cdot10^{-4}$ & $p=0.031$ & 4.33\\
+    TACRED: CPL + \textsc{Pragas} vs CPL & $+8.38$ & $p=1.2\cdot10^{-4}$ & $p=0.031$ & 4.38\\
+    TACRED: CPL + \textsc{Pragas} vs \textsc{Sirus} & $+3.14$ & $p=0.0188$ & $p=0.031$ & 1.40\\
+    TACRED: \textsc{Sirus} + \textsc{Pragas} vs \textsc{Sirus} & $+5.71$ & $p=0.010$ & $p=0.031$ & 1.63\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Sensitivity to loss weights}\label{app:c3-sirus-sens}
+
+Table~\ref{tab:app-sirus-sens} presents the sensitivity of \textsc{Sirus} to $\lambda_2$ and $\lambda_3$ on TACRED, with $\lambda_1$ fixed at $1$. The results indicate that $\lambda_2=2$ consistently achieves the highest accuracy across the considered values of $\lambda_3$.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Final accuracy (\%) of \textsc{Sirus} on TACRED with BERT for different loss weights ($\lambda_1=1$)}\label{tab:app-sirus-sens}
+  \begin{tabular}{l cccc}
+    \toprule
+    & $\lambda_2=0.5$ & $\lambda_2=1$ & $\lambda_2=1.5$ & $\lambda_2=2$\\
+    \midrule
+    $\lambda_3=0.25$ & 57.16 & 59.37 & 59.57 & \textbf{60.68}\\
+    $\lambda_3=0.5$ & 58.35 & 59.29 & 60.28 & 60.58\\
+    $\lambda_3=0.75$ & 58.94 & 58.84 & 59.94 & 60.44\\
+    $\lambda_3=1$ & 59.23 & 60.06 & 59.55 & 60.54\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Sharpness-aware optimization for continual event detection}\label{app:c3-ced-sam}
+
+Table~\ref{tab:app-ced-sam} compares sharpness-aware optimizers within SharpSeq + \textsc{Pragas} on continual event detection. GuidedSAM achieves the highest final and average F1 on both MAVEN and ACE, further supporting its applicability beyond relation extraction.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{F1 (\%) after each task and averaged over tasks of SharpSeq + \textsc{Pragas} with different sharpness-aware optimizers. Standard deviations omitted}\label{tab:app-ced-sam}
+  \small
+  \begin{tabular}{l ccccc c}
+    \toprule
+    Optimizer & $\mathcal{T}_1$ & $\mathcal{T}_2$ & $\mathcal{T}_3$ & $\mathcal{T}_4$ & $\mathcal{T}_5$ & Avg\\
+    \midrule
+    \multicolumn{7}{l}{\textit{MAVEN}}\\
+    SAM & 62.09 & 62.21 & 62.76 & 59.30 & 57.85 & 60.84\\
+    ASAM & 62.02 & 62.33 & 62.17 & 59.77 & 58.60 & 60.98\\
+    ESAM & \textbf{63.24} & \textbf{63.25} & 62.99 & 59.25 & 57.38 & 61.22\\
+    GCSAM & 62.16 & 62.06 & 62.52 & 59.67 & 57.67 & 60.82\\
+    FriendlySAM & 62.18 & 62.31 & 62.56 & 59.40 & 57.81 & 60.85\\
+    LookbehindASAM & 61.61 & 62.52 & 62.86 & 60.16 & 58.71 & 61.17\\
+    GuidedSAM & 60.23 & 61.99 & \textbf{63.28} & \textbf{61.91} & \textbf{61.17} & \textbf{61.72}\\
+    \midrule
+    \multicolumn{7}{l}{\textit{ACE}}\\
+    SAM & 51.40 & 59.03 & 64.21 & 61.10 & 61.55 & 59.46\\
+    ASAM & 48.94 & 58.50 & 63.73 & 60.96 & 60.92 & 58.61\\
+    ESAM & 51.55 & 59.54 & 64.12 & 61.40 & 62.18 & 59.76\\
+    GCSAM & 54.08 & 60.06 & 64.15 & 62.58 & 62.58 & 60.69\\
+    FriendlySAM & 51.31 & 58.76 & 64.91 & 61.55 & 62.32 & 59.77\\
+    LookbehindASAM & 56.41 & \textbf{60.18} & 64.83 & 62.32 & 62.32 & 61.21\\
+    GuidedSAM & \textbf{57.20} & 59.91 & \textbf{64.99} & \textbf{63.17} & \textbf{63.57} & \textbf{61.77}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+%% ==========================================================================================
+\clearpage
+\appendixpart{Additional experimental results of \textsc{Midas}}\label{app:midas}
+
+This appendix provides supplementary experimental results for Chapter~\ref{ch:four}. All results are averaged over five task orders, with the best values highlighted in bold.
+
+\section{Forgetting}\label{app:midas-fgt}
+
+Table~\ref{tab:app-fgt} presents the average forgetting of all compared methods across event and relation extraction benchmarks, complementing Table~\ref{tab:c4-fgt}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Average forgetting $\mathrm{FGT}$ (lower is better) of event and relation classification}\label{tab:app-fgt}
+  \small
+  \begin{tabular}{l cccc cc}
+    \toprule
+    & \multicolumn{4}{c}{Events} & \multicolumn{2}{c}{Relations}\\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-7}
+    Method & MAVEN & RAMS & ACE & GENEVA & TACRED & FewRel\\
+    \midrule
+    IncLoRA & 56.05 & 26.07 & 20.10 & 22.09 & 10.80 & 6.08\\
+    O-LoRA & 53.93 & 25.23 & 19.74 & 20.37 & 10.15 & 6.73\\
+    TreeLoRA & 55.15 & 25.72 & 18.97 & 21.09 & \textbf{9.76} & 6.44\\
+    InfLoRA & 47.45 & 25.04 & 21.68 & 18.01 & 12.18 & 6.92\\
+    EPI & 38.02 & 16.93 & \textbf{11.42} & 9.63 & 12.71 & 11.08\\
+    MIGU & 55.82 & 27.77 & 23.83 & 25.12 & 16.58 & 14.20\\
+    GainLoRA (O-LoRA) & 52.96 & 25.51 & 19.63 & 18.20 & 11.32 & 7.17\\
+    GainLoRA (InfLoRA) & 41.48 & 23.97 & 19.48 & 13.65 & 10.12 & \textbf{5.35}\\
+    \midrule
+    FKL & 53.74 & 12.59 & 20.20 & 6.47 & 12.43 & 7.68\\
+    SFKL & 54.82 & 13.99 & 18.78 & 7.49 & 16.03 & 7.80\\
+    SRKL & 54.28 & 15.79 & 19.87 & \textbf{5.49} & 15.19 & 8.54\\
+    CSD & 53.18 & \textbf{11.54} & 18.47 & 6.16 & 15.48 & 9.11\\
+    DistiLLM & 57.14 & 14.87 & 21.47 & 6.17 & 14.37 & 8.21\\
+    AMiD & 55.52 & 18.16 & 20.51 & 11.42 & 12.70 & 6.96\\
+    \midrule
+    \textsc{Midas} & \textbf{31.39} & 20.69 & 12.92 & 6.80 & 10.91 & 9.19\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Identification}\label{app:midas-ident}
+
+Tables~\ref{tab:app-trigid} and~\ref{tab:app-argent} report the complete identification results for event triggers, arguments, and entities.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Trigger identification F1 (\%) after the last task (Last) and averaged over tasks (Avg)}\label{tab:app-trigid}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{l cc cc cc cc}
+    \toprule
+    & \multicolumn{2}{c}{MAVEN} & \multicolumn{2}{c}{RAMS} & \multicolumn{2}{c}{ACE} & \multicolumn{2}{c}{GENEVA}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+    Method & Last & Avg & Last & Avg & Last & Avg & Last & Avg\\
+    \midrule
+    IncLoRA & 31.50 & 47.57 & 75.81 & 77.09 & 60.22 & 66.86 & 46.67 & 55.08\\
+    O-LoRA & 32.15 & 48.05 & 75.83 & 76.74 & 60.44 & 66.99 & 46.14 & 54.44\\
+    TreeLoRA & 31.72 & 47.82 & 75.98 & 77.08 & 61.23 & 67.38 & 46.38 & 54.75\\
+    InfLoRA & 36.43 & 50.14 & 72.47 & 73.65 & 61.05 & 68.40 & 45.07 & 54.03\\
+    EPI & 40.32 & 51.68 & 67.58 & 71.20 & 58.92 & 65.89 & 44.15 & 52.45\\
+    MIGU & 32.63 & 48.99 & 77.70 & 78.43 & 55.73 & 64.31 & 47.92 & 54.73\\
+    GainLoRA (O-LoRA) & 32.77 & 47.75 & 74.05 & 75.32 & 57.39 & 63.07 & 43.64 & 50.02\\
+    GainLoRA (InfLoRA) & 40.01 & 50.00 & 71.16 & 72.18 & 58.80 & 64.42 & 41.33 & 46.32\\
+    \midrule
+    FKL & 33.00 & 47.68 & 71.73 & 73.50 & 60.20 & 66.57 & 44.99 & 52.56\\
+    SFKL & 31.80 & 47.25 & 74.60 & 75.52 & 60.87 & 65.97 & 45.07 & 52.93\\
+    SRKL & 32.80 & 47.22 & 74.72 & 75.52 & 60.53 & 66.30 & 45.06 & 51.99\\
+    CSD & 32.88 & 47.79 & 71.25 & 72.91 & 61.04 & 66.77 & 44.00 & 52.00\\
+    DistiLLM & 32.49 & 47.13 & 74.54 & 75.31 & 59.43 & 65.75 & 45.54 & 52.51\\
+    AMiD & 32.41 & 47.20 & 75.96 & 76.43 & 61.15 & 66.20 & 46.18 & 53.83\\
+    \midrule
+    \textsc{Midas} & \textbf{59.13} & \textbf{63.51} & \textbf{81.15} & \textbf{81.89} & \textbf{66.29} & \textbf{69.74} & \textbf{49.20} & \textbf{55.96}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Argument identification F1 (\%) on the event benchmarks with arguments, and entity identification F1 (\%) on the relation benchmarks}\label{tab:app-argent}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{l cc cc cc cc}
+    \toprule
+    & \multicolumn{4}{c}{Argument identification} & \multicolumn{4}{c}{Entity identification}\\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+    & \multicolumn{2}{c}{ACE} & \multicolumn{2}{c}{GENEVA} & \multicolumn{2}{c}{TACRED} & \multicolumn{2}{c}{FewRel}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+    Method & Last & Avg & Last & Avg & Last & Avg & Last & Avg\\
+    \midrule
+    IncLoRA & 35.55 & 38.67 & 31.19 & 35.35 & 70.80 & 68.69 & 71.82 & 84.86\\
+    O-LoRA & 35.20 & 38.39 & 31.19 & 34.78 & 69.91 & 68.09 & 70.35 & 84.35\\
+    TreeLoRA & 35.27 & 38.50 & 31.12 & 35.01 & 70.69 & 68.56 & 69.41 & 84.52\\
+    InfLoRA & 33.47 & 39.41 & 29.79 & 34.64 & 70.38 & 68.34 & 70.48 & 83.22\\
+    EPI & 36.46 & 39.56 & 28.45 & 33.01 & 64.90 & 65.09 & 63.24 & 77.85\\
+    MIGU & 28.81 & 34.80 & 31.01 & 34.28 & 68.96 & 66.81 & 46.63 & 63.65\\
+    GainLoRA (O-LoRA) & 32.67 & 33.49 & 28.04 & 29.91 & 62.09 & 60.14 & 68.05 & 79.62\\
+    GainLoRA (InfLoRA) & 30.45 & 32.42 & 24.95 & 25.73 & 61.38 & 60.50 & 67.17 & 72.95\\
+    \midrule
+    FKL & 34.15 & 38.25 & 28.64 & 32.42 & 69.40 & 66.77 & 71.52 & 84.12\\
+    SFKL & 35.55 & 38.12 & 29.44 & 32.84 & 69.83 & 67.56 & 71.35 & 83.82\\
+    SRKL & 35.55 & 38.34 & 29.01 & 32.07 & 69.18 & 67.22 & 71.12 & 83.15\\
+    CSD & 34.99 & 38.36 & 28.41 & 32.40 & 70.05 & 66.10 & 71.25 & 85.05\\
+    DistiLLM & 33.21 & 37.82 & 29.44 & 32.41 & 69.44 & 67.40 & 71.08 & 83.12\\
+    AMiD & 34.73 & 37.98 & 30.54 & 33.87 & 69.25 & 67.55 & 70.85 & 82.78\\
+    \midrule
+    \textsc{Midas} & \textbf{39.32} & \textbf{41.03} & \textbf{33.70} & \textbf{39.95} & \textbf{71.55} & \textbf{69.15} & \textbf{72.50} & \textbf{86.16}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Argument classification}\label{app:midas-arg}
+
+Table~\ref{tab:app-argcls} presents the complete argument classification results on ACE and GENEVA.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Argument classification F1 (\%) after the last task (Last) and averaged over tasks (Avg)}\label{tab:app-argcls}
+  \small
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{ACE} & \multicolumn{2}{c}{GENEVA}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Method & Last & Avg & Last & Avg\\
+    \midrule
+    IncLoRA & 29.21 & 33.38 & 26.54 & 31.50\\
+    O-LoRA & 28.68 & 33.05 & 26.32 & 30.70\\
+    TreeLoRA & 29.23 & 33.26 & 26.22 & 31.00\\
+    InfLoRA & 26.92 & 34.55 & 25.04 & 30.40\\
+    EPI & 28.66 & 33.30 & 22.19 & 28.05\\
+    MIGU & 23.09 & 29.94 & 26.87 & 30.80\\
+    GainLoRA (O-LoRA) & 24.55 & 26.87 & 22.24 & 25.00\\
+    GainLoRA (InfLoRA) & 21.89 & 25.79 & 19.44 & 20.03\\
+    \midrule
+    FKL & 28.30 & 33.35 & 24.04 & 28.26\\
+    SFKL & 29.35 & 33.12 & 25.38 & 28.87\\
+    SRKL & 29.41 & 33.33 & 24.76 & 27.89\\
+    CSD & 29.63 & 33.97 & 23.70 & 28.17\\
+    DistiLLM & 27.19 & 32.78 & 25.12 & 28.28\\
+    AMiD & 28.08 & 32.75 & 26.75 & 30.05\\
+    \midrule
+    \textsc{Midas} & \textbf{33.98} & \textbf{36.21} & \textbf{29.79} & \textbf{36.38}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Task-wise performance}\label{app:midas-pertask}
+
+Tables~\ref{tab:app-pertask-cee} and~\ref{tab:app-pertask-cre} report classification F1 on the cumulative test set after each task for continual event and relation extraction, respectively.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Event classification F1 (\%) after each task}\label{tab:app-pertask-cee}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{l ccccc ccccc}
+    \toprule
+    & \multicolumn{5}{c}{MAVEN} & \multicolumn{5}{c}{RAMS}\\
+    \cmidrule(lr){2-6}\cmidrule(lr){7-11}
+    Method & $\mathcal{T}_1$ & $\mathcal{T}_2$ & $\mathcal{T}_3$ & $\mathcal{T}_4$ & $\mathcal{T}_5$ & $\mathcal{T}_1$ & $\mathcal{T}_2$ & $\mathcal{T}_3$ & $\mathcal{T}_4$ & $\mathcal{T}_5$\\
+    \midrule
+    IncLoRA & 71.28 & 44.32 & 33.37 & 28.24 & 23.75 & 64.81 & 51.25 & 42.60 & 34.56 & 29.80\\
+    O-LoRA & 71.20 & 44.14 & 33.30 & 28.47 & 23.89 & 65.11 & 50.04 & 42.07 & 34.49 & 29.93\\
+    TreeLoRA & 71.23 & 44.42 & 33.26 & 28.40 & 23.70 & 64.53 & 50.68 & 42.17 & 34.48 & 29.99\\
+    InfLoRA & 69.70 & 46.39 & 33.97 & 29.10 & 25.35 & 63.51 & 48.32 & 39.85 & 33.17 & 28.55\\
+    EPI & 70.41 & 46.96 & 37.17 & 32.62 & 28.70 & 62.77 & 43.87 & 35.57 & 28.61 & 24.74\\
+    MIGU & \textbf{72.86} & 45.42 & 34.26 & 28.94 & 24.56 & 64.45 & \textbf{54.25} & 44.27 & 34.27 & 30.43\\
+    GainLoRA (O-LoRA) & 69.80 & 42.96 & 33.27 & 27.62 & 24.15 & 63.79 & 47.31 & 40.06 & 31.92 & 29.16\\
+    GainLoRA (InfLoRA) & 67.09 & 41.10 & 33.22 & 27.91 & 25.83 & 58.47 & 44.17 & 37.06 & 29.70 & 26.79\\
+    \midrule
+    FKL & 68.53 & 44.69 & 33.04 & 28.31 & 24.71 & 64.73 & 45.22 & 37.48 & 31.17 & 27.53\\
+    SFKL & 68.53 & 43.76 & 33.27 & 27.96 & 23.69 & 64.73 & 51.29 & 41.84 & 32.81 & 29.97\\
+    SRKL & 68.53 & 44.65 & 32.30 & 27.93 & 24.32 & 64.73 & 50.16 & 41.34 & 33.12 & 28.63\\
+    CSD & 68.53 & 44.72 & 34.52 & 29.25 & 24.50 & 64.73 & 44.33 & 36.14 & 29.89 & 26.43\\
+    DistiLLM & 68.53 & 44.21 & 32.62 & 27.92 & 24.09 & 64.73 & 48.68 & 40.88 & 32.48 & 29.62\\
+    AMiD & 68.53 & 44.89 & 32.28 & 27.61 & 24.19 & 64.73 & 50.66 & 43.10 & 34.32 & 30.56\\
+    \midrule
+    \textsc{Midas} & 69.67 & \textbf{56.32} & \textbf{51.19} & \textbf{47.45} & \textbf{44.60} & \textbf{71.19} & 53.89 & \textbf{46.06} & \textbf{35.80} & \textbf{33.39}\\
+    \midrule
+    & \multicolumn{5}{c}{ACE} & \multicolumn{5}{c}{GENEVA}\\
+    \cmidrule(lr){2-6} \cmidrule(lr){7-11}
+    Method & $\mathcal{T}_1$ & $\mathcal{T}_2$ & $\mathcal{T}_3$ & $\mathcal{T}_4$ & $\mathcal{T}_5$ & $\mathcal{T}_1$ & $\mathcal{T}_2$ & $\mathcal{T}_3$ & $\mathcal{T}_4$ & $\mathcal{T}_5$\\
+    \midrule
+    IncLoRA & 74.64 & 64.69 & 59.76 & 52.03 & 51.95 & 65.15 & 54.56 & 49.82 & 46.71 & 41.71\\
+    O-LoRA & 73.60 & 65.15 & 60.32 & 52.16 & 51.68 & 65.64 & 52.73 & 48.54 & 44.81 & 40.88\\
+    TreeLoRA & 74.44 & 66.59 & 59.71 & 51.35 & 53.22 & 65.23 & 54.25 & 49.15 & 45.17 & 41.03\\
+    InfLoRA & \textbf{75.42} & \textbf{70.63} & 64.16 & 52.17 & 51.61 & 64.68 & 52.91 & 47.21 & 44.44 & 39.78\\
+    EPI & 73.35 & 62.59 & 55.36 & 52.03 & 48.69 & 65.05 & 49.20 & 43.59 & 40.37 & 36.16\\
+    MIGU & 75.36 & 62.48 & 58.57 & 46.69 & 47.04 & 64.60 & 54.81 & 51.75 & 48.20 & 42.90\\
+    GainLoRA (O-LoRA) & 67.51 & 55.15 & 53.16 & 43.40 & 45.41 & 56.38 & 43.40 & 42.55 & 41.26 & 36.34\\
+    GainLoRA (InfLoRA) & 67.90 & 63.31 & 51.73 & 41.44 & 44.41 & 54.49 & 33.65 & 29.52 & 37.88 & 33.82\\
+    \midrule
+    FKL & 71.16 & 67.09 & 61.43 & 52.52 & 52.53 & 61.54 & 50.65 & 45.74 & 42.05 & 39.29\\
+    SFKL & 71.16 & 64.65 & 60.44 & 51.81 & 52.82 & 61.54 & 51.50 & 46.50 & 43.44 & 40.63\\
+    SRKL & 71.16 & 64.12 & 61.70 & 53.02 & 52.56 & 61.54 & 48.26 & 43.95 & 42.47 & 39.89\\
+    CSD & 71.16 & 67.93 & 61.87 & 55.19 & 54.19 & 61.54 & 50.13 & 44.53 & 41.28 & 38.02\\
+    DistiLLM & 71.16 & 63.47 & 60.91 & 52.67 & 51.13 & 61.54 & 49.48 & 45.56 & 42.79 & 40.47\\
+    AMiD & 71.16 & 64.50 & 59.87 & 51.87 & 51.94 & 61.54 & 52.11 & 48.52 & 45.56 & 42.29\\
+    \midrule
+    \textsc{Midas} & 72.67 & 67.15 & \textbf{64.38} & \textbf{59.15} & \textbf{60.15} & \textbf{72.05} & \textbf{59.44} & \textbf{55.08} & \textbf{49.80} & \textbf{44.50}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Relation classification F1 (\%) after each task}\label{tab:app-pertask-cre}
+  \footnotesize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{l cccccccccc}
+    \toprule
+    Method & $\mathcal{T}_1$ & $\mathcal{T}_2$ & $\mathcal{T}_3$ & $\mathcal{T}_4$ & $\mathcal{T}_5$ & $\mathcal{T}_6$ & $\mathcal{T}_7$ & $\mathcal{T}_8$ & $\mathcal{T}_9$ & $\mathcal{T}_{10}$\\
+    \midrule
+    \multicolumn{11}{l}{\textit{TACRED}}\\
+    \midrule
+    IncLoRA & 94.48 & 85.45 & 76.63 & 72.46 & 65.28 & 67.58 & 69.28 & 66.66 & 68.09 & 66.35\\
+    O-LoRA & 95.01 & 85.21 & 79.37 & 74.87 & 67.98 & 68.55 & 71.02 & 66.49 & 68.30 & 65.65\\
+    TreeLoRA & 96.19 & 85.46 & 78.96 & 75.18 & 69.48 & 69.98 & \textbf{71.64} & 67.25 & \textbf{69.84} & 66.56\\
+    InfLoRA & \textbf{97.04} & \textbf{89.60} & 79.66 & 74.71 & 69.19 & 66.63 & 66.93 & 65.35 & 66.84 & 62.73\\
+    EPI & 95.82 & 84.09 & 75.04 & 69.93 & 65.64 & 61.73 & 60.28 & 59.90 & 58.04 & 55.62\\
+    MIGU & 90.03 & 68.54 & 62.63 & 57.39 & 49.00 & 51.44 & 48.38 & 48.54 & 49.01 & 44.33\\
+    GainLoRA (O-LoRA) & 93.92 & 77.12 & 71.55 & 66.75 & 62.08 & 60.29 & 63.70 & 61.22 & 61.77 & 60.13\\
+    GainLoRA (InfLoRA) & 94.15 & 73.50 & 65.37 & 64.59 & 60.66 & 59.33 & 61.90 & 60.21 & 61.48 & 59.68\\
+    \midrule
+    FKL & 95.85 & 88.31 & 81.88 & 75.76 & 72.14 & 67.21 & 68.18 & 66.53 & 66.97 & 64.53\\
+    SFKL & 95.85 & 86.31 & 80.61 & 70.59 & 63.88 & 61.41 & 63.09 & 62.27 & 62.24 & 60.69\\
+    SRKL & 95.85 & 86.58 & 79.85 & 70.83 & 64.49 & 60.60 & 62.29 & 60.38 & 61.75 & 61.26\\
+    CSD & 95.85 & 89.16 & \textbf{83.97} & 76.39 & 71.38 & 68.86 & 68.43 & 65.71 & 66.58 & 65.40\\
+    DistiLLM & 95.85 & 85.77 & 79.22 & 70.91 & 64.02 & 61.50 & 63.75 & 62.84 & 63.32 & 62.16\\
+    AMiD & 95.85 & 84.62 & 79.08 & 71.63 & 67.60 & 64.81 & 65.92 & 64.11 & 65.21 & 62.62\\
+    \midrule
+    \textsc{Midas} & 96.47 & \textbf{89.60} & 82.14 & \textbf{80.87} & \textbf{73.36} & \textbf{70.57} & 71.42 & \textbf{70.65} & 67.98 & \textbf{67.28}\\
+    \midrule
+    \multicolumn{11}{l}{\textit{FewRel}}\\
+    \midrule
+    IncLoRA & 95.84 & 85.53 & 77.86 & 76.81 & 76.97 & 73.53 & 72.19 & 71.45 & 69.27 & 69.20\\
+    O-LoRA & \textbf{95.89} & 84.98 & 78.25 & 76.65 & 77.48 & 73.27 & 71.68 & 70.24 & 68.43 & 67.66\\
+    TreeLoRA & 95.61 & 85.93 & 77.10 & 76.02 & 77.26 & 73.87 & 71.85 & 70.90 & 68.98 & 68.68\\
+    InfLoRA & 95.49 & 89.35 & 78.32 & 74.88 & 75.38 & 71.56 & 68.89 & 68.66 & 66.06 & 65.66\\
+    EPI & 95.88 & 81.40 & 74.05 & 70.16 & 68.17 & 65.99 & 63.84 & 62.14 & 60.10 & 58.52\\
+    MIGU & 90.51 & 69.35 & 60.37 & 54.64 & 54.43 & 49.86 & 46.96 & 47.01 & 43.36 & 41.75\\
+    GainLoRA (O-LoRA) & 95.44 & 79.62 & 71.88 & 70.81 & 71.53 & 68.19 & 65.96 & 66.10 & 64.42 & 63.14\\
+    GainLoRA (InfLoRA) & 95.27 & 50.07 & 65.62 & 68.85 & 55.63 & 63.58 & 63.35 & 63.71 & 62.95 & 62.34\\
+    \midrule
+    FKL & 95.61 & 85.99 & 78.51 & 76.64 & 76.74 & 73.35 & 71.21 & 70.02 & 68.86 & 67.38\\
+    SFKL & 95.61 & 85.30 & 79.15 & 77.16 & 75.67 & 72.47 & 70.93 & 69.66 & 68.31 & 67.19\\
+    SRKL & 95.61 & 85.47 & 77.97 & 75.84 & 75.03 & 71.52 & 70.31 & 69.19 & 68.45 & 66.93\\
+    CSD & 95.61 & 89.35 & 79.40 & 77.84 & 76.69 & \textbf{75.31} & 73.48 & \textbf{72.81} & \textbf{69.28} & 67.10\\
+    DistiLLM & 95.61 & 85.22 & 78.72 & 76.16 & 74.93 & 72.14 & 70.37 & 69.74 & 68.32 & 66.94\\
+    AMiD & 95.61 & 85.16 & 76.74 & 75.79 & 75.79 & 71.52 & 70.71 & 68.93 & 67.59 & 66.73\\
+    \midrule
+    \textsc{Midas} & 95.31 & \textbf{91.18} & \textbf{80.49} & \textbf{81.56} & \textbf{80.66} & 74.96 & \textbf{74.37} & 71.48 & 66.98 & \textbf{69.80}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Reference-conditioned teacher}\label{app:midas-matcher}
+
+Unlike deterministic matching, the reference-conditioned teacher introduced in Section~\ref{sec:c4-sd} provides a next-token distribution conditioned on the student's sampled prefix. This design accommodates deviations from the reference sequence, including alternative record orderings, without requiring explicit token-level alignment. Nevertheless, the teacher may remain biased toward the serialization order of the provided reference.

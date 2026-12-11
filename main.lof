@@ -21,5 +21,5 @@
 \contentsline {figure}{\numberline {4.2}{\ignorespaces Prevalence of label stripping across event and relation extraction benchmarks (source: \ref {pub:midas}).}}{91}{figure.caption.132}%
 \contentsline {figure}{\numberline {4.3}{\ignorespaces Overview of \textsc {Midas}, with the new type \textit {Arrest} and the old types \textit {Attack} and \textit {Injure}: (a) verified pseudo-labelling; (b) self-distillation with an omission mask; (c) structure-preserving distillation (source: \ref {pub:midas})}}{93}{figure.caption.133}%
 \contentsline {figure}{\numberline {4.4}{\ignorespaces Classification F1 of events (solid) and arguments (dashed) on ACE and GENEVA, for the types introduced at each task, along the stream (source: \ref {pub:midas})}}{101}{figure.caption.144}%
-\addvspace {10\p@ }
+\contentsline {figure}{\numberline {A.1}{\ignorespaces Sharpness-aware optimization on all training data and on current-task data only (source: \ref {pub:pragas})}}{129}{figure.caption.175}%
 \contentsfinish 

@@ -423,6 +423,9 @@ INPUT ./chapters/appendix.tex
 INPUT ./chapters/appendix.tex
 INPUT ./chapters/appendix.tex
 INPUT chapters/appendix.tex
+INPUT ./figures/ch3_sam_study.pdf
+INPUT ./figures/ch3_sam_study.pdf
+INPUT ./figures/ch3_sam_study.pdf
 INPUT main.aux
 INPUT ./main.out
 INPUT ./main.out

@@ -454,7 +454,7 @@ Although the task partitions of ACE and MAVEN follow those used in Chapter~\ref{
 We compare against two groups of continual learning methods. The first comprises incremental LoRA (IncLoRA), O-LoRA \cite{wang2023olora}, TreeLoRA \cite{qian2025treelora}, InfLoRA \cite{liang2024inflora}, EPI \cite{wang2023epi}, MIGU \cite{du2024migu}, and GainLoRA \cite{liang2025gainlora} applied to O-LoRA and InfLoRA, as discussed in Section~\ref{sec:c1-review}. The second comprises knowledge distillation methods that complement cross-entropy supervision with token-level distillation from the previous model: FKL \cite{hinton2015}, SFKL, SRKL, DistiLLM \cite{ko2024distillm}, CSD \cite{kim2026csd}, and AMiD \cite{shin2026amid}. All methods use the same replay memory setting.
 
 \paragraph{Implementation details.}
-Unless otherwise specified, we employ Qwen3-0.6B \cite{qwen3} and train for five epochs per task using LoRA with rank $16$ and scaling factor $64$. The learning rate is $2\cdot10^{-4}$, with an effective batch size of $32$. For \textsc{Midas}, the default pseudo-label retention percentage is $q=80$ and the self-distillation weight is $\lambda_{\mathrm{SD}}=1$.
+Unless otherwise specified, we employ Qwen3-0.6B \cite{qwen3} and train for five epochs per task using LoRA with rank $16$ and scaling factor $64$. The learning rate is $2\cdot10^{-4}$, with an effective batch size of $32$. For \textsc{Midas}, the default pseudo-label retention percentage is $q=80$ and the self-distillation weight is $\lambda_{\mathrm{SD}}=1$. The complete results of all methods, including argument classification and the scores after each task, are given in Appendix~\ref{app:midas}.
 
 \subsection{Comparison with existing methods}\label{sec:c4-main}
 

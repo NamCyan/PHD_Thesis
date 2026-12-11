@@ -4,7 +4,7 @@
 \contentsline {chapter}{List of Symbols}{vi}{section*.6}%
 \contentsline {chapter}{List of Abbreviations}{vii}{section*.8}%
 \contentsline {chapter}{List of Tables}{viii}{section*.10}%
-\contentsline {chapter}{List of Figures}{x}{section*.12}%
+\contentsline {chapter}{List of Figures}{xi}{section*.12}%
 \contentsline {chapter}{Introduction}{1}{section*.14}%
 \contentsline {paragraph}{Research gap 1: Optimization of competing learning objectives.}{2}{paragraph*.16}%
 \contentsline {paragraph}{Research gap 2: Representation learning and optimization under data scarcity.}{3}{paragraph*.17}%
@@ -127,12 +127,12 @@
 \contentsline {paragraph}{Analysis of sharpness-aware optimization.}{78}{paragraph*.112}%
 \contentsline {paragraph}{Knowledge retention.}{79}{paragraph*.115}%
 \contentsline {paragraph}{Computational efficiency.}{80}{paragraph*.118}%
-\contentsline {subsection}{\numberline {3.5.5}Generalization of Pragas to continual event detection}{80}{subsection.3.5.5}%
-\contentsline {section}{\numberline {3.6}Discussion}{81}{section.3.6}%
-\contentsline {paragraph}{Enriching supervision under different levels of data scarcity.}{81}{paragraph*.121}%
+\contentsline {subsection}{\numberline {3.5.5}Generalization of Pragas to continual event detection}{81}{subsection.3.5.5}%
+\contentsline {section}{\numberline {3.6}Discussion}{82}{section.3.6}%
+\contentsline {paragraph}{Enriching supervision under different levels of data scarcity.}{82}{paragraph*.121}%
 \contentsline {paragraph}{Representation-aware learning and optimization.}{82}{paragraph*.122}%
 \contentsline {paragraph}{Beyond classification-based information extraction.}{82}{paragraph*.123}%
-\contentsline {section}{\numberline {3.7}Conclusions of the chapter}{82}{section.3.7}%
+\contentsline {section}{\numberline {3.7}Conclusions of the chapter}{83}{section.3.7}%
 \contentsline {chapter}{\numberline {4}Continual End-to-End Information Extraction with Large Language Models and Distillation}{84}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Introduction}{84}{section.4.1}%
 \contentsline {section}{\numberline {4.2}Continual generative information extraction}{86}{section.4.2}%
@@ -180,8 +180,18 @@
 \contentsline {paragraph}{Knowledge distillation as a mechanism for continual adaptation.}{108}{paragraph*.164}%
 \contentsline {paragraph}{Limitations and future directions.}{108}{paragraph*.165}%
 \contentsline {section}{\numberline {4.6}Conclusions of the chapter}{108}{section.4.6}%
-\contentsline {chapter}{Conclusions and Recommendations}{110}{section*.166}%
-\contentsline {chapter}{List of Publications of the Dissertation}{111}{section*.168}%
-\contentsline {chapter}{References}{112}{section*.170}%
-\contentsline {chapter}{\numberline {A}Title of Appendix A}{125}{appendix.A}%
+\contentsline {chapter}{Conclusions and Future Work}{110}{section*.166}%
+\contentsline {chapter}{List of Publications of the Dissertation}{114}{section*.168}%
+\contentsline {chapter}{References}{115}{section*.170}%
+\contentsline {chapter}{Appendix}{128}{section*.172}%
+\setcounter {tocdepth}{-1}
+\contentsline {section}{\numberline {A.1}Sharpness-aware optimization under limited supervision}{128}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Statistical significance}{128}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Sensitivity to loss weights}{129}{section.A.3}%
+\contentsline {section}{\numberline {A.4}Sharpness-aware optimization for continual event detection}{129}{section.A.4}%
+\contentsline {section}{\numberline {B.1}Forgetting}{131}{section.B.1}%
+\contentsline {section}{\numberline {B.2}Identification}{131}{section.B.2}%
+\contentsline {section}{\numberline {B.3}Argument classification}{131}{section.B.3}%
+\contentsline {section}{\numberline {B.4}Task-wise performance}{131}{section.B.4}%
+\contentsline {section}{\numberline {B.5}Reference-conditioned teacher}{133}{section.B.5}%
 \contentsfinish 
