@@ -33,15 +33,15 @@ Following the general formulation in Section~\ref{sec:c1-common}, we consider a 
 \paragraph{Current-task objectives.}
 The current-task data provide supervision not only for acquiring newly introduced semantic categories but also for reinforcing previously learned ones. Specifically, we consider two objectives:
 \begin{itemize}
-    \item \textbf{Current-task classification ($\mathcal{L}_{\mathrm{C}}$):} encourages the model to recognise newly introduced classes. Depending on the extraction task, this objective corresponds to the event detection loss in Equation~\eqref{eq:c2-ed-loss} or the relation classification loss in Equation~\eqref{eq:c2-ce}.
-    \item \textbf{Knowledge transfer ($\mathcal{L}_{\mathrm{KT}}$):} exploits current-task instances to reinforce previously learned classes by transferring knowledge from the preceding model, as defined in Equation~\eqref{eq:c2-kt}.
+    \item \textbf{Current-task classification ($\mathcal{L}_{\mathrm{C}}$):} encourages the model to recognise newly introduced classes. Depending on the extraction task, this objective corresponds to the event detection loss in Equation~\eqref{eq:c1-ed-loss} or the relation classification loss in Equation~\eqref{eq:c1-ed-ce}.
+    \item \textbf{Knowledge transfer ($\mathcal{L}_{\mathrm{KT}}$):} exploits current-task instances to reinforce previously learned classes by transferring knowledge from the preceding model, as defined in Equation~\eqref{eq:c1-ed-kt}.
 \end{itemize}
 
 \paragraph{Memory-based objectives.}
 The replay memory provides explicit supervision for preserving previously acquired extraction capabilities through two complementary mechanisms:
 \begin{itemize}
     \item \textbf{Experience replay ($\mathcal{L}_{\mathrm{R}}$):} preserves the model's ability to recognise previously learned classes by minimising the classification loss on stored examples in $\mathcal{M}_{<t}$.
-    \item \textbf{Knowledge distillation ($\mathcal{L}_{\mathrm{KD}}$):} preserves the predictive behaviour of the preceding model on replayed instances, as defined in Equation~\eqref{eq:c2-kd}.
+    \item \textbf{Knowledge distillation ($\mathcal{L}_{\mathrm{KD}}$):} preserves the predictive behaviour of the preceding model on replayed instances, as defined in Equation~\eqref{eq:c1-ed-kd}.
 \end{itemize}
 
 Although these objectives serve complementary purposes, they impose different learning signals on the shared model parameters and may induce conflicting optimization directions. Conventional memory-based approaches typically combine them into a single scalar objective:
@@ -127,7 +127,7 @@ Building upon the multi-task learning formulation established in the previous se
 \subsection{Language model head preservation}\label{sec:c2-lmhp}
 The conventional adaptation of a pre-trained language model to event detection replaces its original language modelling head with a task-specific classifier. Although this enables the model to acquire knowledge of the event ontology, the linguistic information accessible through the original head is no longer explicitly exploited during training. In continual learning, where the supervision available at each learning step covers only a subset of the event ontology, retaining access to such information provides an additional means of supporting representation learning.
 
-The proposed Language Model Head Preservation (LMHP) addresses this issue by retaining the pre-trained LM head alongside the event classifier. Given the boundary representations $\mathbf{u}_s$ and $\mathbf{u}_e$ of an event trigger (Equation~\ref{eq:c2-ed}), we construct its vocabulary-level distribution by averaging the predictions of the LM head at the two boundaries:
+The proposed Language Model Head Preservation (LMHP) addresses this issue by retaining the pre-trained LM head alongside the event classifier. Given the boundary representations $\mathbf{u}_s$ and $\mathbf{u}_e$ of an event trigger (Equation~\eqref{eq:c1-ed}), we construct its vocabulary-level distribution by averaging the predictions of the LM head at the two boundaries:
 \begin{equation}\label{eq:c2-lmh}
     \mathbf{p}^{\mathrm{lm}}=\frac{1}{2}\left[
     \operatorname{softmax}\left(\frac{\mathrm{LMH}(\mathbf{u}_s)}{\tau_{\mathrm{lm}}}\right)
@@ -135,7 +135,7 @@ The proposed Language Model Head Preservation (LMHP) addresses this issue by ret
     \operatorname{softmax}\left(\frac{\mathrm{LMH}(\mathbf{u}_e)}{\tau_{\mathrm{lm}}}\right)
     \right],
 \end{equation}
-where $\tau_{\mathrm{lm}}$ controls the smoothness of the resulting distribution. The same trigger is also associated with a classification distribution $\mathbf{p}^{\mathrm{cls}}=p_\theta(\cdot\mid x)$ produced by the event classifier (Equation~\ref{eq:c2-ed}).
+where $\tau_{\mathrm{lm}}$ controls the smoothness of the resulting distribution. The same trigger is also associated with a classification distribution $\mathbf{p}^{\mathrm{cls}}=p_\theta(\cdot\mid x)$ produced by the event classifier (Equation~\eqref{eq:c1-ed}).
 
 The two distributions characterise the trigger from different perspectives. The vocabulary distribution $\mathbf{p}^{\mathrm{lm}}\in\Delta^{|V|}$ captures contextual linguistic information through the pre-trained LM head, whereas the classification distribution $\mathbf{p}^{\mathrm{cls}}\in\Delta^{|\mathcal{Y}|}$ expresses its membership in the event ontology; here $\Delta^{n}=\{\mathbf{p}\in\mathbb{R}^{n}_{\ge0}:\sum_{i}p_i=1\}$ denotes the probability simplex with $n$ entries. LMHP seeks to establish a correspondence between these two distributions so that the acquisition of task-specific knowledge remains informed by pre-trained linguistic knowledge.
 The main difficulty lies in the discrepancy between their supports: vocabulary tokens and event types constitute two distinct semantic spaces. We investigate three alternative mechanisms for establishing this correspondence, ranging from explicit distribution matching to learning statistical and semantic relationships between the two spaces.
@@ -450,7 +450,7 @@ The theoretical properties of existing MOO and SAM methods are generally establi
 %% ==========================================================================================
 \section{Experiments}\label{sec:c2-exp}
 
-\subsection{Settings}\label{sec:c2-settings}
+\subsection{Experimental Setup}\label{sec:c2-settings}
 Following the continual learning setting described in Section~\ref{sec:c1-data}, we partition each of the four event detection datasets into five tasks with disjoint sets of event types, as detailed in Table~\ref{tab:c2-split}. For ACE and MAVEN, we adopt the task partitions established by \citet{yu2021}. To ensure a fair comparison, all methods use the same preprocessed data and follow the oracle-negative evaluation protocol. To account for the influence of task ordering, we conduct experiments using five different task sequences. We report the micro-F1 scores after each learning task, averaged across the five task orders.
 
 \begin{table}[!htbp]
@@ -549,7 +549,7 @@ To assess knowledge retention, we track the macro-F1 scores of event types intro
 
 \subsection{Analysis of framework components}\label{sec:c2-ablation}
 
-In this subsection, we investigate the individual and complementary contributions of the components of \textsc through a series of ablation studies. We further examine alternative design choices, sensitivity to hyperparameters, and computational overhead to provide a comprehensive understanding of the effectiveness and efficiency of the proposed framework.
+In this subsection, we investigate the individual and complementary contributions of the components of \textsc{Mozila} through a series of ablation studies. We further examine alternative design choices, sensitivity to hyperparameters, and computational overhead to provide a comprehensive understanding of the effectiveness and efficiency of the proposed framework.
 
 \paragraph{Interaction between LMHP and synthetic replay.}
 We first investigate whether synthetic representations enhance the effectiveness of LMHP. As shown in the left panel of Figure~\ref{fig:c2-comp}, incorporating LMHP with OT into KT improves performance by $0.34$ and $1.65$ percentage points on MAVEN and ACE, respectively. Further incorporating SR yields an additional improvement of approximately three points on both datasets. These results suggest that enriching the representations of previously learned event types provides more comprehensive supervision for LMHP, thereby strengthening its ability to preserve acquired knowledge.

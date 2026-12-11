@@ -2612,42 +2612,48 @@
     <bcf:citekey order="184" intorder="1">sherborne2023</bcf:citekey>
     <bcf:citekey order="185" intorder="1">kwon2021</bcf:citekey>
     <bcf:citekey order="186" intorder="1">qin2022</bcf:citekey>
-    <bcf:citekey order="187" intorder="1">cui2021</bcf:citekey>
-    <bcf:citekey order="188" intorder="1">zhao2022</bcf:citekey>
-    <bcf:citekey order="189" intorder="1">hu2022</bcf:citekey>
-    <bcf:citekey order="190" intorder="1">qin2022</bcf:citekey>
-    <bcf:citekey order="191" intorder="1">wang2023serial</bcf:citekey>
-    <bcf:citekey order="192" intorder="1">chen2023</bcf:citekey>
-    <bcf:citekey order="193" intorder="1">ma2024</bcf:citekey>
-    <bcf:citekey order="194" intorder="1">tran2024</bcf:citekey>
-    <bcf:citekey order="195" intorder="1">devlin2019</bcf:citekey>
-    <bcf:citekey order="196" intorder="1">li2024bge</bcf:citekey>
-    <bcf:citekey order="197" intorder="1">behnamghader2024</bcf:citekey>
-    <bcf:citekey order="198" intorder="1">jiang2023</bcf:citekey>
-    <bcf:citekey order="199" intorder="1">touvron2023</bcf:citekey>
-    <bcf:citekey order="200" intorder="1">dubey2024</bcf:citekey>
-    <bcf:citekey order="201" intorder="1">wei2019eda</bcf:citekey>
+    <bcf:citekey order="187" intorder="1">qin2022</bcf:citekey>
+    <bcf:citekey order="188" intorder="1">cui2021</bcf:citekey>
+    <bcf:citekey order="189" intorder="1">zhao2022</bcf:citekey>
+    <bcf:citekey order="190" intorder="1">hu2022</bcf:citekey>
+    <bcf:citekey order="191" intorder="1">qin2022</bcf:citekey>
+    <bcf:citekey order="192" intorder="1">wang2023serial</bcf:citekey>
+    <bcf:citekey order="193" intorder="1">chen2023</bcf:citekey>
+    <bcf:citekey order="194" intorder="1">ma2024</bcf:citekey>
+    <bcf:citekey order="195" intorder="1">tran2024</bcf:citekey>
+    <bcf:citekey order="196" intorder="1">devlin2019</bcf:citekey>
+    <bcf:citekey order="197" intorder="1">li2024bge</bcf:citekey>
+    <bcf:citekey order="198" intorder="1">behnamghader2024</bcf:citekey>
+    <bcf:citekey order="199" intorder="1">jiang2023</bcf:citekey>
+    <bcf:citekey order="200" intorder="1">touvron2023</bcf:citekey>
+    <bcf:citekey order="201" intorder="1">dubey2024</bcf:citekey>
     <bcf:citekey order="202" intorder="1">du2021</bcf:citekey>
     <bcf:citekey order="203" intorder="1">hassan2025gcsam</bcf:citekey>
     <bcf:citekey order="204" intorder="1">li2024friendly</bcf:citekey>
     <bcf:citekey order="205" intorder="1">mordido2023</bcf:citekey>
     <bcf:citekey order="206" intorder="1">le2024sharpseq</bcf:citekey>
-    <bcf:citekey order="207" intorder="1">bengio2015</bcf:citekey>
-    <bcf:citekey order="207" intorder="2">ranzato2016</bcf:citekey>
-    <bcf:citekey order="208" intorder="1">tarvainen2017</bcf:citekey>
-    <bcf:citekey order="209" intorder="1">ko2024distillm</bcf:citekey>
-    <bcf:citekey order="210" intorder="1">cui2021</bcf:citekey>
-    <bcf:citekey order="211" intorder="1">wang2023olora</bcf:citekey>
-    <bcf:citekey order="212" intorder="1">qian2025treelora</bcf:citekey>
-    <bcf:citekey order="213" intorder="1">liang2024inflora</bcf:citekey>
-    <bcf:citekey order="214" intorder="1">wang2023epi</bcf:citekey>
-    <bcf:citekey order="215" intorder="1">du2024migu</bcf:citekey>
-    <bcf:citekey order="216" intorder="1">liang2025gainlora</bcf:citekey>
-    <bcf:citekey order="217" intorder="1">hinton2015</bcf:citekey>
-    <bcf:citekey order="218" intorder="1">ko2024distillm</bcf:citekey>
-    <bcf:citekey order="219" intorder="1">kim2026csd</bcf:citekey>
-    <bcf:citekey order="220" intorder="1">shin2026amid</bcf:citekey>
-    <bcf:citekey order="221" intorder="1">qwen3</bcf:citekey>
+    <bcf:citekey order="207" intorder="1">hu2022lora</bcf:citekey>
+    <bcf:citekey order="208" intorder="1">bengio2015</bcf:citekey>
+    <bcf:citekey order="208" intorder="2">ranzato2016</bcf:citekey>
+    <bcf:citekey order="209" intorder="1">tarvainen2017</bcf:citekey>
+    <bcf:citekey order="210" intorder="1">ko2024distillm</bcf:citekey>
+    <bcf:citekey order="211" intorder="1">ko2024distillm</bcf:citekey>
+    <bcf:citekey order="212" intorder="1">park2019</bcf:citekey>
+    <bcf:citekey order="213" intorder="1">cui2021</bcf:citekey>
+    <bcf:citekey order="214" intorder="1">cui2021</bcf:citekey>
+    <bcf:citekey order="215" intorder="1">wang2023olora</bcf:citekey>
+    <bcf:citekey order="216" intorder="1">qian2025treelora</bcf:citekey>
+    <bcf:citekey order="217" intorder="1">liang2024inflora</bcf:citekey>
+    <bcf:citekey order="218" intorder="1">wang2023epi</bcf:citekey>
+    <bcf:citekey order="219" intorder="1">du2024migu</bcf:citekey>
+    <bcf:citekey order="220" intorder="1">liang2025gainlora</bcf:citekey>
+    <bcf:citekey order="221" intorder="1">hinton2015</bcf:citekey>
+    <bcf:citekey order="222" intorder="1">ko2024distillm</bcf:citekey>
+    <bcf:citekey order="223" intorder="1">kim2026csd</bcf:citekey>
+    <bcf:citekey order="224" intorder="1">shin2026amid</bcf:citekey>
+    <bcf:citekey order="225" intorder="1">qwen3</bcf:citekey>
+    <bcf:citekey order="226" intorder="1">dubey2024</bcf:citekey>
+    <bcf:citekey order="227" intorder="1">gemma3</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="none">

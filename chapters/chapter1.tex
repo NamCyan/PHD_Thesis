@@ -29,18 +29,18 @@ Let $w_{1:L}=(w_1,\dots,w_L)$ denote a sentence consisting of $L$ tokens. In the
 
 A pre-trained encoder $f_\theta$, parameterized by $\theta$, transforms the input tokens into contextualized representations $\mathbf{u}_{1:L}=f_\theta(w_{1:L})$. The representations of the two span boundaries are then concatenated to obtain the instance representation $\mathbf{h}_x$. A multi-layer perceptron (MLP) followed by a softmax layer maps this representation to a probability distribution over the event classes:
 
-\begin{equation}\label{eq:c2-ed}
+\begin{equation}\label{eq:c1-ed}
   \mathbf{h}_x=[\mathbf{u}_s;\mathbf{u}_e],\qquad
   p_\theta(\cdot\mid x)=\operatorname{softmax}\bigl(\mathrm{MLP}(\mathbf{h}_x)\bigr).
 \end{equation}
 Given a labelled dataset $\mathcal{D}$, the model is optimized using the cross-entropy loss:
 
-\begin{equation}\label{eq:c2-ce}
+\begin{equation}\label{eq:c1-ed-ce}
   \mathcal{L}_{\mathrm{CE}}(\mathcal{D})=-\frac{1}{|\mathcal{D}|}\sum_{(x,y)\in\mathcal{D}}\log p_\theta(y\mid x).
 \end{equation}
 Since the majority of candidate spans in a text do not correspond to event triggers, instances assigned the background label typically constitute a disproportionately large fraction of the training data, sometimes exceeding the number of positive instances by more than an order of magnitude. To mitigate this class imbalance, following \cite{yu2021}, the two groups of instances are assigned separate cross-entropy losses, which are then combined using a weighting coefficient $\nu\in(0,1)$:
 
-\begin{equation}\label{eq:c2-ed-loss}
+\begin{equation}\label{eq:c1-ed-loss}
   \mathcal{L}_{\mathrm{ED}}(\mathcal{D})=\nu\,\mathcal{L}_{\mathrm{CE}}(\mathcal{D}_{\texttt{NA}})+(1-\nu)\,\mathcal{L}_{\mathrm{CE}}(\mathcal{D}\setminus\mathcal{D}_{\texttt{NA}}),
 \end{equation}
 where $\mathcal{D}_{\texttt{NA}}\subset\mathcal{D}$ denotes the subset of instances assigned the \texttt{NA} label.
@@ -56,7 +56,7 @@ Similar to ED, a pre-trained encoder $f_\theta$ transforms the input tokens into
   \begin{equation}\label{eq:c1-re-marker}
     \mathbf{h}_x=[\mathbf{u}_{\mathrm{[H]}};\mathbf{u}_{\mathrm{[T]}}],
   \end{equation}
-  where $\mathbf{u}_{\mathrm{[H]}}$ and $\mathbf{u}_{\mathrm{[T]}}$ are the contextual vectors at these markers. The construction is the counterpart of Equation~\eqref{eq:c2-ed}, with the two entities in the place of the two boundaries of a span.
+  where $\mathbf{u}_{\mathrm{[H]}}$ and $\mathbf{u}_{\mathrm{[T]}}$ are the contextual vectors at these markers. The construction is the counterpart of Equation~\eqref{eq:c1-ed}, with the two entities in the place of the two boundaries of a span.
   \item With a \emph{prompt}, the sentence and the two entities are placed in a template that has a mask token where the name of the relation would stand, for instance ``Steve Jobs co-founded Apple. Steve Jobs \texttt{[MASK]} Apple''. The vector at the mask represents the pair,
   \begin{equation}\label{eq:c1-re-prompt}
     \mathbf{h}_x=\mathbf{u}_{\texttt{[MASK]}}.
@@ -64,7 +64,7 @@ Similar to ED, a pre-trained encoder $f_\theta$ transforms the input tokens into
   This reuses the task for which a masked language model was pre-trained, which is useful when examples are few. Chapter~\ref{ch:three} adopts it, with learnable tokens in the template.
 \end{itemize}
 
-The relation label is determined from $\mathbf{h}_x$ using one of two approaches. The first is a \emph{classifier}, which applies an MLP followed by a softmax layer, as defined in Equation~\eqref{eq:c2-ed}, and is optimized using the cross-entropy loss in Equation~\eqref{eq:c2-ce}. When the dataset includes a background class, the weighted loss in Equation~\eqref{eq:c2-ed-loss} can be adopted to account for class imbalance. The second approach is a \emph{nearest-prototype} classifier, which represents each relation $r$ by the centroid of the representations of its labelled examples and assigns the input to the relation with the closest prototype:
+The relation label is determined from $\mathbf{h}_x$ using one of two approaches. The first is a \emph{classifier}, which applies an MLP followed by a softmax layer, as defined in Equation~\eqref{eq:c1-ed}, and is optimized using the cross-entropy loss in Equation~\eqref{eq:c1-ed-ce}. When the dataset includes a background class, the weighted loss in Equation~\eqref{eq:c1-ed-loss} can be adopted to account for class imbalance. The second approach is a \emph{nearest-prototype} classifier, which represents each relation $r$ by the centroid of the representations of its labelled examples and assigns the input to the relation with the closest prototype:
 
 \begin{equation}\label{eq:c1-re-proto}
   \bar{\mathbf{h}}_r=\frac{1}{|\{x:y=r\}|}\sum_{x:\,y=r}\mathbf{h}_x,\qquad
@@ -179,7 +179,7 @@ Two additional objectives are commonly incorporated into the training framework 
 
 \emph{Knowledge distillation} (KD) is a widely adopted approach for transferring knowledge from a previously trained model to its updated counterpart. Let $\theta_{t-1}$ and $\theta_t$ denote the model parameters before and after learning the $t$-th task, respectively. For each instance $x$ sampled from the memory buffer $\mathcal{M}_{<t}$, both models produce probability distributions over the event classes, denoted by $p_{\theta_{t-1}}$ and $p_{\theta_t}$. The KD objective encourages the current model to preserve the predictions of the previous model on these replayed instances. Accordingly, the distillation loss is defined as:
 
-\begin{equation}\label{eq:c2-kd}
+\begin{equation}\label{eq:c1-ed-kd}
   \mathcal{L}_{\mathrm{KD}}=-\frac{1}{|\mathcal{M}_{<t}|}\sum_{x\in\mathcal{M}_{<t}}\ \sum_{c\in\mathcal{Y}_{<t}}p_{\theta_{t-1}}(c\mid x)\,\log p_{\theta_t}(c\mid x),
 \end{equation}
 where $\mathcal{Y}_{<t}$ denotes the set of classes encountered in previous tasks.
@@ -187,7 +187,7 @@ where $\mathcal{Y}_{<t}$ denotes the set of classes encountered in previous task
 \emph{Knowledge transfer} (KT), in contrast, extends this distillation principle to instances from the current task. Specifically, it encourages the current model to align its predictions with those of the previous model, whose output distribution is softened using a temperature parameter $\tau$. The resulting target distribution is denoted by $q_{t-1}\propto p_{\theta_{t-1}}^{1/\tau}$. Based on this distribution, the KT loss is formulated as:
 
 % \emph{Knowledge transfer} (KT) \cite{yu2021}, in contrast, applies a similar distillation principle to current-task data. The previous model processes the newly arriving instances, and its predictions over the old classes are softened using a temperature parameter $\tau_{\mathrm{kt}}$, yielding the distribution $q_{t-1}\propto p_{\theta_{t-1}}^{1/\tau_{\mathrm{kt}}}$. This distribution serves as a set of soft targets, allowing the current model to retain information about previously learned classes even when processing new data. However, instances classified as background by the previous model provide little useful information for transferring knowledge about old classes. Such instances are therefore filtered out, resulting in the subset $\mathcal{D}'_t$. The KT objective is then defined as:
-\begin{equation}\label{eq:c2-kt}
+\begin{equation}\label{eq:c1-ed-kt}
   \mathcal{L}_{\mathrm{KT}}=-\frac{1}{|\mathcal{D}'_t|}\sum_{x\in\mathcal{D}'_t}\ \sum_{c\in\mathcal{Y}_{<t}}q_{t-1}(c\mid x)\,\log p_{\theta_t}(c\mid x).
 \end{equation}
 where $\mathcal{D}'_t$ denotes the filtered training set for the $t$-th task. Following \citet{yu2021}, instances for which the previous model assigns a high probability to the background (\texttt{NA}) class are excluded from knowledge transfer, as they provide limited information about the previously learned event classes. Specifically, $\mathcal{D}'_t$ is constructed by removing instances whose predicted probability for the \texttt{NA} class under the previous model $\theta_{t-1}$ exceeds a predefined threshold. This filtering step focuses the transfer objective on instances that are more likely to contain information relevant to the old classes.
@@ -197,7 +197,7 @@ where $\mathcal{D}'_t$ denotes the filtered training set for the $t$-th task. Fo
 
 \subsection{A common formulation}\label{sec:c1-common}
 The continual information extraction settings investigated in this dissertation can be described within a unified formulation. Consider a sequence of tasks $\mathcal{T}_1,\dots,\mathcal{T}_T$, where each task $\mathcal{T}_t$ introduces a set of new labels $\mathcal{Y}_t$, corresponding to either event types or relations, together with an associated dataset $\mathcal{D}_t$. Following the class-incremental learning setting, the label sets introduced by different tasks are mutually disjoint, i.e., $\mathcal{Y}_t\cap\mathcal{Y}_{t'}=\emptyset$ for $t\ne t'$. After learning task $\mathcal{T}_t$, the model is expected to recognize all labels in the \emph{accumulated schema}, defined as
-\begin{equation}\label{eq:c2-ontology}
+\begin{equation}\label{eq:c1-ontology}
   \mathcal{Y}_{\le t}=\bigcup_{i=1}^{t}\mathcal{Y}_i,\qquad \mathcal{Y}_{<t}=\mathcal{Y}_{\le t-1},
 \end{equation}
 where $\mathcal{Y}_{<t}$ denotes the set of labels introduced before the current task. The model is evaluated on the combined test sets of all tasks encountered so far, $\bigcup_{i\le t}\mathcal{D}^{\mathrm{test}}_i$, without access to task identity at inference time. During the learning of task $\mathcal{T}_t$, access to training data is restricted to the current-task dataset $\mathcal{D}_t$ and the memory buffer $\mathcal{M}_{<t}$ containing selected examples from previous tasks. Figure~\ref{fig:c1-streams} illustrates this sequential learning process for both event detection and relation extraction.
@@ -220,16 +220,16 @@ where $\mathcal{Y}_{<t}$ denotes the set of labels introduced before the current
   \caption{Illustration of the continual learning setting for event detection (ED) and relation extraction (RE)}\label{fig:c1-streams}
 \end{figure}
 
-\subsection{Continual event detection}\label{sec:c2-ced}
+\subsection{Continual event detection}\label{sec:c1-ced}
 
 Continual event detection (CED) extends the classification-based formulation of ED described in Section~\ref{sec:c1-ed} to a sequential learning setting, where each task introduces new event types and the input instances correspond to candidate spans \cite{cao2020,yu2021}. A task stream is constructed by partitioning the event types of a corpus into disjoint subsets. Since a sentence may contain triggers of multiple event types, candidate spans that do not correspond to the current task's event types are assigned the background label \texttt{NA}, which is shared across all tasks.
 
-A distinctive challenge of CED arises from the evolving semantics of the background class. At task $t$, instances labelled as \texttt{NA} include not only genuine non-events but also mentions of previously learned and future event types. Consequently, the model may learn to suppress event types that it is expected to recognize in subsequent tasks, while simultaneously receiving supervision that contradicts previously acquired knowledge. The KT objective in Equation~\eqref{eq:c2-kt} partially mitigates the latter problem by providing soft targets derived from the previous model.
+A distinctive challenge of CED arises from the evolving semantics of the background class. At task $t$, instances labelled as \texttt{NA} include not only genuine non-events but also mentions of previously learned and future event types. Consequently, the model may learn to suppress event types that it is expected to recognize in subsequent tasks, while simultaneously receiving supervision that contradicts previously acquired knowledge. The KT objective in Equation~\eqref{eq:c1-ed-kt} partially mitigates the latter problem by providing soft targets derived from the previous model.
 During evaluation, the complete test set is used after each task, with mentions of event types not yet introduced treated as negative instances. This evaluation setting, referred to as the \emph{oracle-negative} protocol \cite{yu2021}, is adopted in Chapter~\ref{ch:two} and the CED experiments in Chapter~\ref{ch:three}. Performance is measured using micro-averaged F1 over the event types learned so far, with the background class excluded from the averaging.
 Three characteristics of CED are particularly relevant to the methods developed in this dissertation.
 
 \begin{itemize}
-  \item \emph{Dominant background class.} Negative candidates substantially outnumber event triggers, although the degree of imbalance varies across corpora, ranging from a relatively small imbalance in GENEVA to approximately fourfold in MAVEN and more than sixtyfold in ACE (Table~\ref{tab:c1-data}). This motivates the weighted objective in Equation~\eqref{eq:c2-ed-loss} and introduces competition between background and event-type objectives.
+  \item \emph{Dominant background class.} Negative candidates substantially outnumber event triggers, although the degree of imbalance varies across corpora, ranging from a relatively small imbalance in GENEVA to approximately fourfold in MAVEN and more than sixtyfold in ACE (Table~\ref{tab:c1-data}). This motivates the weighted objective in Equation~\eqref{eq:c1-ed-loss} and introduces competition between background and event-type objectives.
   \item \emph{Long-tailed distributions and imbalance between tasks.} Event frequencies are often highly skewed, with frequent types having thousands of mentions and rare types having only a few. Furthermore, the limited replay memory, typically containing twenty examples per old type, creates a substantial imbalance between current and previous task data. The resulting disparity in gradient magnitudes is a central concern of Chapter~\ref{ch:two}.
   \item \emph{Semantically similar event types.} Fine-grained event schemas contain closely related types, such as \textit{Attack}, \textit{Military operation}, and \textit{Hostile encounter}. Distinguishing these types requires sensitivity to subtle contextual cues, particularly when the same trigger word expresses different event types across contexts.
 \end{itemize}
@@ -297,19 +297,19 @@ Table~\ref{tab:c1-data} summarizes the benchmarks employed in this dissertation.
   \end{tabular}
 \end{table}
 
-\subsection{Evaluation protocol and metrics}\label{sec:c3-eval}
+\subsection{Evaluation protocol and metrics}\label{sec:c1-eval}
 
 A unified evaluation framework is adopted across the three main chapters of this dissertation. Let $a_{j,i}$ denote the performance on task $i$ after learning task $j$ ($j\geq i$), and let $A_j$ denote the overall performance across all classes in $\mathcal{Y}_{\le j}$. For CED and generative information extraction, performance is measured using micro-averaged F1, with $A_j$ computed over the pooled predictions. For FCRE, accuracy is employed, with $A_j=\frac{1}{j}\sum_{i=1}^{j}a_{j,i}$. Based on these quantities, we define the final performance ($\mathrm{Last}$) and average incremental performance ($\mathrm{Avg}$) as:
-\begin{equation}\label{eq:c3-acc}
+\begin{equation}\label{eq:c1-acc}
   \mathrm{Last}=A_T,\qquad \mathrm{Avg}=\frac{1}{T}\sum_{j=1}^{T}A_j.
 \end{equation}
 To quantify the degradation of previously acquired knowledge, we additionally employ the average forgetting measure \cite{chaudhry2019}:
-\begin{equation}\label{eq:c3-fgt}
-  FGT=\frac{1}{T-1}\sum_{i=1}^{T-1}\Bigl(\max_{i\le j\le T-1}a_{j,i}-a_{T,i}\Bigr),
+\begin{equation}\label{eq:c1-fgt}
+  \mathrm{FGT}=\frac{1}{T-1}\sum_{i=1}^{T-1}\Bigl(\max_{i\le j\le T-1}a_{j,i}-a_{T,i}\Bigr),
 \end{equation}
 which measures the average reduction in performance on previous tasks relative to their highest previously achieved performance.
 
-While $\mathrm{Last}$ reflects the final effectiveness of the model, $\mathrm{Avg}$ characterizes its performance throughout the continual learning process, and $FGT$ quantifies its ability to retain previously acquired knowledge. Forgetting should be interpreted alongside final performance, since low forgetting does not necessarily indicate effective knowledge retention if the previous tasks were poorly learned. To account for sensitivity to task ordering and training randomness, experiments are repeated across multiple task orders or random seeds, and the averaged results are reported.
+While $\mathrm{Last}$ reflects the final effectiveness of the model, $\mathrm{Avg}$ characterizes its performance throughout the continual learning process, and $\mathrm{FGT}$ quantifies its ability to retain previously acquired knowledge. Forgetting should be interpreted alongside final performance, since low forgetting does not necessarily indicate effective knowledge retention if the previous tasks were poorly learned. To account for sensitivity to task ordering and training randomness, experiments are repeated across multiple task orders or random seeds, and the averaged results are reported.
 %% ==========================================================================================
 \section{Technical foundations}\label{sec:c1-found}
 
@@ -320,7 +320,7 @@ This section introduces the technical foundations shared across the subsequent c
 Encoder-based language models, such as BERT \cite{devlin2019}, are pre-trained using masked language modelling. The architecture comprises a stack of Transformer layers $f_\theta$ and a \emph{language modelling head} (LMH), which projects contextualized representations onto a probability distribution over the vocabulary $V$. Although the LMH is typically discarded when adapting the encoder to downstream classification tasks, it provides access to the lexical knowledge acquired during pre-training. Chapter~\ref{ch:two} exploits this knowledge in the context of continual event detection.
 
 Decoder-only LLMs \cite{brown2020,dubey2024,qwen3}, in contrast, adopt an autoregressive formulation. Given an input prompt $P(x)$, the probability of generating an output sequence $\mathbf{y}=(w_1,\dots,w_L)$ is factorized as $\prod_{j=1}^{L}p_\theta(w_j\mid P(x),\mathbf{y}_{<j})$. The corresponding training objective is the token-level cross-entropy loss:
-\begin{equation}\label{eq:c4-ce}
+\begin{equation}\label{eq:c1-ce}
   \mathcal{L}_{\mathrm{CE}}=-\sum_{j=1}^{L}\log p_\theta\bigl(w_j\mid P(x),\mathbf{y}_{<j}\bigr).
 \end{equation}
 Beyond text generation, decoder-only LLMs can also be adapted to serve as text encoders \cite{behnamghader2024}, as explored in Chapter~\ref{ch:three}.
@@ -334,7 +334,7 @@ Knowledge distillation (KD) aims to transfer knowledge from a \emph{teacher} mod
 \begin{equation}\label{eq:c1-kd}
   \mathcal{L}_{\mathrm{kd}}=\tau^{2}\,\operatorname{KL}\bigl(p^{\tau}_{\mathrm{T}}(\cdot\mid x)\,\big\|\,p^{\tau}_{\mathrm{S}}(\cdot\mid x)\bigr),
 \end{equation}
-where the scaling factor $\tau^{2}$ compensates for the reduction in gradient magnitude induced by temperature scaling \cite{hinton2015}. Unlike one-hot labels, soft targets convey additional information about the relative similarities among classes as perceived by the teacher. The objectives in Equations~\eqref{eq:c2-kd} and~\eqref{eq:c2-kt} follow this principle by aligning predictions over previously learned classes $\mathcal{Y}_{<t}$.
+where the scaling factor $\tau^{2}$ compensates for the reduction in gradient magnitude induced by temperature scaling \cite{hinton2015}. Unlike one-hot labels, soft targets convey additional information about the relative similarities among classes as perceived by the teacher. The objectives in Equations~\eqref{eq:c1-ed-kd} and~\eqref{eq:c1-ed-kt} follow this principle by aligning predictions over previously learned classes $\mathcal{Y}_{<t}$.
 
 For generative models, distillation operates at the token level and involves two additional design choices: the divergence measure (e.g., forward, reverse, or skewed KL divergence) \cite{ko2024distillm,shin2026amid}, and the source of the output prefixes used to condition the models. In particular, conditioning on sequences sampled from the student rather than ground-truth sequences constitutes \emph{on-policy distillation} \cite{agarwal2024}. These design choices are further investigated in Chapter~\ref{ch:four}.
 

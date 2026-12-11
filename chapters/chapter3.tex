@@ -1,6 +1,6 @@
 %% Chapter 3: representation learning and separation of similar labels under sparse data (main papers: Sirus, Pragas; final framework Sirus + Pragas; supporting: Minion).
 %% Background, notation and related work are in Chapter 1 and are not repeated here.
-\chapter{Discriminative Representation Learning and Optimization for Few-Shot Continual IE}\label{ch:three}
+\chapter{Discriminative Representation Learning and Optimization for Few-Shot Continual Information Extraction}\label{ch:three}
 
 Building upon the findings of the previous chapter, this chapter extends the investigation of continual information extraction to scenarios characterized by severe data scarcity. When only a few annotated examples are available for newly introduced classes and historical knowledge is retained through a single exemplar per class, learning discriminative representations and obtaining reliable gradient estimates become increasingly challenging. These challenges are particularly pronounced for semantically similar classes, whose distinguishing features are difficult to capture from limited supervision.
 
@@ -46,7 +46,7 @@ Contrastive Prompt Learning (CPL) \cite{ma2024} provides a representative contra
 where $I$, $P(i)$ and $\tau$ are as in Equation~\eqref{eq:c1-supcon}. CPL additionally employs language model-based data augmentation to enrich the replay memory. Although its contrastive objective encourages inter-class separation, it does not explicitly account for semantic similarities among relation labels. This limitation motivates the discriminative representation learning approach presented in the following section.
 %% ==========================================================================================
 
-\section{Description-guided discriminative contrastive learning}\label{sec:c3-simlab}
+\section{Description-guided contrastive learning}\label{sec:c3-simlab}
 
 This section investigates how semantic information encoded in relation descriptions can be leveraged to enhance the discrimination of semantically similar relations under limited supervision. To this end, we introduce \textsc{Sirus} \pubref{sirus}, a representation learning framework that dynamically identifies groups of similar relations through description-based clustering. Building upon the prompt-based representation introduced in Section~\ref{sec:c3-input}, the framework incorporates three complementary learning objectives that exploit semantic relationships among relation labels to identify informative hard negatives, strengthen the alignment between instances and their corresponding label descriptions, and enhance class separation at both the intra-cluster and inter-cluster levels. Figure~\ref{fig:c3-sirus} illustrates the overall framework. Relation descriptions are first clustered using a dynamic agglomerative clustering algorithm (left). The resulting clusters guide the selection of hard negatives and the formulation of three complementary learning objectives (right).
 
@@ -463,18 +463,27 @@ At inference time, neither augmented instances nor sharpness-aware optimization 
 %% ==========================================================================================
 \section{Experiments}\label{sec:c3-exp}
 
-\subsection{Settings}\label{sec:c3-settings}
-\paragraph{Streams.} The streams of \cite{qin2022} are used. FewRel: $80$ relations in eight tasks of ten; the first task has $100$ sentences per relation, the others are 10-way 5-shot. TACRED: $41$ relations (without \texttt{no\_relation}) in eight tasks; the first has six relations with $100$ sentences each, the others are 5-way 5-shot. The memory keeps $m=1$ exemplar per relation. Accuracy is averaged over six runs with different seeds and reported after the last task ($\mathrm{Last}$, the column $\mathcal{T}_8$ of the tables) and on average over the stream ($\mathrm{Avg}$), as defined in Section~\ref{sec:c3-eval}.
+The experiments evaluate the proposed methods from complementary perspectives. We first compare \textsc{Sirus} and \textsc{Pragas} with existing FCRE approaches under a common evaluation protocol, with BERT and with larger pretrained encoders. We then examine the extent to which description-guided learning improves the discrimination of similar relations and investigate the contributions of pairwise augmentation and guided optimization. Finally, we assess the applicability of \textsc{Pragas} to continual event detection.
 
-\paragraph{Compared methods.} RP-CRE \cite{cui2021}, CRL \cite{zhao2022}, CRECL \cite{hu2022}, ERDA \cite{qin2022}, SCKD \cite{wang2023serial}, ConPL \cite{chen2023} (re-run under the common protocol), CPL \cite{ma2024}, CPL\_MI \cite{tran2024} and \textsc{Sirus} \pubref{sirus}. \textsc{Pragas} is attached to \textsc{Sirus}, giving the final framework, and to CPL.
+\subsection{Experimental setup}\label{sec:c3-settings}
 
-\paragraph{Encoders and hyperparameters.} The main encoder is BERT \cite{devlin2019}. Section~\ref{sec:c3-llm} uses BGE \cite{li2024bge} and LLM2Vec encoders \cite{behnamghader2024} obtained from Mistral \cite{jiang2023}, Llama\,2 \cite{touvron2023} and Llama\,3 \cite{dubey2024}. The learning rate is $10^{-5}$, with eight epochs on current data and six on the memory (eight for CPL with LLM encoders). Further, $k_{\mathrm{s}}=10$, $\lambda_{\mathrm{A}}=\lambda_{\mathrm{D}}=1$, $\lambda_\rho=3$ for \textsc{Sirus} and $6$ for CPL, $\lambda_1,\lambda_2,\lambda_3=1,2,0.5$ for \textsc{Sirus}, and $\lambda_{\mathrm{ML}}=\lambda_{\mathrm{CL}}=0.25$ with $\mu_{\mathrm{ML}}=1$ for CPL. BERT runs used a Tesla P100 and LLM runs an A100.
+\paragraph{Datasets and evaluation metrics.}
+Following the FCRE protocol of \citet{qin2022}, we evaluate the proposed methods on FewRel and TACRED. FewRel comprises 80 relations partitioned into eight tasks of ten relations each. The first task provides 100 training instances per relation, whereas subsequent tasks follow a 10-way 5-shot setting. For TACRED, the 41 positive relations are divided into eight tasks: the initial task contains six relations with 100 instances per relation, and subsequent tasks follow a 5-way 5-shot setting. For both benchmarks, the replay memory retains only one exemplar per observed relation ($m=1$). Following Section~\ref{sec:c1-eval}, we report the accuracy after the final task ($\mathrm{Last}$, corresponding to $\mathcal{T}_8$) and the average accuracy across the task sequence ($\mathrm{Avg}$). The reported FCRE results are averaged over six runs with different random seeds.
+
+\paragraph{Compared methods.}
+We compare against RP-CRE \cite{cui2021}, CRL \cite{zhao2022}, CRECL \cite{hu2022}, ERDA \cite{qin2022}, SCKD \cite{wang2023serial}, ConPL \cite{chen2023}, CPL \cite{ma2024}, and CPL\_MI \cite{tran2024}, which are described in Section \ref{sec:c1-review}. ConPL is re-evaluated under the common experimental protocol. In addition to evaluating \textsc{Sirus} \pubref{sirus} independently, we integrate \textsc{Pragas} \pubref{pragas} into both CPL and \textsc{Sirus} to assess its effectiveness across different underlying contrastive learning frameworks.
+
+\paragraph{Implementation details.}
+We employ BERT \cite{devlin2019} as the primary encoder and additionally investigate BGE \cite{li2024bge} and LLM2Vec \cite{behnamghader2024} encoders derived from Mistral \cite{jiang2023}, Llama\,2 \cite{touvron2023}, and Llama\,3 \cite{dubey2024} in Section~\ref{sec:c3-main}. In the comparative experiments of \pubref{pragas}, the learning rate is $10^{-5}$, with eight training epochs on current-task data and six on replay data (eight replay epochs for CPL with LLM encoders). For \textsc{Sirus}, we set $\lambda_1=1$, $\lambda_2=2$, and $\lambda_3=0.5$. GuidedSAM uses $k_{\mathrm{s}}=10$ salient tokens and $\lambda_{\mathrm{A}}=\lambda_{\mathrm{D}}=1$, with $\lambda_\rho=3$ for \textsc{Sirus} and $6$ for CPL. When integrating \textsc{Pragas} into CPL, we set $\lambda_{\mathrm{ML}}=\lambda_{\mathrm{CL}}=0.25$ and $\mu_{\mathrm{ML}}=1$. BERT-based experiments use a Tesla P100, while experiments with the larger encoders use an NVIDIA A100. The original \textsc{Sirus} analyses reported in Section~\ref{sec:c3-sirus-eval} retain the settings and results of \pubref{sirus}.
 
 \subsection{Comparison with existing methods}\label{sec:c3-main}
+This subsection evaluates the overall effectiveness of the proposed methods against existing FCRE approaches on FewRel and TACRED. We first examine the benefits of incorporating semantic relationships among relation labels through \textsc{Sirus}, followed by the improvements obtained from integrating \textsc{Pragas} into different contrastive learning frameworks and model architectures.
+
+\paragraph{Overall performance.}
 
 \begin{table}[!htbp]
   \centering
-  \caption{Accuracy (\%) with BERT after the last task ($\mathcal{T}_8$) and averaged over tasks (Avg). Means over six runs}\label{tab:c3-main}
+  \caption[Accuracy (\%) with BERT after the last task and averaged over tasks]{Accuracy (\%) with BERT after the last task ($\mathcal{T}_8$) and averaged over tasks (Avg). Results averaged over six runs. $^\dagger$Re-run under the same setting as the other rows; \pubref{sirus} reports $69.16/78.52$ (FewRel) and $60.68/72.51$ (TACRED) with per-dataset tuned hyperparameters}\label{tab:c3-main}
   \begin{tabular}{l cc cc}
     \toprule
     & \multicolumn{2}{c}{FewRel (10-way 5-shot)} & \multicolumn{2}{c}{TACRED (5-way 5-shot)}\\
@@ -489,278 +498,51 @@ At inference time, neither augmented instances nor sharpness-aware optimization 
     ConPL & 62.46 & 72.50 & 50.97 & 60.64\\
     CPL & 65.63 & 75.53 & 52.42 & 66.60\\
     CPL\_MI & 66.27 & 76.93 & 59.48 & 70.83\\
-    \textsc{Sirus} & 67.76 & 77.68 & 59.95 & 71.84\\
     \midrule
+    \textsc{Sirus}$^\dagger$ & 67.76 & 77.68 & 59.95 & 71.84\\
     CPL + \textsc{Pragas} & 68.16 & 78.76 & 64.00 & 74.98\\
     \textsc{Sirus} + \textsc{Pragas} & \textbf{70.08} & \textbf{79.93} & \textbf{69.83} & \textbf{77.55}\\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:c3-main} reads in two steps. First, \textsc{Sirus} is the strongest of the existing methods: modelling similar relations raises the average accuracy of CPL from $75.53$ to $77.68$ on FewRel and from $66.60$ to $71.84$ on TACRED. Second, \textsc{Pragas} improves both bases on both benchmarks: on FewRel by $2.25$ points for \textsc{Sirus} and $3.23$ for CPL, on TACRED, which is noisier and imbalanced, by $5.71$ and $8.38$. The improvement is larger after the last task than on average in three of the four cases, and reaches nearly ten points for \textsc{Sirus} on TACRED ($59.95$ to $69.83$). The final framework, \textsc{Sirus}\,+\,\textsc{Pragas}, is the best in all four columns. CPL with \textsc{Pragas} also overtakes plain \textsc{Sirus}, but remains below the combination. Knowing which relations are similar and having enough supervision and a stable optimiser to separate them are two different gains, and they add up.
+Table~\ref{tab:c3-main} presents the comparative results with BERT. Among the methods without \textsc{Pragas}, \textsc{Sirus} achieves the highest final and average accuracy on both benchmarks. Compared with CPL, its average accuracy increases from $75.53\%$ to $77.68\%$ on FewRel and from $66.60\%$ to $71.84\%$ on TACRED. The improvement over CPL\_MI, which achieves average accuracies of $76.93\%$ and $70.83\%$, further supports the effectiveness of incorporating semantic relationships among relation labels into discriminative representation learning.
+Integrating \textsc{Pragas} consistently improves both underlying frameworks. On FewRel, the average accuracy increases by $3.23$ and $2.25$ percentage points for CPL and \textsc{Sirus}, respectively. The corresponding improvements on TACRED are $8.38$ and $5.71$ points. In three of the four settings, the improvement in final accuracy exceeds that in average accuracy, with the largest final-task gain observed for CPL on TACRED ($11.58$ points). This pattern suggests that the benefits of the proposed components can become more pronounced as the number of observed relations increases.
 
-\begin{table}[!htbp]
-  \centering
-  \caption{Paired tests of the gains in average accuracy over matched seeds ($\Delta$ in points; $d_z$ is Cohen's effect size)}\label{tab:c3-sig}
-  \small
-  \begin{tabular}{l r l l r}
-    \toprule
-    Comparison & $\Delta$ & Paired $t$-test & Wilcoxon & $d_z$\\
-    \midrule
-    FewRel: CPL + \textsc{Pragas} vs CPL & $+3.23$ & $p=8.2\cdot10^{-5}$ & $p=0.031$ & 4.76\\
-    FewRel: CPL + \textsc{Pragas} vs \textsc{Sirus} & $+1.08$ & $p=0.0069$ & $p=0.063$ & 1.80\\
-    TACRED: CPL + \textsc{Pragas} vs CPL & $+8.38$ & $p=1.2\cdot10^{-4}$ & $p=0.031$ & 4.38\\
-    TACRED: CPL + \textsc{Pragas} vs \textsc{Sirus} & $+3.14$ & $p=0.0188$ & $p=0.031$ & 1.40\\
-    FewRel: \textsc{Sirus} + \textsc{Pragas} vs \textsc{Sirus} & $+2.25$ & $p=1.3\cdot10^{-4}$ & $p=0.031$ & 4.33\\
-    TACRED: \textsc{Sirus} + \textsc{Pragas} vs \textsc{Sirus} & $+5.71$ & $p=0.010$ & $p=0.031$ & 1.63\\
-    \bottomrule
-  \end{tabular}
-\end{table}
+The combination of \textsc{Sirus} and \textsc{Pragas} achieves the highest accuracy across all four evaluation measures, reaching final accuracies of $70.08\%$ and $69.83\%$ and average accuracies of $79.93\%$ and $77.55\%$ on FewRel and TACRED, respectively. Notably, CPL with \textsc{Pragas} also outperforms standalone \textsc{Sirus} on both datasets. Nevertheless, the further improvement obtained by integrating \textsc{Pragas} into \textsc{Sirus} indicates that description-guided discrimination, augmented supervision, and adaptive optimization provide complementary benefits under few-shot continual learning.
 
-The differences are tested on runs with matched seeds (Table~\ref{tab:c3-sig}). All are significant at the $5\%$ level in the paired $t$-test. The smallest, CPL with \textsc{Pragas} against \textsc{Sirus} on FewRel, narrowly misses the level in the Wilcoxon test, whose smallest attainable value for six runs is $0.031$. Under a Bonferroni correction for the first four comparisons (threshold $0.0125$), the one on TACRED between the two frameworks ($p=0.0188$) would no longer count as significant.
+% \paragraph{Statistical analysis.}
 
-\subsection{Separation of similar relations}\label{sec:c3-sirus-eval}
-This subsection examines the first step of the framework, \textsc{Sirus}, with respect to the problem it was designed for. The analyses come from the study of \pubref{sirus}, with BERT on the streams of Section~\ref{sec:c3-settings}; the numbers are those published there and differ slightly from the re-run in Table~\ref{tab:c3-main} ($69.16$ and $60.68$ after the last task, against $67.76$ and $59.95$).
+% \begin{table}[!htbp]
+%   \centering
+%   \caption{Paired tests of the gains in average accuracy over matched seeds ($\Delta$ in points; $d_z$ is Cohen's effect size)}\label{tab:c3-sig}
+%   \small
+%   \begin{tabular}{l r l l r}
+%     \toprule
+%     Comparison & $\Delta$ & Paired $t$-test & Wilcoxon & $d_z$\\
+%     \midrule
+%     FewRel: CPL + \textsc{Pragas} vs CPL & $+3.23$ & $p=8.2\cdot10^{-5}$ & $p=0.031$ & 4.76\\
+%     FewRel: CPL + \textsc{Pragas} vs \textsc{Sirus} & $+1.08$ & $p=0.0069$ & $p=0.063$ & 1.80\\
+%     TACRED: CPL + \textsc{Pragas} vs CPL & $+8.38$ & $p=1.2\cdot10^{-4}$ & $p=0.031$ & 4.38\\
+%     TACRED: CPL + \textsc{Pragas} vs \textsc{Sirus} & $+3.14$ & $p=0.0188$ & $p=0.031$ & 1.40\\
+%     FewRel: \textsc{Sirus} + \textsc{Pragas} vs \textsc{Sirus} & $+2.25$ & $p=1.3\cdot10^{-4}$ & $p=0.031$ & 4.33\\
+%     TACRED: \textsc{Sirus} + \textsc{Pragas} vs \textsc{Sirus} & $+5.71$ & $p=0.010$ & $p=0.031$ & 1.63\\
+%     \bottomrule
+%   \end{tabular}
+% \end{table}
 
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=\textwidth]{figures/ch3_confusion.pdf}
-  \caption{Confusion among relations that the clustering of descriptions has grouped as similar: CPL\_MI, ConPL and \textsc{Sirus} (source: \pubref{sirus})}\label{fig:c3-confusion}
-\end{figure}
+% To assess the consistency of the improvements obtained with \textsc{Pragas}, we conduct paired $t$-tests and Wilcoxon signed-rank tests on average accuracies from matched seeds, together with Cohen's paired effect size $d_z$. As reported in Table~\ref{tab:c3-sig}, all six comparisons are significant at the unadjusted $5\%$ level under the paired $t$-test. The Wilcoxon test supports five of these comparisons, with the exception of CPL + \textsc{Pragas} against \textsc{Sirus} on FewRel ($p=0.063$). With only six paired observations, the smallest attainable exact two-sided Wilcoxon $p$-value is approximately $0.031$ in the absence of ties and zero differences, limiting the resolution of this test. When treating all six comparisons as one family and applying a Bonferroni correction, four paired $t$-test comparisons remain significant at the adjusted threshold of $0.05/6$, whereas none of the reported Wilcoxon results meet that threshold. The positive effect sizes and consistent improvements provide evidence of effectiveness, although the small number of runs warrants caution in interpreting statistical significance.
 
-\begin{table}[!htbp]
-  \centering
-  \caption{Relations of the two clusters in Figure~\ref{fig:c3-confusion} and their descriptions (source: \pubref{sirus})}\label{tab:c3-desc}
-  \small
-  \begin{tabular}{l p{8.3cm}}
-    \toprule
-    Relation & Description\\
-    \midrule
-    headquarters location & city where an organization's headquarters is or has been situated\\
-    work location & location where persons or organizations were actively participating in employment, business, or other work\\
-    location of formation & location where a group or organization was formed\\
-    located in the administrative territorial entity & the item is located on the territory of the following administrative entity\\
-    country of citizenship & the object is a country that recognizes the subject as its citizen\\
-    country & sovereign state of this item (not to be used for human beings)\\
-    country of origin & country of origin of this item (creative work, food, phrase, product, etc.)\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\paragraph{Confusion among similar relations.} Figure~\ref{fig:c3-confusion} shows two clusters found by the clustering of descriptions, both concerning places and countries; the descriptions of their relations are listed in Table~\ref{tab:c3-desc}. The relations that the clustering has grouped are those that other methods confuse in fact. Instances of \textit{country of origin} are taken for \textit{country of citizenship}, and \textit{headquarters location} for \textit{location of formation}. CPL\_MI confuses \textit{country} and \textit{country of origin} on $32$ instances. ConPL, which also addresses similar relations through prototypes and a focal loss, reduces this to $19$. With the three losses of \textsc{Sirus}, the mass moves to the diagonal and the off-diagonal blocks become lighter. The descriptions thus identify the hard negatives without reference to the few examples, and the losses use this information to separate them.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Ablation of the losses of \textsc{Sirus} with BERT: accuracy (\%) after the last task and on average over the stream, as published in \pubref{sirus}}\label{tab:c3-sirus-abl}
-  \begin{tabular}{l cc cc}
-    \toprule
-    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Variant & $\mathcal{T}_8$ & Avg & $\mathcal{T}_8$ & Avg\\
-    \midrule
-    \textsc{Sirus} & \textbf{69.16} & \textbf{78.52} & \textbf{60.68} & \textbf{72.51}\\
-    \quad w/o $\mathcal{L}_{\mathrm{WSC}}$ & 66.85 & 76.50 & 59.48 & 72.12\\
-    \quad w/o $\mathcal{L}_{\mathrm{CMI}}$ & 64.65 & 73.28 & 54.30 & 67.25\\
-    \quad w/o $\mathcal{L}_{\mathrm{DT}}$ & 68.29 & 78.28 & 59.50 & 71.81\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\paragraph{Contribution of the losses.} Table~\ref{tab:c3-sirus-abl} removes one loss at a time. Every removal lowers the accuracy after the last task. The largest drop follows the removal of $\mathcal{L}_{\mathrm{CMI}}$: $4.51$ points on FewRel and $6.38$ on TACRED. The loss that transfers the description to the instance representation is therefore the most important, which supports the premise that global information on a label compensates for the scarcity of its examples. $\mathcal{L}_{\mathrm{WSC}}$ contributes $2.31$ and $1.20$ points. $\mathcal{L}_{\mathrm{DT}}$ contributes least, about one point. During training the clusters were observed to stabilise after a few steps, so a loss that relates instances to cluster centroids has less to do in later steps, when the difficulty shifts to separating relations within a cluster.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Accuracy (\%) of \textsc{Sirus} after the last task with different clustering algorithms, as published in \pubref{sirus}; $|\mathcal{Y}|$ is the number of relations}\label{tab:c3-cluster}
-  %% NOTE FOR THE AUTHOR: the paper states that this table is on TACRED, but 69.16 is the FewRel score of SIRUS
-  %% (TACRED: 60.68). Check which dataset was used and correct the text and the caption accordingly.
-  \begin{tabular}{l c}
-    \toprule
-    Clustering & Accuracy\\
-    \midrule
-    $K$-means, $K=|\mathcal{Y}|/2$ & 66.89\\
-    $K$-means, $K=|\mathcal{Y}|/3$ & 67.20\\
-    DBSCAN & 67.18\\
-    Agglomerative & \textbf{69.16}\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\paragraph{Choice of the clustering.} Table~\ref{tab:c3-cluster} replaces the agglomerative clustering by $K$-means with two choices of $K$ and by DBSCAN. Agglomerative clustering is the best by about two points. Unlike $K$-means it does not require the number of clusters, which is unknown and grows along the stream, and it allows small clusters of two or three relations, which is the typical size of a group of similar relations.
-
-\paragraph{Sensitivity and cost.} On TACRED, varying $\lambda_2\in\{0.5,1,1.5,2\}$ and $\lambda_3\in\{0.25,0.5,0.75,1\}$ with $\lambda_1=1$ keeps the final accuracy between $57.16$ and $60.68$. The lowest value occurs when both weights are small, which again indicates that each loss is needed. A training epoch on TACRED takes $22.89$\,s with \textsc{Sirus}, against $10.34$\,s for CPL and $11.30$\,s for CPL\_MI (RTX 3090, batch size $16$). The clustering itself takes about $0.05$\,s per batch; most of the overhead comes from re-encoding the descriptions. CPL and CPL\_MI, on the other hand, generate extra training sentences with an LLM, a cost that is not included in these figures.
-
-\subsection{Pairwise augmentation and guided sharpness-aware minimisation}\label{sec:c3-pragas-eval}
-This subsection examines the second step, \textsc{Pragas}, which strengthens the representation and the optimisation under sparse supervision. The analyses are carried out on CPL\,+\,\textsc{Pragas}, unless stated otherwise. Since CPL has no mechanism for similar labels, any change can be attributed to the components of \textsc{Pragas} alone.
-
-\subsubsection{Contribution of the components}\label{sec:c3-ablation}
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Ablation on CPL + \textsc{Pragas}: accuracy (\%) after the last task and on average}\label{tab:c3-abl}
-  \begin{tabular}{l cc cc}
-    \toprule
-    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Setting & $\mathcal{T}_8$ & Avg & $\mathcal{T}_8$ & Avg\\
-    \midrule
-    CPL + \textsc{Pragas} & 68.16 & 78.76 & 64.00 & 74.98\\
-    \quad w/o GuidedSAM & 68.04 & 78.57 & 60.33 & 71.41\\
-    \quad w/o PairAug & 65.49 & 75.75 & 52.19 & 66.76\\
-    \quad w/o both (= CPL) & 65.63 & 75.53 & 52.42 & 66.60\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-Table~\ref{tab:c3-abl} removes the components in turn. Without PairAug nearly the whole gain is lost: accuracy returns to $66.76$ on TACRED and $75.75$ on FewRel, next to the $66.60$ and $75.53$ of CPL. Without GuidedSAM the loss is $3.57$ points on TACRED and $0.19$ on FewRel. The pattern is an independent confirmation of the density hypothesis: GuidedSAM without PairAug brings at most $0.22$ points, but on top of PairAug up to $3.57$. The optimiser can exploit what the augmentation has supplied, and nothing else.
-
-\subsubsection{Structure or quantity?}\label{sec:c3-augbase}
-Quadratic expansion raises the suspicion that the gain is due to the number of instances alone. Four simple augmentations with the \emph{same number} of generated instances were therefore compared on TACRED: duplication; duplication with replacement by WordNet synonyms; concatenation of two sentences with a single label, which has the input form of PairAug without its supervision; and random insertion in the manner of EDA \cite{wei2019eda}.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Matched-budget comparison of augmentation strategies on TACRED: average accuracy (\%) of CPL with each strategy}\label{tab:c3-augbase}
-  \begin{tabular}{l c}
-    \toprule
-    Variant & Avg\\
-    \midrule
-    CPL (baseline) & 66.60\\
-    \quad + random duplication & 65.01\\
-    \quad + random duplication with WordNet synonym replacement & 64.84\\
-    \quad + concatenation of two samples, single label & 65.71\\
-    \quad + EDA random insertion & 65.70\\
-    \quad + PairAug only & 71.41\\
-    \quad + GuidedSAM only & 66.76\\
-    \quad + PairAug and GuidedSAM (full \textsc{Pragas}) & \textbf{74.98}\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-None of them improves CPL, and all four are slightly below it (Table~\ref{tab:c3-augbase}). The concatenation with a single label is the most telling: inputs of the same form yield $65.71$ without the double supervision and $71.41$ with it. It is the supervision in two label spaces that matters.
-
-\subsubsection{The two losses}\label{sec:c3-lossabl}
-Table~\ref{tab:c3-lossabl} removes one of the losses. The margin loss is worth $0.48$ points on FewRel and $0.22$ on TACRED, the contrastive loss $0.43$ and $1.05$. Three of the four differences are significant over matched seeds, with effect sizes $d_z$ between $1.57$ and $2.16$; the margin loss on TACRED is not ($p=0.225$). The global structure imposed by the contrastive loss counts for more on the irregular TACRED; each loss alone already captures most of the benefit of the pairs.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Effect of removing a pair loss from CPL + \textsc{Pragas}: average accuracy (\%) and significance of the difference to the full model}\label{tab:c3-lossabl}
-  \begin{tabular}{l cc cc}
-    \toprule
-    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Setting & Avg & $p$ ($t$-test) & Avg & $p$ ($t$-test)\\
-    \midrule
-    Full & 78.76 & --- & 74.98 & ---\\
-    w/o $\mathcal{L}_{\mathrm{ML}}$ & 78.28 & 0.003 & 74.76 & 0.225\\
-    w/o $\mathcal{L}_{\mathrm{CL}}$ & 78.33 & 0.012 & 73.93 & 0.007\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsubsection{Analysis of the optimiser}\label{sec:c3-samvar}
-
-\paragraph{Other variants of SAM.} In the same framework GuidedSAM was replaced by SAM, ASAM, ESAM \cite{du2021}, GCSAM \cite{hassan2025gcsam}, Friendly SAM \cite{li2024friendly} and Lookbehind-ASAM \cite{mordido2023}. Table~\ref{tab:c3-samvar} gives the average accuracy. GuidedSAM is the best in all four settings, by $0.28$ to $0.69$ points over the next one. ASAM is the best or second best of the existing variants in all settings, which justifies its choice as the basis; the difference between ASAM and GuidedSAM is the contribution of the adaptive radius. The margins are small compared with the standard deviations over seeds (between $0.6$ and $1.7$ points), but their sign is the same everywhere.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Average accuracy (\%) with different sharpness-aware optimisers inside \textsc{Pragas}}\label{tab:c3-samvar}
-  \begin{tabular}{l cc cc}
-    \toprule
-    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Optimiser & CPL & \textsc{Sirus} & CPL & \textsc{Sirus}\\
-    \midrule
-    SAM & 78.29 & 78.48 & 73.41 & 74.56\\
-    ASAM & 78.39 & 79.23 & 74.36 & 77.27\\
-    ESAM & 78.40 & 78.69 & 72.78 & 74.59\\
-    GCSAM & 78.32 & 78.87 & 73.40 & 75.14\\
-    Friendly SAM & 78.18 & 79.04 & 73.74 & 74.71\\
-    Lookbehind-ASAM & 75.42 & 78.93 & 73.78 & 77.26\\
-    \midrule
-    GuidedSAM & \textbf{78.76} & \textbf{79.92} & \textbf{74.98} & \textbf{77.55}\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\paragraph{Sensitivity.} Table~\ref{tab:c3-topk} varies the number $k_{\mathrm{s}}$ of salient tokens. The optimum is at ten: with fewer tokens relational cues are missed, with more the score is diluted. The spread is $0.51$ points on FewRel and $0.36$ on TACRED. Sweeps of the other hyperparameters ($\lambda_\rho$, $\rho$, $\lambda_{\mathrm{A}}$, $\lambda_{\mathrm{D}}$, $\lambda_{\mathrm{ML}}$, $\lambda_{\mathrm{CL}}$, $\mu_{\mathrm{ML}}$), one at a time, change the average accuracy by at most $0.59$ points on FewRel and $1.85$ on TACRED.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Average accuracy (\%) for different numbers $k_{\mathrm{s}}$ of salient tokens}\label{tab:c3-topk}
-  \begin{tabular}{l ccccc}
-    \toprule
-    & $k_{\mathrm{s}}=3$ & $k_{\mathrm{s}}=5$ & $k_{\mathrm{s}}=10$ & $k_{\mathrm{s}}=15$ & $k_{\mathrm{s}}=20$\\
-    \midrule
-    FewRel & 78.37 & 78.28 & \textbf{78.76} & 78.34 & 78.25\\
-    TACRED & 74.70 & 74.62 & \textbf{74.98} & 74.82 & 74.87\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsubsection{Forgetting and cost}\label{sec:c3-forget}
-Figure~\ref{fig:c3-forget} follows the accuracy on each task along the stream. CPL falls steadily, and the version with \textsc{Pragas} lies above it at nearly every stage, with a gap that widens in the last three tasks. The measure $\mathrm{FGT}$ of Equation~\eqref{eq:c3-fgt} gives a more differentiated picture (Table~\ref{tab:c3-fgt}). On TACRED both aspects improve: $\mathrm{FGT}$ falls from $24.18$ to $16.92$, by $30\%$, and $\mathrm{Avg}$ rises. On FewRel $\mathrm{FGT}$ \emph{rises} by $3.99$ points while $\mathrm{Avg}$ rises by $3.23$: new relations are learned much better, reach a higher peak, and fall further from it, although they end higher than with CPL. The adaptive radius accounts for the difference between the benchmarks. On the noisier TACRED the drift score is large, the radius approaches its upper bound and flattening is strong; on FewRel the score is small and the stabilising effect is weak. Whether this trade is acceptable depends on the application; a model that never learned the new relations would show little forgetting.
+\paragraph{Results with larger pretrained encoders.}
+The preceding results employ BERT as the encoder. Given the increasing use of larger pretrained language models for representation learning, we examine whether stronger encoders mitigate forgetting on their own and whether the proposed methods remain effective when built on top of them.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=\textwidth]{figures/ch3_forgetting.pdf}
-  \caption{Accuracy (\%) on each task along the stream, for CPL without and with \textsc{Pragas} (source: \pubref{pragas})}\label{fig:c3-forget}
+  \includegraphics[width=\textwidth]{figures/ch3_nomem.pdf}
+  \caption{Forgetting of LLM-based encoders trained with contrastive learning and without memory: accuracy (\%) after the first and after the last task; numbers above the bars give the drop in points}\label{fig:c3-nomem}
 \end{figure}
 
-\begin{table}[!htbp]
-  \centering
-  \caption{Average accuracy (Avg, higher is better) and average forgetting ($\mathrm{FGT}$, lower is better) over six seeds}\label{tab:c3-fgt}
-  \begin{tabular}{l cc cc}
-    \toprule
-    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Method & Avg & $\mathrm{FGT}$ & Avg & $\mathrm{FGT}$\\
-    \midrule
-    CPL & 75.53 & 11.87 & 66.60 & 24.18\\
-    CPL + \textsc{Pragas} & 78.76 & 15.86 & 74.98 & 16.92\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-The training time approximately doubles (Table~\ref{tab:c3-time}). Nearly all of the overhead comes from the second gradient of SAM; augmentation and drift score add $12$ percentage points on FewRel and $5$ on TACRED.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Total training time and overhead relative to CPL}\label{tab:c3-time}
-  \begin{tabular}{l l rr}
-    \toprule
-    Data set & Model & Time (s) & Overhead (\%)\\
-    \midrule
-    \multirow{3}{*}{FewRel} & CPL & 10,686 & ---\\
-     & CPL + SAM & 19,620 & 83.60\\
-     & CPL + \textsc{Pragas} & 20,938 & 95.94\\
-    \midrule
-    \multirow{3}{*}{TACRED} & CPL & 6,374 & ---\\
-     & CPL + SAM & 9,710 & 52.34\\
-     & CPL + \textsc{Pragas} & 10,060 & 57.83\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\subsection{Stronger encoders}\label{sec:c3-llm}
-Would a better language model make the method superfluous? A first question is whether such models forget at all. Table~\ref{tab:c3-nomem}, from \pubref{sirus}, answers it: encoders derived from LLMs were trained along the stream by contrastive learning \emph{without} memory. They start near $97\%$ on FewRel and $89\%$ on TACRED and end between $63\%$ and $68\%$, and between $53\%$ and $60\%$. The representations of models with billions of parameters are forgotten in the same way as those of BERT; scale raises the level, not the stability.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Forgetting of LLM-based encoders trained without memory: accuracy (\%) after the first and after the last task (source: \pubref{sirus})}\label{tab:c3-nomem}
-  \begin{tabular}{l cc cc}
-    \toprule
-    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Encoder & $\mathcal{T}_1$ & $\mathcal{T}_8$ & $\mathcal{T}_1$ & $\mathcal{T}_8$\\
-    \midrule
-    LLM2Vec, Llama\,2 & 95.05 & 63.38 & 88.56 & 52.99\\
-    LLM2Vec, Mistral & 96.37 & 65.65 & 89.26 & 59.68\\
-    LLM2Vec, Llama\,3 & 97.25 & 63.42 & 88.42 & 56.94\\
-    BGE & 96.38 & 67.51 & 89.30 & 58.85\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-With replay, Table~\ref{tab:c3-llm} replaces BERT by four stronger encoders. The base methods improve by up to ten points, but forgetting persists in the later tasks, and \textsc{Pragas} improves every combination: for instance by $8.07$ points for \textsc{Sirus} with BGE on TACRED and by $3.08$ for \textsc{Sirus} with Llama\,3 on FewRel, which reaches $88.96$, the highest score in the study. A strong pre-trained representation thus alleviates sparsity but does not remove forgetting. Together with Table~\ref{tab:c3-nomem} this answers, for the few-shot setting, the question of the research plan whether LLMs suffer from forgetting, and prepares the next chapter, in which the language model takes over the entire extraction.
+We first consider the experiments from \pubref{sirus}, in which the encoders are trained sequentially with contrastive learning and without memory replay. As shown in Figure~\ref{fig:c3-nomem}, the encoders reach initial accuracies of $95.05$--$97.25\%$ on FewRel and $88.42$--$89.30\%$ on TACRED, but fall to $63.38$--$67.51\%$ and $52.99$--$59.68\%$ after the final task, a drop of roughly $29$--$36$ points for every encoder. Although the evaluation label space expands over time, these results show that strong initial representations alone do not prevent forgetting as new relations are introduced.
 
 \begin{table}[!htbp]
   \centering
@@ -783,8 +565,235 @@ With replay, Table~\ref{tab:c3-llm} replaces BERT by four stronger encoders. The
   \footnotesize ``+\textsc{P}'' denotes the addition of \textsc{Pragas} to the framework on its left
 \end{table}
 
-\subsection{Transfer to event detection}\label{sec:c3-ced}
-Neither PairAug nor GuidedSAM refers to relations. To verify the generality they are added to SharpSeq \cite{le2024sharpseq} on the MAVEN and ACE streams of Chapter~\ref{ch:two}, with the same protocol and the same baselines. The test is demanding because SharpSeq already contains MOO and SAM. Table~\ref{tab:c3-ced} shows a gain of $3.32$ points after the last task of MAVEN and $2.02$ on ACE, where the improvement is present at every task. On MAVEN the first two tasks lose slightly ($1.86$ and $0.22$ points), that is, plasticity at the start is exchanged for retention. The final scores, $61.17$ and $63.57$, are near those of \textsc{Mozila} ($61.49$ and $64.27$), and were obtained without head preservation.
+Table~\ref{tab:c3-llm} reports the comparison with replay across five encoders. Replacing BERT with the larger pretrained encoders generally improves average accuracy, and \textsc{Sirus} outperforms CPL in every evaluated setting. \textsc{Pragas} further improves both frameworks with every encoder on both benchmarks. For example, integrating \textsc{Pragas} into \textsc{Sirus} with BGE improves average accuracy on TACRED from $76.79\%$ to $84.86\%$, while the same combination with Llama\,3 achieves the highest FewRel accuracy of $88.96\%$. The benefits of description-guided learning, augmented supervision and adaptive optimization are therefore not specific to BERT. This observation also motivates the study of continual learning with large language models in Chapter~\ref{ch:four}, where the model performs information extraction directly rather than serving only as a representation encoder.
+
+\subsection{Analysis of description-guided contrastive learning}\label{sec:c3-sirus-eval}
+
+Having established the overall effectiveness of \textsc{Sirus}, we further investigate its ability to discriminate between semantically similar relations. All analyses in this subsection are conducted using BERT as the encoder.
+\paragraph{Discrimination of semantically similar relations.}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ch3_confusion.pdf}
+  \caption{Confusion among relations that the clustering of descriptions has grouped as similar: CPL\_MI, ConPL and \textsc{Sirus} (source: \pubref{sirus})}\label{fig:c3-confusion}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Relations of the two clusters in Figure~\ref{fig:c3-confusion} and their descriptions (source: \pubref{sirus})}\label{tab:c3-desc}
+  \small
+  \begin{tabular}{p{5cm} p{9.5cm}}
+    \toprule
+    Relation & Description\\
+    \midrule
+    headquarters location & city where an organization's headquarters is or has been situated\\
+    work location & location where persons or organizations were actively participating in employment, business, or other work\\
+    location of formation & location where a group or organization was formed\\
+    located in the administrative territorial entity & the item is located on the territory of the following administrative entity\\
+    country of citizenship & the object is a country that recognizes the subject as its citizen\\
+    country & sovereign state of this item (not to be used for human beings)\\
+    country of origin & country of origin of this item (creative work, food, phrase, product, etc.)\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Figure~\ref{fig:c3-confusion} illustrates the confusion patterns of CPL\_MI, ConPL, and \textsc{Sirus} for two groups of semantically similar relations identified through description-based clustering. Their relation descriptions are presented in Table~\ref{tab:c3-desc}. Although the relations within each group share common semantic characteristics, their distinctions are essential for accurate relation extraction. For instance, \textit{country of origin} may be confused with \textit{country of citizenship}, while \textit{headquarters location} may be mistaken for \textit{location of formation}.
+
+CPL\_MI produces 32 confusions between \textit{country} and \textit{country of origin}. ConPL, which explicitly addresses similar relations through prototype-based learning and a focal loss, reduces this number to 19. With \textsc{Sirus}, the confusion matrices exhibit a stronger concentration of predictions along the diagonal and fewer errors among the examined relations. These results support the use of label descriptions as a complementary source of information for identifying potentially confusing relations when instance-level supervision is limited.
+
+\paragraph{Contribution of learning objectives.}
+
+\begin{table}[!htbp]
+  \centering
+  \begin{minipage}[t]{0.56\linewidth}
+    \centering
+    \caption{Ablation of the losses of \textsc{Sirus} with BERT: accuracy (\%) after the last task and on average over the stream}\label{tab:c3-sirus-abl}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{l cc cc}
+      \toprule
+      & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+      Variant & $\mathcal{T}_8$ & Avg & $\mathcal{T}_8$ & Avg\\
+      \midrule
+      \textsc{Sirus} & \textbf{69.16} & \textbf{78.52} & \textbf{60.68} & \textbf{72.51}\\
+      \quad w/o $\mathcal{L}_{\mathrm{WSC}}$ & 66.85 & 76.50 & 59.48 & 72.12\\
+      \quad w/o $\mathcal{L}_{\mathrm{CMI}}$ & 64.65 & 73.28 & 54.30 & 67.25\\
+      \quad w/o $\mathcal{L}_{\mathrm{DT}}$ & 68.29 & 78.28 & 59.50 & 71.81\\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.40\linewidth}
+    \centering
+    \caption{Final accuracy (\%) of \textsc{Sirus} with different clustering algorithms ($|\mathcal{Y}|$: number of relations)}\label{tab:c3-cluster}
+    %% NOTE FOR THE AUTHOR: the paper states that this table is on TACRED, but 69.16 is the FewRel score of SIRUS
+    %% (TACRED: 60.68). Check which dataset was used and correct the text and the caption accordingly.
+    \begin{tabular}{l c}
+      \toprule
+      Clustering & Accuracy\\
+      \midrule
+      $K$-means, $K=|\mathcal{Y}|/2$ & 66.89\\
+      $K$-means, $K=|\mathcal{Y}|/3$ & 67.20\\
+      DBSCAN & 67.18\\
+      Agglomerative & \textbf{69.16}\\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}
+\end{table}
+
+Table~\ref{tab:c3-sirus-abl} examines the individual contributions of the three discriminative learning objectives. Removing any objective reduces final and average accuracy on both datasets. The largest degradation occurs when the cluster-based mutual information loss $\mathcal{L}_{\mathrm{CMI}}$ is removed, with final accuracy decreasing by $4.51$ points on FewRel and $6.38$ points on TACRED. This result supports the importance of aligning instance representations with the semantic information encoded in relation descriptions, particularly when only a few examples are available.
+
+Removing the weighted supervised contrastive loss $\mathcal{L}_{\mathrm{WSC}}$ reduces final accuracy by $2.31$ and $1.20$ points, respectively, indicating the benefit of emphasizing informative interactions among similar relations. The double triplet loss $\mathcal{L}_{\mathrm{DT}}$ provides smaller but consistent improvements. One possible explanation is that the clusters tend to stabilize after the initial training steps, reducing the relative contribution of centroid-level constraints as learning progresses. Taken together, the ablation results indicate that the three objectives contribute to different aspects of representation discrimination, with instance--description alignment playing the most prominent role in these experiments.
+
+\paragraph{Clustering strategy and hyperparameter sensitivity.}
+
+We further examine the choice of clustering algorithm by replacing agglomerative clustering with $K$-means and DBSCAN. As shown in Table~\ref{tab:c3-cluster}, agglomerative clustering outperforms the alternatives by $1.96$--$2.27$ percentage points. In addition to its empirical advantage, threshold-based agglomerative clustering does not require the number of clusters to be specified in advance, which is desirable in a continual learning scenario where the set of observed relations evolves over time. It also allows clusters of varying sizes, accommodating small groups of semantically similar relations.
+
+We additionally investigate the sensitivity to the loss weights on TACRED. Fixing $\lambda_1=1$ and varying $\lambda_2\in\{0.5,1,1.5,2\}$ and $\lambda_3\in\{0.25,0.5,0.75,1\}$ results in final accuracies ranging from $57.16\%$ to $60.68\%$. The lowest accuracy is observed when both weights are small, suggesting that the description-alignment and centroid-based objectives provide useful complementary constraints.
+
+\paragraph{Computational efficiency.}
+On TACRED, a training epoch takes $22.89$ seconds with \textsc{Sirus}, compared with $10.34$ and $11.30$ seconds for CPL and CPL\_MI, respectively, when measured on an RTX 3090 with a batch size of 16. The clustering operation itself accounts for approximately $0.05$ seconds per mini-batch, while most of the additional cost arises from repeatedly encoding relation descriptions. It should be noted that the reported times for CPL and CPL\_MI exclude the cost of generating additional training sentences using an external LLM. The comparison therefore characterizes the measured training-stage overhead rather than the full end-to-end cost of the competing frameworks.
+
+\subsection{Analysis of pairwise augmentation and guided optimization}\label{sec:c3-pragas-eval}
+
+The preceding results establish the effectiveness of description-guided learning in distinguishing semantically similar relations. We now investigate how \textsc{Pragas} further improves learning under limited supervision. Unless otherwise specified, the following analyses use CPL as the underlying framework, allowing the contributions of PairAug and GuidedSAM to be examined without the additional description-guided objectives of \textsc{Sirus}.
+
+\paragraph{Contribution of framework components.}\label{sec:c3-ablation}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Ablation on CPL + \textsc{Pragas}: accuracy (\%) after the last task and on average}\label{tab:c3-abl}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Setting & $\mathcal{T}_8$ & Avg & $\mathcal{T}_8$ & Avg\\
+    \midrule
+    CPL + \textsc{Pragas} & 68.16 & 78.76 & 64.00 & 74.98\\
+    \quad w/o GuidedSAM & 68.04 & 78.57 & 60.33 & 71.41\\
+    \quad w/o PairAug & 65.49 & 75.75 & 52.19 & 66.76\\
+    \quad w/o both (= CPL) & 65.63 & 75.53 & 52.42 & 66.60\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+As shown in Table~\ref{tab:c3-abl}, PairAug accounts for a substantial portion of the improvements on both benchmarks. Removing PairAug reduces average accuracy from $78.76\%$ to $75.75\%$ on FewRel and from $74.98\%$ to $66.76\%$ on TACRED, leaving performance close to that of the original CPL. Removing GuidedSAM instead reduces average accuracy by $0.19$ and $3.57$ points, respectively.
+
+The interaction between the two components is particularly informative. Without PairAug, GuidedSAM improves average accuracy over CPL by only $0.22$ points on FewRel and $0.16$ points on TACRED. In the presence of PairAug, its contributions are $0.19$ and $3.57$ points, respectively. Thus, on TACRED, enriching the training supervision substantially increases the benefit obtained from sharpness-aware optimization, while the incremental benefit on FewRel remains small. This observation is consistent with the discussion of training-signal reliability in Chapter~\ref{ch:two} and Section~\ref{sec:c3-guided}, although the ablation results alone do not establish the underlying causal mechanism.
+
+\paragraph{Effectiveness of augmentation-based objectives.}\label{sec:c3-lossabl}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Effect of removing a pair loss from CPL + \textsc{Pragas}: average accuracy (\%) and significance of the difference to the full model}\label{tab:c3-lossabl}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Setting & Avg & $p$ ($t$-test) & Avg & $p$ ($t$-test)\\
+    \midrule
+    Full & 78.76 & --- & 74.98 & ---\\
+    w/o $\mathcal{L}_{\mathrm{ML}}$ & 78.28 & 0.003 & 74.76 & 0.225\\
+    w/o $\mathcal{L}_{\mathrm{CL}}$ & 78.33 & 0.012 & 73.93 & 0.007\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:c3-lossabl} analyzes the two objectives introduced by PairAug. Removing the individual-relation margin loss decreases average accuracy by $0.48$ points on FewRel and $0.22$ points on TACRED. Removing the relation-pair contrastive loss results in decreases of $0.43$ and $1.05$ points, respectively. Three of the four differences are significant under the unadjusted paired $t$-test at the $5\%$ level, with corresponding effect sizes ranging from $1.57$ to $2.16$; the margin loss on TACRED does not reach statistical significance ($p=0.225$). The larger contribution of the relation-pair objective on TACRED suggests that supervision over relation combinations is particularly useful on this benchmark. Nevertheless, most of the gains from PairAug are retained when either objective is used independently, indicating that both provide useful supervision from composite instances.
+
+\paragraph{Analysis of sharpness-aware optimization.}\label{sec:c3-samvar}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Average accuracy (\%) with different sharpness-aware optimizers inside \textsc{Pragas}}\label{tab:c3-samvar}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Optimizer & CPL & \textsc{Sirus} & CPL & \textsc{Sirus}\\
+    \midrule
+    SAM & 78.29 & 78.48 & 73.41 & 74.56\\
+    ASAM & 78.39 & 79.23 & 74.36 & 77.27\\
+    ESAM & 78.40 & 78.69 & 72.78 & 74.59\\
+    GCSAM & 78.32 & 78.87 & 73.40 & 75.14\\
+    Friendly SAM & 78.18 & 79.04 & 73.74 & 74.71\\
+    Lookbehind-ASAM & 75.42 & 78.93 & 73.78 & 77.26\\
+    \midrule
+    GuidedSAM & \textbf{78.76} & \textbf{79.92} & \textbf{74.98} & \textbf{77.55}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+To assess the effectiveness of the adaptive optimization strategy, we replace GuidedSAM with SAM, ASAM, ESAM \cite{du2021}, GCSAM \cite{hassan2025gcsam}, Friendly SAM \cite{li2024friendly}, and Lookbehind-ASAM \cite{mordido2023}, while retaining the remaining framework components. Table~\ref{tab:c3-samvar} reports the corresponding average accuracies for both CPL and \textsc{Sirus} on FewRel and TACRED.
+
+GuidedSAM achieves the highest average accuracy in all four settings, outperforming the strongest alternative by $0.28$--$0.69$ percentage points. ASAM ranks among the two strongest alternatives in each setting, supporting its use as the basis of GuidedSAM. Compared directly with ASAM, GuidedSAM consistently improves performance, suggesting that adapting the perturbation radius according to representation deviation provides an additional benefit. However, the margins are modest relative to the reported standard deviations across runs ($0.6$--$1.7$ points); these comparisons should therefore be interpreted as consistent descriptive improvements rather than evidence of statistical significance.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Average accuracy (\%) for different numbers $k_{\mathrm{s}}$ of salient tokens}\label{tab:c3-topk}
+  \begin{tabular}{l ccccc}
+    \toprule
+    & $k_{\mathrm{s}}=3$ & $k_{\mathrm{s}}=5$ & $k_{\mathrm{s}}=10$ & $k_{\mathrm{s}}=15$ & $k_{\mathrm{s}}=20$\\
+    \midrule
+    FewRel & 78.37 & 78.28 & \textbf{78.76} & 78.34 & 78.25\\
+    TACRED & 74.70 & 74.62 & \textbf{74.98} & 74.82 & 74.87\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+We also examine the sensitivity of GuidedSAM to the number of salient tokens used to compute the SD score. As shown in Table~\ref{tab:c3-topk}, selecting ten salient tokens produces the highest average accuracy on both benchmarks. A possible explanation is that a very small subset may omit informative relational cues, while a larger subset may include less informative tokens. The observed variation remains limited, with maximum differences of $0.51$ and $0.36$ points on FewRel and TACRED, respectively. Additional one-at-a-time variations of the remaining hyperparameters ($\lambda_\rho$, $\rho$, $\lambda_{\mathrm{A}}$, $\lambda_{\mathrm{D}}$, $\lambda_{\mathrm{ML}}$, $\lambda_{\mathrm{CL}}$, and $\mu_{\mathrm{ML}}$) result in accuracy variations of at most $0.59$ and $1.85$ points, respectively, within the investigated ranges.
+
+\paragraph{Knowledge retention.}\label{sec:c3-forget}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figures/ch3_forgetting.pdf}
+  \caption{Accuracy (\%) on each task along the stream, for CPL without and with \textsc{Pragas} (source: \pubref{pragas})}\label{fig:c3-forget}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Average accuracy (Avg, higher is better) and average forgetting ($\mathrm{FGT}$, lower is better) over six seeds}\label{tab:c3-fgt}
+  \begin{tabular}{l cc cc}
+    \toprule
+    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    Method & Avg & $\mathrm{FGT}$ & Avg & $\mathrm{FGT}$\\
+    \midrule
+    CPL & 75.53 & 11.87 & 66.60 & 24.18\\
+    CPL + \textsc{Pragas} & 78.76 & 15.86 & 74.98 & 16.92\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Figure~\ref{fig:c3-forget} illustrates the evolution of task-wise accuracy throughout the continual learning process. Compared with CPL, the integration of \textsc{Pragas} generally maintains higher accuracy across the stream, with more pronounced differences in later tasks. To complement this analysis, Table~\ref{tab:c3-fgt} reports average accuracy together with the forgetting measure defined in Equation~\eqref{eq:c1-fgt}.
+
+On TACRED, \textsc{Pragas} simultaneously improves average accuracy and reduces forgetting from $24.18$ to $16.92$, corresponding to a relative reduction of approximately $30\%$. On FewRel, however, average accuracy increases by $3.23$ points while forgetting increases by $3.99$ points. These results illustrate that improvements in overall continual learning performance do not necessarily imply a reduction in measured forgetting. Since the forgetting measure depends on the highest previously attained accuracy, stronger initial acquisition may also result in a larger subsequent decline. The task-wise trajectories and final accuracy should therefore be considered alongside forgetting when evaluating the stability--plasticity trade-off. The results on FewRel indicate that \textsc{Pragas} does not uniformly reduce forgetting across benchmarks, despite its improvements in average and final accuracy.
+
+\paragraph{Computational efficiency.}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Total training time and overhead relative to CPL}\label{tab:c3-time}
+  \begin{tabular}{l l rr}
+    \toprule
+    Dataset & Model & Time (s) & Overhead (\%)\\
+    \midrule
+    \multirow{3}{*}{FewRel} & CPL & 10,686 & ---\\
+     & CPL + SAM & 19,620 & 83.60\\
+     & CPL + \textsc{Pragas} & 20,938 & 95.94\\
+    \midrule
+    \multirow{3}{*}{TACRED} & CPL & 6,374 & ---\\
+     & CPL + SAM & 9,710 & 52.34\\
+     & CPL + \textsc{Pragas} & 10,060 & 57.83\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:c3-time} reports the total training time relative to CPL. Integrating \textsc{Pragas} increases training time by $95.94\%$ on FewRel and $57.83\%$ on TACRED. A substantial portion of this overhead is already present when conventional SAM is introduced into CPL, reflecting the additional gradient evaluation required by sharpness-aware optimization. Relative to CPL + SAM, the full framework introduces a further overhead equivalent to approximately $12.3\%$ and $5.5\%$ of the original CPL training time on FewRel and TACRED, respectively. These comparisons suggest that the additional cost of the augmentation and adaptive optimization components is modest relative to the cost of SAM itself, although the measurements do not isolate the runtime of each component individually. At inference time, neither composite instance construction nor sharpness-aware optimization is required, and the prediction mechanism of the underlying framework remains unchanged.
+
+\subsection{Generalization of Pragas to continual event detection}\label{sec:c3-ced}
+
+Although \textsc{Pragas} is primarily developed for FCRE, its two components are not inherently restricted to relation extraction. PairAug constructs additional supervision from pairs of labeled instances, while GuidedSAM adapts the perturbation radius using changes in representation geometry. To examine their applicability to another continual information extraction task, we integrate \textsc{Pragas} into SharpSeq \cite{le2024sharpseq} and evaluate it on the MAVEN and ACE benchmarks following the continual event detection protocol introduced in Chapter~\ref{ch:two}. SharpSeq provides a relevant baseline for this investigation because it already incorporates multi-objective and sharpness-aware optimization.
 
 \begin{table}[!htbp]
   \centering
@@ -808,19 +817,25 @@ Neither PairAug nor GuidedSAM refers to relations. To verify the generality they
   \end{tabular}
 \end{table}
 
+As shown in Table~\ref{tab:c3-ced}, integrating \textsc{Pragas} into SharpSeq improves final F1 by $3.32$ points on MAVEN and $2.02$ points on ACE, reaching $61.17\%$ and $63.57\%$, respectively. On ACE, improvements over SharpSeq are observed at every task. On MAVEN, the integrated framework initially performs slightly worse at the first two tasks but surpasses SharpSeq from the third task onward, with the advantage increasing toward the end of the stream. This pattern indicates that the benefits of the proposed components can become more apparent as continual learning progresses.
+
+The resulting final scores approach those of \textsc{Mozila} reported in Chapter~\ref{ch:two} ($61.49\%$ on MAVEN and $64.27\%$ on ACE), without incorporating language model head preservation. These results provide evidence that the supervision enrichment and adaptive optimization strategies developed in this chapter can also benefit continual event detection under the evaluated protocol, extending their applicability beyond few-shot continual relation extraction.
+
 %% ==========================================================================================
 \section{Discussion}\label{sec:c3-discussion}
 
-\paragraph{Two ways of enriching the memory.} Chapter~\ref{ch:two} fits a distribution to each old label and samples from it; this chapter recombines the stored examples with the others. The former needs enough instances to estimate a distribution, and the latter needs only one. They are suited to different amounts of data and follow the same principle: without a denser signal for the old labels, neither balancing of gradients nor flatness is of use.
+\paragraph{Enriching supervision under different levels of data scarcity.}
+The findings of Chapters~\ref{ch:two} and~\ref{ch:three} highlight the importance of enriching historical supervision in continual learning. While Chapter~\ref{ch:two} generates synthetic representations by modeling class-specific distributions, this chapter derives additional supervision through compositional interactions between available instances. These approaches are suited to different levels of data availability: distribution-based augmentation relies on sufficiently representative examples, whereas pairwise augmentation remains applicable even with a single exemplar per class. Their effectiveness suggests that the utility of replay memory depends not only on the number of stored instances but also on how effectively additional learning signals can be derived from them.
 
-\paragraph{Flatness.} Chapter~\ref{ch:two} introduced flatness as the criterion that looks ahead, with fixed radius and an empirical rule on where to apply it. Here the rule has been explained by data density and the radius has been tied to the drift of the model. The two findings together can be stated as a principle: in continual learning, sharpness should be estimated where gradients are reliable and over a distance that reflects how much the model is changing.
+\paragraph{Representation-aware learning and optimization.}
+Beyond enriching supervision, this chapter demonstrates the importance of exploiting the relational structure of the representation space. Semantic relationships among labels provide complementary supervision for distinguishing similar relations, while changes in token-level relational geometry offer informative signals for adapting the optimization process. Together with the findings of Chapter~\ref{ch:two}, these results suggest that effective continual learning requires consideration of both the reliability of the available supervision and the evolution of learned representations. However, improved overall performance does not necessarily imply reduced forgetting, as observed on FewRel, highlighting the importance of jointly considering knowledge acquisition and retention.
 
-\paragraph{Similar labels and sparse supervision.} The two parts of the framework act on different causes. \textsc{Sirus} uses descriptions to tell which relations are similar, and the confusion among them decreases (Figure~\ref{fig:c3-confusion}). \textsc{Pragas} does not use this information; it raises the density of supervision and stabilises the optimisation for all labels. Its gains add to those of \textsc{Sirus}, which shows that the separation identified by the descriptions is learned better when the supervision is richer. Whether \textsc{Pragas} by itself reduces the confusion among similar relations was not measured, and is left for further analysis.
-
-\paragraph{Limitations.} Training takes twice as long as for the base methods. The results refer to $m=1$ and sentence-level English benchmarks; with larger buffers the relative gain may be smaller. On FewRel forgetting in the sense of $\mathrm{FGT}$ is not reduced.
+\paragraph{Beyond classification-based information extraction.}
+Despite addressing complementary challenges in continual learning, the approaches developed in Chapters~\ref{ch:two} and~\ref{ch:three} share a fundamental assumption: information extraction is formulated as a classification problem in which candidate event triggers or entity pairs are provided in advance. This formulation enables explicit supervision and knowledge preservation at the level of individual extraction instances but does not fully capture the challenges of end-to-end information extraction with generative language models. In the generative setting, the model must jointly identify relevant information and construct structured outputs, introducing additional challenges related to incomplete supervision, omission of previously learned information, and the preservation of structural dependencies. These challenges motivate Chapter~\ref{ch:four}, which extends the investigation of continual learning from discriminative representation learning to knowledge-preserving generative information extraction.
 
 %% ==========================================================================================
 \section{Conclusions of the chapter}\label{sec:c3-summary}
-The chapter dealt with continual extraction from a few examples per label, in two steps. \textsc{Sirus} uses relation descriptions to tell which labels are similar and separates them without relying on the examples, which reduces the confusion among similar relations. \textsc{Pragas} then enriches the supervision and stabilises the optimisation. Pairwise augmentation turns $n$ examples into a number of composites of the order of $n^2$ and supervises them both on the single labels and on the pairs, which forces the representation to separate relations that share a context. Sharpness-aware minimisation was shown to fail on sparse replay data, a fact explained by the unreliability of their gradients; GuidedSAM applies it where it is meaningful and adapts its radius to the drift of the relational geometry. The final framework, \textsc{Sirus}\,+\,\textsc{Pragas}, reaches an average accuracy of $79.93\%$ on FewRel and $77.55\%$ on TACRED with BERT, the best among all compared methods, and remains the best with encoders based on LLMs. \textsc{Pragas} alone improves the average accuracy of its two bases by $2.25$ to $8.38$ points and carries over to event detection. The results of the chapter have been published in \pubref{sirus} and \pubref{pragas}.
+This chapter has investigated continual information extraction under few-shot supervision, addressing the complementary challenges of representation discrimination, data scarcity, and knowledge retention. To improve the discrimination of semantically similar relations, \textsc{Sirus} exploits semantic relationships among relation descriptions to guide contrastive learning beyond the supervision provided by individual training instances. Building upon this approach, \textsc{Pragas} further enhances representation learning through pairwise augmentation and adapts the optimization process according to changes in relational representation geometry.
+Together, these contributions extend the findings of Chapter~\ref{ch:two} by demonstrating the importance of incorporating semantic knowledge, enriching available supervision, and adapting sharpness-aware optimization under limited data availability. Extensive experiments across different encoder architectures and the successful extension to continual event detection demonstrate the effectiveness and broader applicability of the proposed approaches. The research presented in this chapter has been published in \pubref{sirus} and \pubref{pragas}.
 
-In this chapter as in the previous one the model receives the candidates, entity pairs or spans, and decides on a label. The next chapter removes this last assumption.
+While Chapters~\ref{ch:two} and~\ref{ch:three} address complementary challenges in continual information extraction, both operate within a classification-based formulation that assumes the availability of predefined extraction candidates. Moving beyond this assumption introduces new challenges in identifying relevant information, generating structured outputs, and preserving previously acquired knowledge under incomplete supervision. These challenges constitute the focus of Chapter~\ref{ch:four}, which extends the investigation to end-to-end continual information extraction with large language models.

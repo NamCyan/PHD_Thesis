@@ -6941,8 +6941,8 @@
       \strng{authornamehash}{c237483431fea681283a37adbb23a59f}
       \strng{authorfullhash}{98727554c4bba91b816ee5460793be4e}
       \strng{authorfullhashraw}{98727554c4bba91b816ee5460793be4e}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:2307.09288}
@@ -7209,6 +7209,34 @@
       \endverb
       \verb{url}
       \verb https://openreview.net/forum?id=bZBJFrxH1H
+      \endverb
+    \endentry
+    \entry{gemma3}{article}{}{}
+      \name{author}{1}{}{%
+        {{hash=351c00969359c04c1e107ff4bdd80d9e}{%
+           family={{Gemma Team}},
+           familyi={G\bibinitperiod}}}%
+      }
+      \strng{namehash}{351c00969359c04c1e107ff4bdd80d9e}
+      \strng{fullhash}{351c00969359c04c1e107ff4bdd80d9e}
+      \strng{fullhashraw}{351c00969359c04c1e107ff4bdd80d9e}
+      \strng{bibnamehash}{351c00969359c04c1e107ff4bdd80d9e}
+      \strng{authorbibnamehash}{351c00969359c04c1e107ff4bdd80d9e}
+      \strng{authornamehash}{351c00969359c04c1e107ff4bdd80d9e}
+      \strng{authorfullhash}{351c00969359c04c1e107ff4bdd80d9e}
+      \strng{authorfullhashraw}{351c00969359c04c1e107ff4bdd80d9e}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{arXiv preprint arXiv:2503.19786}
+      \field{title}{Gemma 3 Technical Report}
+      \field{year}{2025}
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2503.19786
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2503.19786
       \endverb
     \endentry
   \enddatalist
