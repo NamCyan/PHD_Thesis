@@ -72,16 +72,16 @@
 \fi
 
 %% ---------------------------------------------------------------- headings
-%% Chapter: Arial 16 bold, upper case, "1." (no word "Chapter", no Roman numerals).
+%% Chapter: Arial 16 bold, centred, upper case; "CHAPTER 1." with class option [chapter], else "1." (no Roman numerals).
 %% Section (1.1): Arial 14 bold.  Sub-section (1.1.1): Arial 13 bold.
 %% Sub-sub-section (1.1.1.1): Arial 13 regular italic.  At most 4 number groups.
 \RequirePackage{titlesec}
-\newcommand\hust@chapfont{\raggedright\sffamily\bfseries\fontsize{16}{20}\selectfont}
+\newcommand\hust@chapfont{\centering\sffamily\bfseries\fontsize{16}{20}\selectfont}
 \newcommand\hust@secfont{\sffamily\bfseries\fontsize{14}{18}\selectfont}
 \newcommand\hust@subfont{\sffamily\bfseries\fontsize{13}{17}\selectfont}
 \newcommand\hust@subsubfont{\sffamily\mdseries\itshape\fontsize{13}{17}\selectfont}
 \newcommand\hust@chaplabel{\ifhust@chapname\chaptername~\fi\thechapter.}
-\titleformat{\chapter}[hang]{\hust@chapfont}{\hust@chaplabel}{0.6em}{\MakeUppercase}
+\titleformat{\chapter}[block]{\hust@chapfont}{\MakeUppercase{\hust@chaplabel}}{0.4em}{\MakeUppercase}
 \titlespacing*{\chapter}{0pt}{0pt}{24pt}
 \titleformat{\section}{\hust@secfont}{\thesection}{0.6em}{}
 \titlespacing*{\section}{0pt}{14pt plus 2pt minus 2pt}{6pt plus 1pt}
@@ -126,9 +126,15 @@
 %% ---------------------------------------------------------------- table of contents / lists
 \RequirePackage{titletoc}
 \contentsmargin{2em}
-\titlecontents{chapter}[2em]{\addvspace{6pt}\bfseries}%
-  {\contentslabel[\thecontentslabel.]{2em}\MakeUppercase}{\hspace*{-2em}\MakeUppercase}%
-  {\hfill\contentspage}
+\ifhust@chapname
+  \titlecontents{chapter}[0pt]{\addvspace{6pt}\bfseries}%
+    {\MakeUppercase{\chaptername}~\thecontentslabel.\ \MakeUppercase}{\MakeUppercase}%
+    {\hfill\contentspage}
+\else
+  \titlecontents{chapter}[2em]{\addvspace{6pt}\bfseries}%
+    {\contentslabel[\thecontentslabel.]{2em}\MakeUppercase}{\hspace*{-2em}\MakeUppercase}%
+    {\hfill\contentspage}
+\fi
 \titlecontents{section}[4.5em]{}{\contentslabel{2.5em}}{\hspace*{-2.5em}}%
   {\nobreak\titlerule*[.5pc]{.}\contentspage}
 \titlecontents{subsection}[8em]{}{\contentslabel{3.5em}}{\hspace*{-3.5em}}%

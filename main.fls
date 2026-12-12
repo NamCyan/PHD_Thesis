@@ -397,9 +397,6 @@ INPUT ./figures/ch4_stripping_stats.pdf
 INPUT ./figures/ch4_overview.pdf
 INPUT ./figures/ch4_overview.pdf
 INPUT ./figures/ch4_overview.pdf
-INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm
-INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmmi7.tfm
-INPUT /usr/local/texlive/2026/texmf-dist/fonts/tfm/public/cm/cmmi5.tfm
 INPUT ./figures/ch4_pertask.pdf
 INPUT ./figures/ch4_pertask.pdf
 INPUT ./figures/ch4_pertask.pdf
@@ -423,9 +420,6 @@ INPUT ./chapters/appendix.tex
 INPUT ./chapters/appendix.tex
 INPUT ./chapters/appendix.tex
 INPUT chapters/appendix.tex
-INPUT ./figures/ch3_sam_study.pdf
-INPUT ./figures/ch3_sam_study.pdf
-INPUT ./figures/ch3_sam_study.pdf
 INPUT main.aux
 INPUT ./main.out
 INPUT ./main.out

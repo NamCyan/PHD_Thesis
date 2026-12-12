@@ -1,5 +1,5 @@
 %% Doctoral dissertation. Build: latexmk -xelatex main.tex
-\documentclass{hustthesis}   % option [chapter] -> headings "Chapter 1."
+\documentclass[chapter]{hustthesis}   % option [chapter] -> headings "Chapter 1."
 \addbibresource{references.bib}
 \input{info}
 
@@ -29,7 +29,7 @@
 \input{chapters/chapter4}          % End-to-end continual extraction with LLMs (Midas)
 \input{chapters/conclusion}
 \input{publications}               % list of the author's published works (shared with summary/collection)
-\printbibliography                 % References, numbered by first citation
+{\sloppy\printbibliography}       % References, numbered by first citation; \sloppy keeps long entries inside the margin
 
 % ---- appendices (optional)
 \appendix

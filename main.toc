@@ -13,7 +13,7 @@
 \contentsline {paragraph}{Research scope.}{5}{paragraph*.20}%
 \contentsline {paragraph}{Scientific significance.}{8}{paragraph*.21}%
 \contentsline {paragraph}{Practical significance.}{8}{paragraph*.22}%
-\contentsline {chapter}{\numberline {1}Overview}{10}{chapter.1}%
+\contentsline {chapter}{\numberline {1}Overview of Continual Learning for Information Extraction}{10}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Information extraction}{10}{section.1.1}%
 \contentsline {subsection}{\numberline {1.1.1}Event detection}{11}{subsection.1.1.1}%
 \contentsline {subsection}{\numberline {1.1.2}Relation extraction}{12}{subsection.1.1.2}%
@@ -29,12 +29,12 @@
 \contentsline {subsection}{\numberline {1.3.4}Benchmarks}{22}{subsection.1.3.4}%
 \contentsline {subsection}{\numberline {1.3.5}Evaluation protocol and metrics}{22}{subsection.1.3.5}%
 \contentsline {section}{\numberline {1.4}Technical foundations}{23}{section.1.4}%
-\contentsline {subsection}{\numberline {1.4.1}Pre-trained language models}{23}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.1}Pretrained language models}{23}{subsection.1.4.1}%
 \contentsline {subsection}{\numberline {1.4.2}Knowledge distillation}{24}{subsection.1.4.2}%
 \contentsline {paragraph}{Output distillation.}{24}{paragraph*.27}%
 \contentsline {paragraph}{Relational distillation.}{24}{paragraph*.28}%
 \contentsline {subsection}{\numberline {1.4.3}Contrastive learning}{25}{subsection.1.4.3}%
-\contentsline {section}{\numberline {1.5}Related works}{25}{section.1.5}%
+\contentsline {section}{\numberline {1.5}Related work}{25}{section.1.5}%
 \contentsline {paragraph}{Continual event detection.}{25}{paragraph*.29}%
 \contentsline {paragraph}{Continual relation extraction.}{26}{paragraph*.30}%
 \contentsline {paragraph}{Multi-objective optimization in continual learning.}{26}{paragraph*.31}%
@@ -47,45 +47,45 @@
 \contentsline {section}{\numberline {2.2}Memory-based continual extraction as multi-task learning}{31}{section.2.2}%
 \contentsline {subsection}{\numberline {2.2.1}Learning objectives in memory-based continual extraction}{31}{subsection.2.2.1}%
 \contentsline {paragraph}{Current-task objectives.}{31}{paragraph*.35}%
-\contentsline {paragraph}{Memory-based objectives.}{32}{paragraph*.36}%
+\contentsline {paragraph}{Memory-based objectives.}{31}{paragraph*.36}%
 \contentsline {subsection}{\numberline {2.2.2}Multi-objective optimization}{32}{subsection.2.2.2}%
 \contentsline {section}{\numberline {2.3}The Mozila framework}{34}{section.2.3}%
 \contentsline {subsection}{\numberline {2.3.1}Language model head preservation}{34}{subsection.2.3.1}%
-\contentsline {paragraph}{Explicit distribution matching via KL divergence.}{36}{paragraph*.38}%
+\contentsline {paragraph}{Explicit distribution matching via KL divergence.}{35}{paragraph*.38}%
 \contentsline {paragraph}{Instance-level association via mutual information.}{36}{paragraph*.39}%
-\contentsline {paragraph}{Semantic correspondence via optimal transport.}{37}{paragraph*.40}%
-\contentsline {paragraph}{Maintaining semantic correspondence across learning steps.}{38}{paragraph*.42}%
+\contentsline {paragraph}{Semantic correspondence via optimal transport.}{36}{paragraph*.40}%
+\contentsline {paragraph}{Maintaining semantic correspondence across learning steps.}{37}{paragraph*.42}%
 \contentsline {subsection}{\numberline {2.3.2}Sharpness-aware multi-objective optimization}{38}{subsection.2.3.2}%
-\contentsline {paragraph}{Limitations of conventional multi-objective optimization.}{39}{paragraph*.43}%
-\contentsline {paragraph}{Loss landscape geometry and sharpness-aware optimization.}{40}{paragraph*.45}%
+\contentsline {paragraph}{Limitations of conventional multi-objective optimization.}{38}{paragraph*.43}%
+\contentsline {paragraph}{Loss landscape geometry and sharpness-aware optimization.}{39}{paragraph*.45}%
 \contentsline {paragraph}{Selective sharpness-aware optimization for sequential learning.}{41}{paragraph*.46}%
 \contentsline {subsection}{\numberline {2.3.3}Synthetic representations}{42}{subsection.2.3.3}%
-\contentsline {subsection}{\numberline {2.3.4}Training procedure}{44}{subsection.2.3.4}%
-\contentsline {paragraph}{Computational considerations.}{45}{paragraph*.48}%
+\contentsline {subsection}{\numberline {2.3.4}Training procedure}{43}{subsection.2.3.4}%
+\contentsline {paragraph}{Computational considerations.}{44}{paragraph*.48}%
 \contentsline {paragraph}{Theoretical considerations.}{45}{paragraph*.49}%
 \contentsline {section}{\numberline {2.4}Experiments}{45}{section.2.4}%
-\contentsline {subsection}{\numberline {2.4.1}Experimental Setup}{45}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.1}Experimental setup}{45}{subsection.2.4.1}%
 \contentsline {paragraph}{Baselines.}{45}{paragraph*.51}%
-\contentsline {paragraph}{Implementation.}{46}{paragraph*.52}%
+\contentsline {paragraph}{Implementation.}{45}{paragraph*.52}%
 \contentsline {subsection}{\numberline {2.4.2}Comparison with existing methods}{46}{subsection.2.4.2}%
 \contentsline {paragraph}{Significance.}{47}{paragraph*.55}%
 \contentsline {paragraph}{Forgetting analysis.}{47}{paragraph*.56}%
 \contentsline {subsection}{\numberline {2.4.3}Analysis of framework components}{48}{subsection.2.4.3}%
 \contentsline {paragraph}{Interaction between LMHP and synthetic replay.}{48}{paragraph*.58}%
-\contentsline {paragraph}{Effectiveness of sharpness-aware multi-objective optimization.}{49}{paragraph*.59}%
+\contentsline {paragraph}{Effectiveness of sharpness-aware multi-objective optimization.}{48}{paragraph*.59}%
 \contentsline {paragraph}{Effect of different MOO methods.}{49}{paragraph*.61}%
-\contentsline {paragraph}{Comparison of alignment mechanisms.}{50}{paragraph*.63}%
-\contentsline {paragraph}{Analysis of synthetic representations.}{51}{paragraph*.65}%
+\contentsline {paragraph}{Comparison of alignment mechanisms.}{49}{paragraph*.63}%
+\contentsline {paragraph}{Analysis of synthetic representations.}{50}{paragraph*.65}%
 \contentsline {paragraph}{Computational overhead.}{52}{paragraph*.69}%
-\contentsline {subsection}{\numberline {2.4.4}Error analysis}{53}{subsection.2.4.4}%
-\contentsline {paragraph}{Background misclassification.}{53}{paragraph*.72}%
-\contentsline {paragraph}{Semantic confusion between event types.}{53}{paragraph*.73}%
+\contentsline {subsection}{\numberline {2.4.4}Error analysis}{52}{subsection.2.4.4}%
+\contentsline {paragraph}{Background misclassification.}{52}{paragraph*.72}%
+\contentsline {paragraph}{Semantic confusion between event types.}{54}{paragraph*.73}%
 \contentsline {section}{\numberline {2.5}Discussion}{54}{section.2.5}%
 \contentsline {paragraph}{Multi-objective optimization in continual learning.}{54}{paragraph*.74}%
 \contentsline {paragraph}{Beyond the preservation of task-specific predictions.}{54}{paragraph*.75}%
 \contentsline {paragraph}{Trade-off between effectiveness and computational efficiency.}{55}{paragraph*.76}%
 \contentsline {paragraph}{Semantic discrimination under limited supervision.}{55}{paragraph*.77}%
-\contentsline {section}{\numberline {2.6}Conclusions of the chapter}{55}{section.2.6}%
+\contentsline {section}{\numberline {2.6}Conclusions of the chapter}{56}{section.2.6}%
 \contentsline {chapter}{\numberline {3}Discriminative Representation Learning and Optimization for Few-Shot Continual Information Extraction}{57}{chapter.3}%
 \contentsline {section}{\numberline {3.1}Introduction}{57}{section.3.1}%
 \contentsline {section}{\numberline {3.2}Preliminaries}{59}{section.3.2}%
@@ -103,45 +103,45 @@
 \contentsline {paragraph}{Construction of composite instances.}{65}{paragraph*.86}%
 \contentsline {paragraph}{Individual-relation discrimination.}{65}{paragraph*.87}%
 \contentsline {paragraph}{Relation-pair contrastive learning.}{66}{paragraph*.88}%
-\contentsline {paragraph}{Learning objective on composite instances.}{67}{paragraph*.89}%
+\contentsline {paragraph}{Learning objective on composite instances.}{66}{paragraph*.89}%
 \contentsline {subsection}{\numberline {3.4.2}Guided sharpness-aware optimization}{67}{subsection.3.4.2}%
 \contentsline {paragraph}{Measuring representation deviation via salient distillation.}{67}{paragraph*.90}%
 \contentsline {paragraph}{Adaptive perturbation radius.}{68}{paragraph*.91}%
-\contentsline {paragraph}{Training procedure.}{70}{paragraph*.92}%
+\contentsline {paragraph}{Training procedure.}{69}{paragraph*.92}%
 \contentsline {section}{\numberline {3.5}Experiments}{70}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Experimental setup}{71}{subsection.3.5.1}%
-\contentsline {paragraph}{Datasets and evaluation metrics.}{71}{paragraph*.93}%
+\contentsline {subsection}{\numberline {3.5.1}Experimental setup}{70}{subsection.3.5.1}%
+\contentsline {paragraph}{Datasets and evaluation metrics.}{70}{paragraph*.93}%
 \contentsline {paragraph}{Compared methods.}{71}{paragraph*.94}%
 \contentsline {paragraph}{Implementation details.}{71}{paragraph*.95}%
 \contentsline {subsection}{\numberline {3.5.2}Comparison with existing methods}{71}{subsection.3.5.2}%
-\contentsline {paragraph}{Overall performance.}{72}{paragraph*.96}%
-\contentsline {paragraph}{Results with larger pretrained encoders.}{73}{paragraph*.98}%
+\contentsline {paragraph}{Overall performance.}{71}{paragraph*.96}%
+\contentsline {paragraph}{Results with larger pretrained encoders.}{72}{paragraph*.98}%
 \contentsline {subsection}{\numberline {3.5.3}Analysis of description-guided contrastive learning}{74}{subsection.3.5.3}%
 \contentsline {paragraph}{Discrimination of semantically similar relations.}{74}{paragraph*.101}%
-\contentsline {paragraph}{Contribution of learning objectives.}{75}{paragraph*.104}%
+\contentsline {paragraph}{Contribution of learning objectives.}{74}{paragraph*.104}%
 \contentsline {paragraph}{Clustering strategy and hyperparameter sensitivity.}{76}{paragraph*.106}%
 \contentsline {paragraph}{Computational efficiency.}{76}{paragraph*.107}%
 \contentsline {subsection}{\numberline {3.5.4}Analysis of pairwise augmentation and guided optimization}{76}{subsection.3.5.4}%
-\contentsline {paragraph}{Contribution of framework components.}{77}{paragraph*.108}%
+\contentsline {paragraph}{Contribution of framework components.}{76}{paragraph*.108}%
 \contentsline {paragraph}{Effectiveness of augmentation-based objectives.}{77}{paragraph*.110}%
 \contentsline {paragraph}{Analysis of sharpness-aware optimization.}{78}{paragraph*.112}%
 \contentsline {paragraph}{Knowledge retention.}{79}{paragraph*.115}%
 \contentsline {paragraph}{Computational efficiency.}{80}{paragraph*.118}%
-\contentsline {subsection}{\numberline {3.5.5}Generalization of Pragas to continual event detection}{81}{subsection.3.5.5}%
-\contentsline {section}{\numberline {3.6}Discussion}{82}{section.3.6}%
-\contentsline {paragraph}{Enriching supervision under different levels of data scarcity.}{82}{paragraph*.121}%
+\contentsline {subsection}{\numberline {3.5.5}Generalization of Pragas to continual event detection}{80}{subsection.3.5.5}%
+\contentsline {section}{\numberline {3.6}Discussion}{81}{section.3.6}%
+\contentsline {paragraph}{Enriching supervision under different levels of data scarcity.}{81}{paragraph*.121}%
 \contentsline {paragraph}{Representation-aware learning and optimization.}{82}{paragraph*.122}%
 \contentsline {paragraph}{Beyond classification-based information extraction.}{82}{paragraph*.123}%
-\contentsline {section}{\numberline {3.7}Conclusions of the chapter}{83}{section.3.7}%
+\contentsline {section}{\numberline {3.7}Conclusions of the chapter}{82}{section.3.7}%
 \contentsline {chapter}{\numberline {4}Continual End-to-End Information Extraction with Large Language Models and Distillation}{84}{chapter.4}%
 \contentsline {section}{\numberline {4.1}Introduction}{84}{section.4.1}%
 \contentsline {section}{\numberline {4.2}Continual generative information extraction}{86}{section.4.2}%
 \contentsline {subsection}{\numberline {4.2.1}Problem formulation}{86}{subsection.4.2.1}%
-\contentsline {paragraph}{Structured extraction records.}{87}{paragraph*.125}%
+\contentsline {paragraph}{Structured extraction records.}{86}{paragraph*.125}%
 \contentsline {paragraph}{Generative learning under evolving schemas.}{87}{paragraph*.126}%
 \contentsline {paragraph}{Evaluation metrics.}{88}{paragraph*.127}%
 \contentsline {subsection}{\numberline {4.2.2}Label stripping under continual supervision}{88}{subsection.4.2.2}%
-\contentsline {paragraph}{Implications for classification-based learning.}{89}{paragraph*.128}%
+\contentsline {paragraph}{Implications for classification-based learning.}{88}{paragraph*.128}%
 \contentsline {paragraph}{Implications for generative learning.}{89}{paragraph*.129}%
 \contentsline {subsection}{\numberline {4.2.3}Characteristics and implications of label stripping}{90}{subsection.4.2.3}%
 \contentsline {paragraph}{Manifestations of forgetting.}{90}{paragraph*.130}%
@@ -157,9 +157,9 @@
 \contentsline {paragraph}{Span-level relational distillation.}{96}{paragraph*.138}%
 \contentsline {subsection}{\numberline {4.3.4}Training procedure}{98}{subsection.4.3.4}%
 \contentsline {section}{\numberline {4.4}Experiments}{98}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Experimental setup}{99}{subsection.4.4.1}%
-\contentsline {paragraph}{Datasets and evaluation protocol.}{99}{paragraph*.139}%
-\contentsline {paragraph}{Compared methods.}{100}{paragraph*.140}%
+\contentsline {subsection}{\numberline {4.4.1}Experimental setup}{98}{subsection.4.4.1}%
+\contentsline {paragraph}{Datasets and evaluation protocol.}{98}{paragraph*.139}%
+\contentsline {paragraph}{Compared methods.}{99}{paragraph*.140}%
 \contentsline {paragraph}{Implementation details.}{100}{paragraph*.141}%
 \contentsline {subsection}{\numberline {4.4.2}Comparison with existing methods}{100}{subsection.4.4.2}%
 \contentsline {paragraph}{Continual event extraction.}{100}{paragraph*.142}%
@@ -173,25 +173,24 @@
 \contentsline {subsection}{\numberline {4.4.4}Applicability and computational efficiency}{106}{subsection.4.4.4}%
 \contentsline {paragraph}{Compatibility with continual LoRA methods.}{106}{paragraph*.157}%
 \contentsline {paragraph}{Effectiveness across language models.}{106}{paragraph*.159}%
-\contentsline {paragraph}{Computational overhead.}{107}{paragraph*.161}%
+\contentsline {paragraph}{Computational overhead.}{106}{paragraph*.161}%
 \contentsline {section}{\numberline {4.5}Discussion}{107}{section.4.5}%
 \contentsline {paragraph}{The role of training supervision in catastrophic forgetting.}{107}{paragraph*.162}%
-\contentsline {paragraph}{A unified perspective on continual information extraction.}{107}{paragraph*.163}%
+\contentsline {paragraph}{A unified perspective on continual information extraction.}{108}{paragraph*.163}%
 \contentsline {paragraph}{Knowledge distillation as a mechanism for continual adaptation.}{108}{paragraph*.164}%
 \contentsline {paragraph}{Limitations and future directions.}{108}{paragraph*.165}%
 \contentsline {section}{\numberline {4.6}Conclusions of the chapter}{108}{section.4.6}%
-\contentsline {chapter}{Conclusions and Future Work}{110}{section*.166}%
+\contentsline {chapter}{Conclusions and Recommendations}{110}{section*.166}%
 \contentsline {chapter}{List of Publications of the Dissertation}{114}{section*.168}%
 \contentsline {chapter}{References}{115}{section*.170}%
-\contentsline {chapter}{Appendix}{128}{section*.172}%
+\contentsline {chapter}{Appendix}{129}{section*.172}%
 \setcounter {tocdepth}{-1}
-\contentsline {section}{\numberline {A.1}Sharpness-aware optimization under limited supervision}{128}{section.A.1}%
-\contentsline {section}{\numberline {A.2}Statistical significance}{128}{section.A.2}%
-\contentsline {section}{\numberline {A.3}Sensitivity to loss weights}{129}{section.A.3}%
-\contentsline {section}{\numberline {A.4}Sharpness-aware optimization for continual event detection}{129}{section.A.4}%
-\contentsline {section}{\numberline {B.1}Forgetting}{131}{section.B.1}%
+\contentsline {section}{\numberline {A.1}Statistical significance}{129}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Sensitivity to loss weights}{129}{section.A.2}%
+\contentsline {section}{\numberline {A.3}Sharpness-aware optimization for continual event detection}{129}{section.A.3}%
+\contentsline {section}{\numberline {B.1}Forgetting}{130}{section.B.1}%
 \contentsline {section}{\numberline {B.2}Identification}{131}{section.B.2}%
 \contentsline {section}{\numberline {B.3}Argument classification}{131}{section.B.3}%
 \contentsline {section}{\numberline {B.4}Task-wise performance}{131}{section.B.4}%
-\contentsline {section}{\numberline {B.5}Reference-conditioned teacher}{133}{section.B.5}%
+\contentsline {section}{\numberline {B.5}Reference-conditioned teacher}{131}{section.B.5}%
 \contentsfinish 

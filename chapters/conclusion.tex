@@ -1,11 +1,11 @@
-\frontchapter{Conclusions and Future Work}
+\frontchapter{Conclusions and Recommendations}
 \label{ch:conclusion}
 
-This dissertation has investigated continual learning methods for
-information extraction, with the objective of enabling extraction
+This dissertation has investigated CL methods for
+IE, with the objective of enabling extraction
 models to acquire new knowledge while preserving previously learned
-capabilities. Although continual learning has received considerable
-attention in machine learning, information extraction introduces
+capabilities. Although CL has received considerable
+attention in machine learning, IE introduces
 specific challenges arising from evolving semantic label spaces,
 limited historical supervision, and the structural dependencies
 underlying extracted information. To address these challenges,
@@ -14,7 +14,7 @@ the effective optimization of competing learning objectives and
 the preservation of pretrained knowledge in continual information
 extraction; discriminative representation learning and knowledge
 retention under few-shot supervision; and the extension of continual
-learning to end-to-end information extraction with large language
+learning to end-to-end IE with large language
 models.
 
 \section*{A. Research achievements}
@@ -25,12 +25,12 @@ has made three principal contributions:
 \begin{itemize}
 
   \item \textbf{A unified multi-objective learning framework for
-  continual information extraction.}
+  continual IE.}
   The dissertation has proposed \textsc{Mozila}, a framework that
   integrates Language Modeling Head Preservation and Sharpness-Aware
-  Multi-Objective Optimization to improve the balance between
+  MOO to improve the balance between
   knowledge acquisition and retention. Rather than treating
-  continual learning as the optimization of a single aggregated
+  CL as the optimization of a single aggregated
   objective, the proposed approach explicitly considers the
   interactions among competing learning objectives and the
   robustness of their optimization. Furthermore, the framework
@@ -38,7 +38,7 @@ has made three principal contributions:
   modeling head and enriches historical supervision through
   synthetic representations. The experimental results demonstrate
   the effectiveness of these mechanisms in mitigating catastrophic
-  forgetting and improving continual event detection performance.
+  forgetting and improving CED performance.
   This contribution is presented in Chapter~\ref{ch:two} and
   reported in \pubref{mozila}.
 
@@ -55,19 +55,19 @@ has made three principal contributions:
   pairwise augmentation and introduces a guided sharpness-aware
   optimization mechanism that adapts to changes in relational
   representation geometry. Together, these approaches improve
-  the effectiveness of few-shot continual relation extraction
+  the effectiveness of FCRE
   across different encoder architectures. Their broader
   applicability is further demonstrated through the integration
-  of \textsc{Pragas} into existing continual learning frameworks
-  and its extension to continual event detection.
+  of \textsc{Pragas} into existing CL frameworks
+  and its extension to CED.
   These contributions are presented in Chapter~\ref{ch:three}
   and reported in \pubref{sirus} and \pubref{pragas}.
 
   \item \textbf{A knowledge-preserving framework for end-to-end
-  continual information extraction.}
-  The dissertation has extended continual information extraction
+  continual IE.}
+  The dissertation has extended continual IE
   beyond candidate-based classification by formulating continual
-  generative information extraction with LLMs. Within this
+  generative IE with LLMs. Within this
   formulation, we have identified label stripping as an additional
   source of catastrophic forgetting arising from systematically
   incomplete training supervision. To address this problem,
@@ -77,7 +77,7 @@ has made three principal contributions:
   mitigate the omission of previously learned information, and
   preserve the semantic and structural dependencies underlying
   extraction records. Extensive experiments on continual event
-  and relation extraction demonstrate the effectiveness of the
+  and RE demonstrate the effectiveness of the
   proposed framework across different language models and memory
   configurations. This contribution is presented in
   Chapter~\ref{ch:four} and reported in \pubref{midas}.
@@ -85,18 +85,18 @@ has made three principal contributions:
 \end{itemize}
 
 The proposed approaches have been extensively evaluated on
-established event detection, event extraction, and relation
-extraction benchmarks under different continual learning
+established ED, event extraction, and relation
+extraction benchmarks under different CL
 scenarios. Collectively, the findings of this dissertation
 highlight three complementary aspects of effective continual
-information extraction: the optimization of competing learning
+IE: the optimization of competing learning
 objectives, the acquisition and preservation of discriminative
 representations, and the construction of reliable supervision
 for knowledge retention. By investigating these aspects across
 both discriminative and generative paradigms, the dissertation
 contributes to a more comprehensive understanding of catastrophic
 forgetting and provides methodological foundations for developing
-information extraction systems capable of adapting to evolving
+IE systems capable of adapting to evolving
 semantic requirements.
 
 \section*{B. Future research directions}
@@ -114,7 +114,7 @@ on the following directions:
   of previously learned information. However, several aspects of
   this balance remain dependent on predefined hyperparameters,
   including the relative contributions of learning objectives,
-  knowledge distillation strengths, and perturbation scales.
+  KD strengths, and perturbation scales.
   Since the characteristics of incoming tasks may vary considerably
   throughout the learning process, fixed configurations may not
   remain appropriate across all stages. An important research
@@ -124,13 +124,13 @@ on the following directions:
   of historical supervision, and the evolution of model
   representations.
 
-  \item \textbf{Continual information extraction with limited
+  \item \textbf{Continual IE with limited
   or inaccessible historical data.}
-  Although the dissertation has investigated continual learning
+  Although the dissertation has investigated CL
   under restricted memory budgets, preserving knowledge without
   access to historical training data remains a challenging problem.
   In particular, the effectiveness of supervision recovery in
-  generative information extraction depends on the knowledge
+  generative IE depends on the knowledge
   retained by previously trained models, making it susceptible
   to error accumulation over long task sequences.
   Future research will investigate more reliable mechanisms for
@@ -138,13 +138,13 @@ on the following directions:
   uncertainty estimation, synthetic data generation, and the
   exploitation of external semantic knowledge. These mechanisms
   could further reduce the dependence on replay memory and
-  improve the applicability of continual learning in scenarios
+  improve the applicability of CL in scenarios
   where historical data cannot be retained.
 
-  \item \textbf{Efficient continual learning for large language
+  \item \textbf{Efficient CL for large language
   models.}
-  The computational requirements of multi-objective optimization,
-  sharpness-aware optimization, and on-policy knowledge distillation
+  The computational requirements of MOO,
+  sharpness-aware optimization, and on-policy KD
   remain important considerations, particularly when adapting
   large-scale pretrained models. Future research will investigate
   more computationally efficient alternatives that preserve the
@@ -157,12 +157,12 @@ on the following directions:
   distillation \pubref{discord} provide potential foundations
   for this direction.
 
-  \item \textbf{Continual information extraction in more realistic
+  \item \textbf{Continual IE in more realistic
   and diverse environments.}
   The dissertation has primarily considered class-incremental
   learning scenarios in which new semantic labels are introduced
   sequentially through predefined tasks. In practical environments,
-  however, information extraction systems may encounter changes
+  however, IE systems may encounter changes
   not only in semantic label spaces but also in data distributions,
   domains, languages, and extraction schemas. Furthermore,
   previously learned schemas may be refined or reorganized rather
@@ -170,7 +170,7 @@ on the following directions:
   proposed methods to such evolving environments, potentially
   without explicit task boundaries, represents an important
   direction for future research. This extension would bring
-  continual information extraction closer to practical systems
+  continual IE closer to practical systems
   that must continuously acquire, revise, and preserve structured
   knowledge from evolving sources of information.
 
@@ -182,4 +182,4 @@ systems that can learn continuously under evolving supervision
 and semantic requirements. Further advances in reliable
 supervision, adaptive optimization, and efficient knowledge
 preservation are expected to contribute toward more robust,
-scalable, and sustainable information extraction systems.
+scalable, and sustainable IE systems.

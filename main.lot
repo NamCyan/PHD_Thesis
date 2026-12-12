@@ -1,47 +1,46 @@
 \babel@toc {english}{}\relax 
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {1.1}{\ignorespaces The two forms of the extraction problem considered in the dissertation}}{15}{table.caption.24}%
+\contentsline {table}{\numberline {1.1}{\ignorespaces The two forms of the extraction problem considered in the dissertation.}}{15}{table.caption.24}%
 \contentsline {table}{\numberline {1.2}{\ignorespaces Benchmarks used in the dissertation}}{22}{table.caption.26}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces Number of event types (\#T) and mentions (\#M) in each of the five tasks of the continual sequences}}{45}{table.caption.50}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces F1 score (\%) after each task on MAVEN and ACE. ``w/o X'' removes module X from \textsc {Mozila}. The upper bound trains on all tasks jointly}}{46}{table.caption.53}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces F1 score (\%) after each task on RAMS and GENEVA}}{47}{table.caption.54}%
-\contentsline {table}{\numberline {2.4}{\ignorespaces Final-task F1 (\%) of the MOO methods, applied directly to KT and inside \textsc {Mozila} without LMHP (SaMOO with SR)}}{50}{table.caption.62}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces Number of event types (\#T) and mentions (\#M) in each of the five tasks of the continual sequences.}}{45}{table.caption.50}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces F1 score (\%) after each task on MAVEN and ACE. ``w/o X'' removes module X from \textsc {Mozila}. The upper bound trains on all tasks jointly.}}{46}{table.caption.53}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces F1 score (\%) after each task on RAMS and GENEVA.}}{47}{table.caption.54}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Final-task F1 (\%) of the MOO methods, applied directly to KT and inside \textsc {Mozila} without LMHP (SaMOO with SR).}}{50}{table.caption.62}%
 \contentsline {table}{\numberline {2.5}{\ignorespaces Final-task F1 (\%) with different generative models incorporated into KT (top) and SaMOO without LMHP (bottom).}}{51}{table.caption.66}%
-\contentsline {table}{\numberline {2.6}{\ignorespaces Sensitivity of SaMOO without LMHP to the generation ratio $r$ and the number of GMM components $g$, measured by final-task F1 (\%).}}{52}{table.caption.68}%
+\contentsline {table}{\numberline {2.6}{\ignorespaces Sensitivity of SaMOO without LMHP to the number of synthetic representations per type $\tilde {n}$ and the number of GMM components $g$, measured by final-task F1 (\%).}}{52}{table.caption.68}%
 \contentsline {table}{\numberline {2.7}{\ignorespaces Comparison of training time per epoch (in seconds) on an NVIDIA A100 under identical experimental settings. Values in parentheses indicate the relative computational cost compared with KT.}}{52}{table.caption.70}%
 \contentsline {table}{\numberline {2.8}{\ignorespaces Representative examples of semantic confusion between event types in continual event detection. Event triggers are highlighted in pink, with their predicted and corresponding gold event types presented for comparison.}}{53}{table.caption.71}%
 \addvspace {10\p@ }
 \contentsline {table}{\numberline {3.1}{\ignorespaces Accuracy (\%) with BERT after the last task and averaged over tasks}}{72}{table.caption.97}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces Average accuracy (\%) with different backbone encoders}}{73}{table.caption.100}%
-\contentsline {table}{\numberline {3.3}{\ignorespaces Relations of the two clusters in Figure~\ref {fig:c3-confusion} and their descriptions (source: \ref {pub:sirus})}}{75}{table.caption.103}%
-\contentsline {table}{\numberline {3.4}{\ignorespaces Ablation of the losses of \textsc {Sirus} with BERT: accuracy (\%) after the last task and on average over the stream}}{75}{table.caption.105}%
-\contentsline {table}{\numberline {3.5}{\ignorespaces Final accuracy (\%) of \textsc {Sirus} with different clustering algorithms ($|\symcal {Y}|$: number of relations)}}{75}{table.caption.105}%
-\contentsline {table}{\numberline {3.6}{\ignorespaces Ablation on CPL + \textsc {Pragas}: accuracy (\%) after the last task and on average}}{77}{table.caption.109}%
-\contentsline {table}{\numberline {3.7}{\ignorespaces Effect of removing a pair loss from CPL + \textsc {Pragas}: average accuracy (\%) and significance of the difference to the full model}}{77}{table.caption.111}%
-\contentsline {table}{\numberline {3.8}{\ignorespaces Average accuracy (\%) with different sharpness-aware optimizers inside \textsc {Pragas}}}{78}{table.caption.113}%
-\contentsline {table}{\numberline {3.9}{\ignorespaces Average accuracy (\%) for different numbers $k_{\mathrm {s}}$ of salient tokens}}{79}{table.caption.114}%
-\contentsline {table}{\numberline {3.10}{\ignorespaces Average accuracy (Avg, higher is better) and average forgetting ($\mathrm {FGT}$, lower is better) over six seeds}}{79}{table.caption.117}%
-\contentsline {table}{\numberline {3.11}{\ignorespaces Total training time and overhead relative to CPL}}{80}{table.caption.119}%
-\contentsline {table}{\numberline {3.12}{\ignorespaces F1 (\%) on continual event detection: \textsc {Pragas} on top of SharpSeq. Standard deviations omitted}}{81}{table.caption.120}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Average accuracy (\%) with different backbone encoders.}}{73}{table.caption.100}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Relations of the two clusters in Figure~\ref {fig:c3-confusion} and their descriptions (source: \ref {pub:sirus}).}}{75}{table.caption.103}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Ablation of the losses of \textsc {Sirus} with BERT: accuracy (\%) after the last task and on average over the stream.}}{75}{table.caption.105}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Final accuracy (\%) of \textsc {Sirus} on FewRel with different clustering algorithms ($|\symcal {Y}|$: number of relations).}}{75}{table.caption.105}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Ablation on CPL + \textsc {Pragas}: accuracy (\%) after the last task and on average.}}{77}{table.caption.109}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces Effect of removing a pair loss from CPL + \textsc {Pragas}: average accuracy (\%) and significance of the difference to the full model.}}{77}{table.caption.111}%
+\contentsline {table}{\numberline {3.8}{\ignorespaces Average accuracy (\%) with different sharpness-aware optimizers inside \textsc {Pragas}.}}{78}{table.caption.113}%
+\contentsline {table}{\numberline {3.9}{\ignorespaces Average accuracy (\%) for different numbers $k_{\mathrm {s}}$ of salient tokens.}}{79}{table.caption.114}%
+\contentsline {table}{\numberline {3.10}{\ignorespaces Average accuracy (Avg, higher is better) and average forgetting ($\mathrm {FGT}$, lower is better) over six seeds.}}{79}{table.caption.117}%
+\contentsline {table}{\numberline {3.11}{\ignorespaces Total training time and overhead relative to CPL.}}{80}{table.caption.119}%
+\contentsline {table}{\numberline {3.12}{\ignorespaces F1 (\%) on continual event detection: \textsc {Pragas} on top of SharpSeq. Standard deviations omitted.}}{81}{table.caption.120}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {4.1}{\ignorespaces Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold}}{100}{table.caption.143}%
-\contentsline {table}{\numberline {4.2}{\ignorespaces Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B}}{102}{table.caption.146}%
-\contentsline {table}{\numberline {4.3}{\ignorespaces Identification F1 (\%) after the last task. The best competitor may differ from column to column}}{103}{table.caption.148}%
-\contentsline {table}{\numberline {4.4}{\ignorespaces Average forgetting $\mathrm {FGT}$ (lower is better) of event classification, next to $\mathrm {Last}$, for \textsc {Midas}, the method with the lowest $\mathrm {FGT}$ on each corpus, and IncLoRA}}{103}{table.caption.150}%
-\contentsline {table}{\numberline {4.5}{\ignorespaces Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks}}{104}{table.caption.152}%
-\contentsline {table}{\numberline {4.6}{\ignorespaces Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records}}{105}{table.caption.154}%
-\contentsline {table}{\numberline {4.7}{\ignorespaces Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label}}{105}{table.caption.156}%
-\contentsline {table}{\numberline {4.8}{\ignorespaces \textsc {Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task}}{106}{table.caption.158}%
-\contentsline {table}{\numberline {4.9}{\ignorespaces Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm {FGT}$) and argument classification F1 after the last task}}{106}{table.caption.160}%
-\contentsline {table}{\numberline {A.1}{\ignorespaces Average accuracy (\%) of CPL with and without conventional SAM applied to all training data}}{128}{table.caption.174}%
-\contentsline {table}{\numberline {A.2}{\ignorespaces Paired tests of the gains in average accuracy over matched seeds ($\mitDelta $ in points; $d_z$ is Cohen's effect size)}}{129}{table.caption.176}%
-\contentsline {table}{\numberline {A.3}{\ignorespaces Final accuracy (\%) of \textsc {Sirus} on TACRED with BERT for different loss weights ($\mitlambda _1=1$)}}{129}{table.caption.177}%
-\contentsline {table}{\numberline {A.4}{\ignorespaces F1 (\%) after each task and averaged over tasks of SharpSeq + \textsc {Pragas} with different sharpness-aware optimizers. Standard deviations omitted}}{130}{table.caption.178}%
-\contentsline {table}{\numberline {B.1}{\ignorespaces Average forgetting $\mathrm {FGT}$ (lower is better) of event and relation classification}}{131}{table.caption.179}%
-\contentsline {table}{\numberline {B.2}{\ignorespaces Trigger identification F1 (\%) after the last task (Last) and averaged over tasks (Avg)}}{132}{table.caption.180}%
-\contentsline {table}{\numberline {B.3}{\ignorespaces Argument identification F1 (\%) on the event benchmarks with arguments, and entity identification F1 (\%) on the relation benchmarks}}{132}{table.caption.181}%
-\contentsline {table}{\numberline {B.4}{\ignorespaces Argument classification F1 (\%) after the last task (Last) and averaged over tasks (Avg)}}{133}{table.caption.182}%
-\contentsline {table}{\numberline {B.5}{\ignorespaces Event classification F1 (\%) after each task}}{134}{table.caption.183}%
-\contentsline {table}{\numberline {B.6}{\ignorespaces Relation classification F1 (\%) after each task}}{135}{table.caption.184}%
+\contentsline {table}{\numberline {4.1}{\ignorespaces Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold.}}{100}{table.caption.143}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B.}}{102}{table.caption.146}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Identification F1 (\%) after the last task. The best competitor may differ from column to column.}}{102}{table.caption.148}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Average forgetting $\mathrm {FGT}$ (lower is better) of event classification, next to $\mathrm {Last}$, for \textsc {Midas}, the method with the lowest $\mathrm {FGT}$ on each corpus, and IncLoRA.}}{103}{table.caption.150}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks.}}{104}{table.caption.152}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records.}}{105}{table.caption.154}%
+\contentsline {table}{\numberline {4.7}{\ignorespaces Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label.}}{105}{table.caption.156}%
+\contentsline {table}{\numberline {4.8}{\ignorespaces \textsc {Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task.}}{106}{table.caption.158}%
+\contentsline {table}{\numberline {4.9}{\ignorespaces Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm {FGT}$) and argument classification F1 after the last task.}}{107}{table.caption.160}%
+\contentsline {table}{\numberline {A.1}{\ignorespaces Paired tests of the gains in average accuracy over matched seeds ($\mitDelta $ in points; $d_z$ is Cohen's effect size).}}{129}{table.caption.174}%
+\contentsline {table}{\numberline {A.2}{\ignorespaces Final accuracy (\%) of \textsc {Sirus} on TACRED with BERT for different loss weights ($\mitlambda _1=1$).}}{130}{table.caption.175}%
+\contentsline {table}{\numberline {A.3}{\ignorespaces F1 (\%) after each task and averaged over tasks of SharpSeq + \textsc {Pragas} with different sharpness-aware optimizers. Standard deviations omitted.}}{130}{table.caption.176}%
+\contentsline {table}{\numberline {B.1}{\ignorespaces Average forgetting $\mathrm {FGT}$ (lower is better) of event and relation classification.}}{131}{table.caption.177}%
+\contentsline {table}{\numberline {B.2}{\ignorespaces Trigger identification F1 (\%) after the last task (Last) and averaged over tasks (Avg).}}{132}{table.caption.178}%
 \contentsfinish 
+\contentsline {table}{\numberline {B.3}{\ignorespaces Argument identification F1 (\%) on the event benchmarks with arguments, and entity identification F1 (\%) on the relation benchmarks.}}{133}{table.caption.179}%
+\contentsline {table}{\numberline {B.4}{\ignorespaces Argument classification F1 (\%) after the last task (Last) and averaged over tasks (Avg).}}{134}{table.caption.180}%
+\contentsline {table}{\numberline {B.5}{\ignorespaces Event classification F1 (\%) after each task.}}{135}{table.caption.181}%
+\contentsline {table}{\numberline {B.6}{\ignorespaces Relation classification F1 (\%) after each task.}}{136}{table.caption.182}%

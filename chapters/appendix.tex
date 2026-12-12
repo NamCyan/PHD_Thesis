@@ -11,61 +11,13 @@
 
 This appendix complements the experimental analyses presented in Chapter~\ref{ch:three}.
 
-\section{Sharpness-aware optimization under limited supervision}\label{app:c3-sam}
-
-We first evaluate conventional SAM on both current-task and replay data using the following objective:
-\begin{equation}\label{eq:app-samfull}
-  \min_\theta
-  \max_{\|\boldsymbol{\epsilon}\|_2\leq\rho}
-  \mathcal{L}
-  \bigl(\mathcal{D}_t\cup\mathcal{M}_{<t};
-  \theta+\boldsymbol{\epsilon}\bigr).
-\end{equation}
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Average accuracy (\%) of CPL with and without conventional SAM applied to all training data}\label{tab:app-samnaive}
-  \begin{tabular}{l cc cc}
-    \toprule
-    & \multicolumn{2}{c}{FewRel} & \multicolumn{2}{c}{TACRED}\\
-    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
-    Encoder & CPL & + SAM & CPL & + SAM\\
-    \midrule
-    BERT & 75.53 & 75.71 & 66.60 & 66.68\\
-    LLM2Vec (Mistral) & 82.51 & 81.99 & 75.32 & 76.31\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-As shown in Table~\ref{tab:app-samnaive}, conventional SAM provides limited and inconsistent improvements across datasets and encoder architectures.
-
-Following the selective optimization strategy introduced in Chapter~\ref{ch:two}, we restrict sharpness-aware optimization to current-task data:
-\begin{equation}\label{eq:app-samcur}
-  \min_\theta
-  \Bigl(
-  \mathcal{L}(\mathcal{M}_{<t};\theta)
-  +
-  \max_{\|\boldsymbol{\epsilon}\|_2\leq\rho}
-  \mathcal{L}(\mathcal{D}_t;\theta+\boldsymbol{\epsilon})
-  \Bigr).
-\end{equation}
-
-\begin{figure}[!htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{figures/ch3_sam_study.pdf}
-  \caption{Sharpness-aware optimization on all training data and on current-task data only (source: \pubref{pragas})}\label{fig:app-samstudy}
-\end{figure}
-
-The results in Figure~\ref{fig:app-samstudy} support selective sharpness-aware optimization under limited supervision, motivating the design of GuidedSAM in Section~\ref{sec:c3-guided}.
-
 \section{Statistical significance}\label{app:c3-sig}
 
 Table~\ref{tab:app-sig} reports paired $t$-tests, Wilcoxon signed-rank tests, and Cohen's paired effect sizes for the improvements obtained with \textsc{Pragas}. All six comparisons are significant under the paired $t$-test at the unadjusted $5\%$ level, with four remaining significant after Bonferroni correction. Five comparisons are significant under the unadjusted Wilcoxon test, but none remains significant after correction. The results should be interpreted with caution given the limited number of paired observations.
 
 \begin{table}[!htbp]
   \centering
-  \caption{Paired tests of the gains in average accuracy over matched seeds ($\Delta$ in points; $d_z$ is Cohen's effect size)}\label{tab:app-sig}
-  \small
+  \caption{Paired tests of the gains in average accuracy over matched seeds ($\Delta$ in points; $d_z$ is Cohen's effect size).}\label{tab:app-sig}
   \begin{tabular}{l r l l r}
     \toprule
     Comparison & $\Delta$ & Paired $t$-test & Wilcoxon & $d_z$\\
@@ -86,7 +38,7 @@ Table~\ref{tab:app-sirus-sens} presents the sensitivity of \textsc{Sirus} to $\l
 
 \begin{table}[!htbp]
   \centering
-  \caption{Final accuracy (\%) of \textsc{Sirus} on TACRED with BERT for different loss weights ($\lambda_1=1$)}\label{tab:app-sirus-sens}
+  \caption{Final accuracy (\%) of \textsc{Sirus} on TACRED with BERT for different loss weights ($\lambda_1=1$).}\label{tab:app-sirus-sens}
   \begin{tabular}{l cccc}
     \toprule
     & $\lambda_2=0.5$ & $\lambda_2=1$ & $\lambda_2=1.5$ & $\lambda_2=2$\\
@@ -101,12 +53,11 @@ Table~\ref{tab:app-sirus-sens} presents the sensitivity of \textsc{Sirus} to $\l
 
 \section{Sharpness-aware optimization for continual event detection}\label{app:c3-ced-sam}
 
-Table~\ref{tab:app-ced-sam} compares sharpness-aware optimizers within SharpSeq + \textsc{Pragas} on continual event detection. GuidedSAM achieves the highest final and average F1 on both MAVEN and ACE, further supporting its applicability beyond relation extraction.
+Table~\ref{tab:app-ced-sam} compares sharpness-aware optimizers within SharpSeq + \textsc{Pragas} on CED. GuidedSAM achieves the highest final and average F1 on both MAVEN and ACE, further supporting its applicability beyond RE.
 
 \begin{table}[!htbp]
   \centering
-  \caption{F1 (\%) after each task and averaged over tasks of SharpSeq + \textsc{Pragas} with different sharpness-aware optimizers. Standard deviations omitted}\label{tab:app-ced-sam}
-  \small
+  \caption{F1 (\%) after each task and averaged over tasks of SharpSeq + \textsc{Pragas} with different sharpness-aware optimizers. Standard deviations omitted.}\label{tab:app-ced-sam}
   \begin{tabular}{l ccccc c}
     \toprule
     Optimizer & $\mathcal{T}_1$ & $\mathcal{T}_2$ & $\mathcal{T}_3$ & $\mathcal{T}_4$ & $\mathcal{T}_5$ & Avg\\
@@ -133,7 +84,6 @@ Table~\ref{tab:app-ced-sam} compares sharpness-aware optimizers within SharpSeq 
 \end{table}
 
 %% ==========================================================================================
-\clearpage
 \appendixpart{Additional experimental results of \textsc{Midas}}\label{app:midas}
 
 This appendix provides supplementary experimental results for Chapter~\ref{ch:four}. All results are averaged over five task orders, with the best values highlighted in bold.
@@ -144,8 +94,8 @@ Table~\ref{tab:app-fgt} presents the average forgetting of all compared methods 
 
 \begin{table}[!htbp]
   \centering
-  \caption{Average forgetting $\mathrm{FGT}$ (lower is better) of event and relation classification}\label{tab:app-fgt}
-  \small
+  \setlength{\tabcolsep}{4pt}
+  \caption{Average forgetting $\mathrm{FGT}$ (lower is better) of event and relation classification.}\label{tab:app-fgt}
   \begin{tabular}{l cccc cc}
     \toprule
     & \multicolumn{4}{c}{Events} & \multicolumn{2}{c}{Relations}\\
@@ -179,8 +129,7 @@ Tables~\ref{tab:app-trigid} and~\ref{tab:app-argent} report the complete identif
 
 \begin{table}[!htbp]
   \centering
-  \caption{Trigger identification F1 (\%) after the last task (Last) and averaged over tasks (Avg)}\label{tab:app-trigid}
-  \small
+  \caption{Trigger identification F1 (\%) after the last task (Last) and averaged over tasks (Avg).}\label{tab:app-trigid}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{l cc cc cc cc}
     \toprule
@@ -211,8 +160,7 @@ Tables~\ref{tab:app-trigid} and~\ref{tab:app-argent} report the complete identif
 
 \begin{table}[!htbp]
   \centering
-  \caption{Argument identification F1 (\%) on the event benchmarks with arguments, and entity identification F1 (\%) on the relation benchmarks}\label{tab:app-argent}
-  \small
+  \caption{Argument identification F1 (\%) on the event benchmarks with arguments, and entity identification F1 (\%) on the relation benchmarks.}\label{tab:app-argent}
   \setlength{\tabcolsep}{4pt}
   \begin{tabular}{l cc cc cc cc}
     \toprule
@@ -249,8 +197,7 @@ Table~\ref{tab:app-argcls} presents the complete argument classification results
 
 \begin{table}[!htbp]
   \centering
-  \caption{Argument classification F1 (\%) after the last task (Last) and averaged over tasks (Avg)}\label{tab:app-argcls}
-  \small
+  \caption{Argument classification F1 (\%) after the last task (Last) and averaged over tasks (Avg).}\label{tab:app-argcls}
   \begin{tabular}{l cc cc}
     \toprule
     & \multicolumn{2}{c}{ACE} & \multicolumn{2}{c}{GENEVA}\\
@@ -284,8 +231,8 @@ Tables~\ref{tab:app-pertask-cee} and~\ref{tab:app-pertask-cre} report classifica
 
 \begin{table}[!htbp]
   \centering
-  \caption{Event classification F1 (\%) after each task}\label{tab:app-pertask-cee}
-  \footnotesize
+  \small
+  \caption{Event classification F1 (\%) after each task.}\label{tab:app-pertask-cee}
   \setlength{\tabcolsep}{2.5pt}
   \begin{tabular}{l ccccc ccccc}
     \toprule
@@ -338,8 +285,8 @@ Tables~\ref{tab:app-pertask-cee} and~\ref{tab:app-pertask-cre} report classifica
 
 \begin{table}[!htbp]
   \centering
-  \caption{Relation classification F1 (\%) after each task}\label{tab:app-pertask-cre}
-  \footnotesize
+  \small
+  \caption{Relation classification F1 (\%) after each task.}\label{tab:app-pertask-cre}
   \setlength{\tabcolsep}{2.5pt}
   \begin{tabular}{l cccccccccc}
     \toprule

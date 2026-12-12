@@ -2,17 +2,17 @@
 %% Background, notation and related work are in Chapter 1 and are not repeated here.
 \chapter{Continual End-to-End Information Extraction with Large Language Models and Distillation}\label{ch:four}
 
-Building upon the classification-based approaches developed in Chapters~\ref{ch:two} and~\ref{ch:three}, this chapter extends the investigation of continual learning to end-to-end information extraction with large language models (LLMs). Unlike classification-based extraction, where candidate triggers or entity pairs are provided in advance, generative models must jointly identify relevant information and produce structured outputs. This transition introduces a distinct challenge arising from incomplete supervision, where training instances may contain information associated with previously learned labels that is no longer annotated in the current task. To address this challenge, we formulate continual generative information extraction (CGIE), investigate the phenomenon of \emph{label stripping} and its implications for catastrophic forgetting, and introduce \textsc{Midas} \pubref{midas}, a unified framework that integrates pseudo-labelling and knowledge distillation to preserve previously acquired knowledge while accommodating newly introduced extraction schemas.
+Building upon the classification-based approaches developed in Chapters~\ref{ch:two} and~\ref{ch:three}, this chapter extends the investigation of CL to end-to-end IE with LLMs. Unlike classification-based extraction, where candidate triggers or entity pairs are provided in advance, generative models must jointly identify relevant information and produce structured outputs. This transition introduces a distinct challenge arising from incomplete supervision, where training instances may contain information associated with previously learned labels that is no longer annotated in the current task. To address this challenge, we formulate CGIE, investigate the phenomenon of \emph{label stripping} and its implications for catastrophic forgetting, and introduce \textsc{Midas} \pubref{midas}, a unified framework that integrates pseudo-labeling and KD to preserve previously acquired knowledge while accommodating newly introduced extraction schemas.
 
 %% ==========================================================================================
 \section{Introduction}\label{sec:c4-intro}
 
 
-The preceding chapters have investigated continual information extraction from the perspective of discriminative learning, focusing on the optimization of competing learning objectives and the acquisition of discriminative representations under limited supervision. Despite their effectiveness, the methods developed in these chapters operate within a classification-based formulation, where candidate event triggers or entity pairs are explicitly provided. In practical extraction scenarios, however, a system must identify relevant information directly from unstructured text, determine its semantic categories, and organize the extracted information into structured records. Extending continual learning to this more comprehensive formulation therefore represents an important step toward end-to-end information extraction.
+The preceding chapters have investigated continual IE from the perspective of discriminative learning, focusing on the optimization of competing learning objectives and the acquisition of discriminative representations under limited supervision. Despite their effectiveness, the methods developed in these chapters operate within a classification-based formulation, where candidate event triggers or entity pairs are explicitly provided. In practical extraction scenarios, however, a system must identify relevant information directly from unstructured text, determine its semantic categories, and organize the extracted information into structured records. Extending CL to this more comprehensive formulation therefore represents an important step toward end-to-end IE.
 
-Recent advances in large language models (LLMs) have enabled a transition from candidate-based classification to generative information extraction, as introduced in Section~\ref{sec:c1-e2e}. By formulating extraction as a conditional generation problem, LLMs provide a unified mechanism for identifying relevant mentions, assigning semantic labels, and constructing structured outputs. Furthermore, newly introduced extraction schemas can be expressed through natural language instructions without requiring modifications to task-specific classification layers. These capabilities make generative models particularly attractive for continual information extraction, where the set of target event and relation types progressively evolves. Nevertheless, the transition to generative extraction introduces new challenges to knowledge retention that cannot be fully addressed by existing classification-based continual learning methods.
+Recent advances in LLMs have enabled a transition from candidate-based classification to generative IE, as introduced in Section~\ref{sec:c1-e2e}. By formulating extraction as a conditional generation problem, LLMs provide a unified mechanism for identifying relevant mentions, assigning semantic labels, and constructing structured outputs. Furthermore, newly introduced extraction schemas can be expressed through natural language instructions without requiring modifications to task-specific classification layers. These capabilities make generative models particularly attractive for continual IE, where the set of target event and relation types progressively evolves. Nevertheless, the transition to generative extraction introduces new challenges to knowledge retention that cannot be fully addressed by existing classification-based CL methods.
 
-A fundamental challenge arises from the interaction between evolving extraction schemas and incomplete training supervision. In continual information extraction, training data at each task are typically annotated only with respect to the newly introduced types, although the input texts may also contain instances of previously learned types. In classification-based approaches, this phenomenon manifests as semantic shifts in the background class, as discussed in Chapter~\ref{ch:two}. In generative information extraction, however, previously learned information may be entirely absent from the target sequence. We refer to this phenomenon as \emph{label stripping}.
+A fundamental challenge arises from the interaction between evolving extraction schemas and incomplete training supervision. In continual IE, training data at each task are typically annotated only with respect to the newly introduced types, although the input texts may also contain instances of previously learned types. In classification-based approaches, this phenomenon manifests as semantic shifts in the background class, as discussed in Chapter~\ref{ch:two}. In generative IE, however, previously learned information may be entirely absent from the target sequence. We refer to this phenomenon as \emph{label stripping}.
 
 Figure~\ref{fig:c4-stripping} illustrates an example in which the input text contains events associated with both previously learned and newly introduced types, while the target output includes only the latter. Under conventional autoregressive training, generating previously learned event records is inconsistent with the provided supervision. Consequently, the model is not merely exposed to fewer examples of historical types but is explicitly optimized toward outputs that omit them. This systematic discrepancy between the information expressed in the input and the information retained in the target introduces an additional source of catastrophic forgetting beyond conventional parameter interference.
 
@@ -23,30 +23,30 @@ Figure~\ref{fig:c4-stripping} illustrates an example in which the input text con
   \label{fig:c4-stripping}
 \end{figure}
 
-Knowledge retention in generative information extraction also extends beyond preserving the ability to identify previously learned types. Unlike classification-based approaches, where each prediction is associated with a predefined candidate, generative models must maintain consistency among multiple interdependent elements of an extraction record. For example, an event record comprises a trigger, an event type, and potentially multiple arguments with their corresponding semantic roles. Continual adaptation may therefore lead not only to the omission of previously learned records but also to the degradation of their internal structural relationships, a phenomenon that we refer to as \emph{structural drift}.
+Knowledge retention in generative IE also extends beyond preserving the ability to identify previously learned types. Unlike classification-based approaches, where each prediction is associated with a predefined candidate, generative models must maintain consistency among multiple interdependent elements of an extraction record. For example, an event record comprises a trigger, an event type, and potentially multiple arguments with their corresponding semantic roles. Continual adaptation may therefore lead not only to the omission of previously learned records but also to the degradation of their internal structural relationships, a phenomenon that we refer to as \emph{structural drift}.
 
-These observations motivate a reconsideration of knowledge preservation in continual information extraction. While the preceding chapters primarily focus on preserving knowledge through learning objectives, discriminative representations, and robust optimization, the generative setting additionally requires preserving the supervision associated with previously learned information. Furthermore, the relational structure of representations, previously exploited in Chapter~\ref{ch:three} to guide optimization, provides a foundation for investigating structure-preserving knowledge distillation in generative extraction.
+These observations motivate a reconsideration of knowledge preservation in continual IE. While the preceding chapters primarily focus on preserving knowledge through learning objectives, discriminative representations, and robust optimization, the generative setting additionally requires preserving the supervision associated with previously learned information. Furthermore, the relational structure of representations, previously exploited in Chapter~\ref{ch:three} to guide optimization, provides a foundation for investigating structure-preserving KD in generative extraction.
 
-To address these challenges, this chapter introduces the formulation of Continual Generative Information Extraction (CGIE) and proposes \textsc{Midas} \pubref{midas}, a unified framework for mitigating catastrophic forgetting under systematically incomplete supervision. The proposed framework integrates \textit{verified pseudo-labeling} to recover missing historical supervision, \textit{omission-aware on-policy self-distillation} to mitigate the tendency to omit previously learned information, and \textit{structure-preserving distillation} to maintain knowledge at both the token and record levels. Complementary investigations of structure-aware distillation for event extraction \pubref{eventkd} and cross-vocabulary knowledge distillation \pubref{discord} further explore the role of knowledge transfer in generative information extraction.
-Through extensive experiments on continual event and relation extraction benchmarks, this chapter investigates the effectiveness of the proposed framework across different language models, learning scenarios, and memory configurations, extending the scope of continual information extraction from classification-based learning to end-to-end structured generation.
+To address these challenges, this chapter introduces the formulation of CGIE and proposes \textsc{Midas} \pubref{midas}, a unified framework for mitigating catastrophic forgetting under systematically incomplete supervision. The proposed framework integrates \textit{verified pseudo-labeling} to recover missing historical supervision, \textit{omission-aware on-policy self-distillation} to mitigate the tendency to omit previously learned information, and \textit{structure-preserving distillation} to maintain knowledge at both the token and record levels. Complementary investigations of structure-aware distillation for event extraction \pubref{eventkd} and cross-vocabulary KD \pubref{discord} further explore the role of knowledge transfer in generative IE.
+Through extensive experiments on continual event and relation extraction benchmarks, this chapter investigates the effectiveness of the proposed framework across different language models, learning scenarios, and memory configurations, extending the scope of continual IE from classification-based learning to end-to-end structured generation.
 
 %% ==========================================================================================
 \section{Continual generative information extraction}\label{sec:c4-problem}
 
-This section extends the general formulation of continual information extraction introduced in Section~\ref{sec:c1-common} to the generative paradigm, where information is extracted directly from unstructured text in the form of structured records. We further investigate how task-wise annotation introduces systematically incomplete supervision in this setting and analyze its implications for the retention of previously acquired extraction capabilities.
+This section extends the general formulation of continual IE introduced in Section~\ref{sec:c1-common} to the generative paradigm, where information is extracted directly from unstructured text in the form of structured records. We further investigate how task-wise annotation introduces systematically incomplete supervision in this setting and analyze its implications for the retention of previously acquired extraction capabilities.
 
 \subsection{Problem formulation}\label{sec:c4-formal}
 
-Following the continual learning formulation introduced in Section~\ref{sec:c1-common}, we consider a sequence of tasks $\mathcal{T}_1,\ldots,\mathcal{T}_T$, associated with disjoint sets of semantic labels $\mathcal{Y}_1,\ldots,\mathcal{Y}_T$. Unlike the classification-based formulations considered in the preceding chapters, where each training instance is associated with a predefined extraction candidate, continual generative information extraction (CGIE) requires the model to identify and organize all relevant information expressed in an input text.
+Following the CL formulation introduced in Section~\ref{sec:c1-common}, we consider a sequence of tasks $\mathcal{T}_1,\ldots,\mathcal{T}_T$, associated with disjoint sets of semantic labels $\mathcal{Y}_1,\ldots,\mathcal{Y}_T$. Unlike the classification-based formulations considered in the preceding chapters, where each training instance is associated with a predefined extraction candidate, CGIE requires the model to identify and organize all relevant information expressed in an input text.
 
 \paragraph{Structured extraction records.}
-Let $x$ denote an input text and $y$ its complete annotation, represented as a set of extraction records. Each record $z\in y$ is associated with two functions: $\mathrm{lab}(z)\in\mathcal{Y}_{\le T}$ returns its semantic label, i.e., the event type or relation type of the record, and $\mathrm{anc}(z)$ returns its \emph{anchor}, the span or spans that locate the record in the input text. This formulation accommodates both event extraction and relation extraction.
+Let $x$ denote an input text and $y$ its complete annotation, represented as a set of extraction records. Each record $z\in y$ is associated with two functions: $\mathrm{lab}(z)\in\mathcal{Y}_{\le T}$ returns its semantic label, i.e., the event type or relation type of the record, and $\mathrm{anc}(z)$ returns its \emph{anchor}, the span or spans that locate the record in the input text. This formulation accommodates both event extraction and RE.
 In continual event extraction (CEE), each event record is represented as
 \begin{equation}
   z=\left(b,c,\{(a_n,\varrho_n)\}_n\right),
 \end{equation}
 where $b$ denotes the event trigger, $c$ the event type, and $(a_n,\varrho_n)$ an event argument and its corresponding semantic role. Thus $\mathrm{lab}(z)=c$ and $\mathrm{anc}(z)=b$.
-In generative continual relation extraction (CRE), each relation record is represented as
+In generative CRE, each relation record is represented as
 \begin{equation}
   z=(e_{\mathrm{h}},c,e_{\mathrm{t}}),
 \end{equation}
@@ -73,12 +73,12 @@ Given the serialized target $\mathbf{y}_t=(w_1,\ldots,w_L)$, the model is optimi
   \log p_\theta(w_j\mid P(x),\mathbf{y}_{t,<j}).
 \end{equation}
 
-For continual adaptation, we employ low-rank adaptation (LoRA) \cite{hu2022lora}, introduced in Section~\ref{sec:c1-plm}. At each task, a low-rank adapter is trained while keeping the backbone parameters frozen and subsequently merged into the model weights, avoiding parameter growth across tasks. Consistent with the memory-based continual learning setting adopted in the preceding chapters, a replay memory $\mathcal{M}_{<t}$ retains up to $m$ inputs per previously learned label, with annotations covering all labels observed so far. This memory mechanism is shared across the compared methods, and its influence is further investigated in Section~\ref{sec:c4-memory}.
+For continual adaptation, we employ LoRA \cite{hu2022lora}, introduced in Section~\ref{sec:c1-plm}. At each task, a low-rank adapter is trained while keeping the backbone parameters frozen and subsequently merged into the model weights, avoiding parameter growth across tasks. Consistent with the memory-based CL setting adopted in the preceding chapters, a replay memory $\mathcal{M}_{<t}$ retains up to $m$ inputs per previously learned label, with annotations covering all labels observed so far. This memory mechanism is shared across the compared methods, and its influence is further investigated in Section~\ref{sec:c4-memory}.
 
 \paragraph{Evaluation metrics.}\label{sec:c4-eval}
 The generative formulation enables evaluation at multiple levels of extraction, distinguishing the identification of relevant mentions from their semantic classification and structural organization.
-For CEE, trigger identification requires a correctly extracted trigger span, whereas trigger classification additionally requires the correct event type. Argument evaluation further considers the correctness of the argument span and its semantic role, conditional on the correct identification and classification of the associated event trigger. For generative CRE, entity identification is evaluated separately from relation extraction, where a predicted triple is considered correct only if both entity mentions and the relation type match the reference annotation.
-Extracted spans are matched against reference annotations using string matching. For each evaluation level, micro-F1 is used to compute the continual learning measures $\mathrm{Last}$, $\mathrm{Avg}$, and $\mathrm{FGT}$ defined in Section~\ref{sec:c1-eval}. Identification-level evaluation is particularly important in CGIE because, unlike candidate-based classification, the model must preserve its ability to discover relevant mentions of previously learned types.
+For CEE, trigger identification requires a correctly extracted trigger span, whereas trigger classification additionally requires the correct event type. Argument evaluation further considers the correctness of the argument span and its semantic role, conditional on the correct identification and classification of the associated event trigger. For generative CRE, entity identification is evaluated separately from RE, where a predicted triple is considered correct only if both entity mentions and the relation type match the reference annotation.
+Extracted spans are matched against reference annotations using string matching. For each evaluation level, micro-F1 is used to compute the CL measures $\mathrm{Last}$, $\mathrm{Avg}$, and $\mathrm{FGT}$ defined in Section~\ref{sec:c1-eval}. Identification-level evaluation is particularly important in CGIE because, unlike candidate-based classification, the model must preserve its ability to discover relevant mentions of previously learned types.
 
 \subsection{Label stripping under continual supervision}\label{sec:c4-analysis}
 
@@ -91,11 +91,11 @@ We define the set of historical records excluded from the current-task annotatio
 \end{equation}
 An input is affected by \emph{label stripping} when $y_t^{\mathrm{strip}}\neq\emptyset$. The resulting supervision is systematically incomplete with respect to the cumulative label space $\mathcal{Y}_{\leq t}$.
 
-As illustrated in Figure~\ref{fig:c4-stripping}, an input may contain multiple events associated with previously learned and newly introduced types, while only the latter appear in the training target. Consequently, the model receives supervision that is inconsistent with the cumulative extraction objective. Although related to the background-class shift discussed in Chapter~\ref{ch:two}, this phenomenon manifests differently in classification-based and generative information extraction.
+As illustrated in Figure~\ref{fig:c4-stripping}, an input may contain multiple events associated with previously learned and newly introduced types, while only the latter appear in the training target. Consequently, the model receives supervision that is inconsistent with the cumulative extraction objective. Although related to the background-class shift discussed in Chapter~\ref{ch:two}, this phenomenon manifests differently in classification-based and generative IE.
 
 \paragraph{Implications for classification-based learning.}\label{sec:c4-encoder}
 
-In classification-based information extraction with an explicit background class, a candidate associated with a previously learned label may be assigned the background label \texttt{NA} during current-task training. Consequently, the available supervision does not merely omit historical knowledge but may actively contradict it.
+In classification-based IE with an explicit background class, a candidate associated with a previously learned label may be assigned the background label \texttt{NA} during current-task training. Consequently, the available supervision does not merely omit historical knowledge but may actively contradict it.
 The following proposition characterizes the local effect of such supervision on the classifier output.
 
 \begin{proposition}\label{prop:c4-strip}
@@ -127,7 +127,7 @@ This proposition shows that, at the logit level, the strength of the contradicto
 
 \paragraph{Implications for generative learning.}\label{sec:c4-strip-gen}
 
-Unlike classification-based extraction, generative information extraction does not explicitly assign a background label to each potential extraction candidate. Instead, label stripping removes entire historical records from the target sequence. The resulting contradiction therefore manifests through autoregressive token-level supervision.
+Unlike classification-based extraction, generative IE does not explicitly assign a background label to each potential extraction candidate. Instead, label stripping removes entire historical records from the target sequence. The resulting contradiction therefore manifests through autoregressive token-level supervision.
 Consider a historical record $z\in y_t^{\mathrm{strip}}$. Let
 \begin{equation}
   \mathbf{y}_t=\mathrm{lin}(y_t),
@@ -174,7 +174,7 @@ This distinction separates the failure to identify previously learned informatio
 
 \paragraph{Prevalence across extraction benchmarks.}
 
-The severity of label stripping depends on the distribution of extraction records across training inputs and their assignment to continual learning tasks. In particular, inputs containing multiple records associated with different task-specific label sets are susceptible to partial annotation, while inputs containing only historical records may receive empty targets if they are retained in the current training data.
+The severity of label stripping depends on the distribution of extraction records across training inputs and their assignment to CL tasks. In particular, inputs containing multiple records associated with different task-specific label sets are susceptible to partial annotation, while inputs containing only historical records may receive empty targets if they are retained in the current training data.
 
 Figure~\ref{fig:c4-stripstat} illustrates the prevalence of label stripping across the considered event and relation extraction benchmarks. Substantial differences can be observed between datasets, reflecting their underlying annotation structures.
 
@@ -188,27 +188,27 @@ Figure~\ref{fig:c4-stripstat} illustrates the prevalence of label stripping acro
 For instance, MAVEN contains an average of $2.6$ annotated events per input, with more than $70\%$ of its inputs containing at least two events. This characteristic increases the likelihood that records associated with different tasks occur within the same input. In contrast, RAMS contains one annotated event per input, restricting label stripping to cases where the annotated event belongs to a historical type and the corresponding training target becomes empty. Similarly, only $669$ of the $32{,}864$ training sentences in FewRel contain more than one relation triple, limiting the occurrence of partially annotated inputs.
 These differences suggest that the impact of incomplete supervision may vary considerably across extraction benchmarks. In particular, recovering missing historical annotations is expected to be more beneficial when label stripping is prevalent, a hypothesis further investigated in the experimental analysis in Section~\ref{sec:c4-exp}.
 
-Overall, the preceding analysis reveals that knowledge preservation in CGIE involves more than mitigating interference between successive parameter updates. It also requires addressing the systematic absence of historical records from current-task supervision and preserving the semantic and structural relationships necessary for generating complete extraction records. These considerations motivate the framework introduced in the following section, which jointly investigates supervision recovery and structure-preserving knowledge distillation.
+Overall, the preceding analysis reveals that knowledge preservation in CGIE involves more than mitigating interference between successive parameter updates. It also requires addressing the systematic absence of historical records from current-task supervision and preserving the semantic and structural relationships necessary for generating complete extraction records. These considerations motivate the framework introduced in the following section, which jointly investigates supervision recovery and structure-preserving KD.
 
 %% ==========================================================================================
 \section{The Midas framework}\label{sec:c4-method}
 
-Motivated by the preceding analysis of label stripping and its implications for knowledge retention, we introduce \textsc{Midas}, a unified framework that addresses catastrophic forgetting through three complementary mechanisms, as illustrated in Figure~\ref{fig:c4-overview}. Verified pseudo-labelling recovers missing historical supervision, while omission-aware on-policy self-distillation mitigates the tendency to omit previously learned records during generation. Complementarily, structure-preserving distillation maintains both token-level knowledge and relational dependencies within extraction records. Together, these mechanisms address knowledge degradation at the levels of training supervision, generative behavior, and internal representations.
+Motivated by the preceding analysis of label stripping and its implications for knowledge retention, we introduce \textsc{Midas}, a unified framework that addresses catastrophic forgetting through three complementary mechanisms, as illustrated in Figure~\ref{fig:c4-overview}. Verified pseudo-labeling recovers missing historical supervision, while omission-aware on-policy self-distillation mitigates the tendency to omit previously learned records during generation. Complementarily, structure-preserving distillation maintains both token-level knowledge and relational dependencies within extraction records. Together, these mechanisms address knowledge degradation at the levels of training supervision, generative behavior, and internal representations.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/ch4_overview.pdf}
-  \caption{Overview of \textsc{Midas}, with the new type \textit{Arrest} and the old types \textit{Attack} and \textit{Injure}: (a) verified pseudo-labelling; (b) self-distillation with an omission mask; (c) structure-preserving distillation (source: \pubref{midas})}\label{fig:c4-overview}
+  \caption{Overview of \textsc{Midas}, with the new type \textit{Arrest} and the old types \textit{Attack} and \textit{Injure}: (a) verified pseudo-labeling; (b) self-distillation with an omission mask; (c) structure-preserving distillation (source: \pubref{midas}).}\label{fig:c4-overview}
 \end{figure}
 
 \subsection{Verified pseudo-labeling}\label{sec:c4-vpl}
 
 As discussed in Section~\ref{sec:c4-analysis}, label stripping introduces systematically incomplete supervision by excluding records associated with previously learned types from current-task annotations. To alleviate this problem, we exploit the extraction capabilities retained by the previous model to recover missing historical records before adapting to a new task.
 
-Specifically, at task $t$, the previous model $f_{\theta_{t-1}}$ performs greedy decoding on each input $x\in\mathcal{D}_t$. Among the generated records, those associated with previously learned labels $\mathcal{Y}_{<t}$ constitute the candidate set $G_t(x)$. Unlike pseudo-labeling in classification-based information extraction, where predictions are associated with predefined candidates, generative pseudo-labeling requires verification of both the extracted mentions and their semantic information. We therefore introduce two complementary verification criteria:
+Specifically, at task $t$, the previous model $f_{\theta_{t-1}}$ performs greedy decoding on each input $x\in\mathcal{D}_t$. Among the generated records, those associated with previously learned labels $\mathcal{Y}_{<t}$ constitute the candidate set $G_t(x)$. Unlike pseudo-labeling in classification-based IE, where predictions are associated with predefined candidates, generative pseudo-labeling requires verification of both the extracted mentions and their semantic information. We therefore introduce two complementary verification criteria:
 
 \begin{itemize}[leftmargin=*]
-\item \textit{Grounding verification:} A generated record must be grounded in the original input text. Let $\mathrm{grd}(z,x)$ denote a grounding function that verifies whether the anchor of record $z$ occurs literally in $x$. For event extraction, this requires the presence of the generated trigger, whereas for relation extraction, both entity mentions must occur in the input. For an accepted event record, arguments that cannot be grounded in the input or whose roles are incompatible with the corresponding event type are removed without discarding the entire record.
+\item \textit{Grounding verification:} A generated record must be grounded in the original input text. Let $\mathrm{grd}(z,x)$ denote a grounding function that verifies whether the anchor of record $z$ occurs literally in $x$. For event extraction, this requires the presence of the generated trigger, whereas for RE, both entity mentions must occur in the input. For an accepted event record, arguments that cannot be grounded in the input or whose roles are incompatible with the corresponding event type are removed without discarding the entire record.
 
 \item \textit{Confidence-based filtering:} Although grounding verification ensures the textual presence of extracted mentions, it does not guarantee their semantic correctness. We therefore assign each candidate record a confidence score $\mathrm{sc}(z)$, computed as the mean log-probability of the tokens corresponding to its anchor and semantic label during generation. A task-specific threshold $\gamma_t$ is determined to retain the top $q\%$ of grounded candidates, prioritizing predictions with higher confidence.
 \end{itemize}
@@ -244,14 +244,14 @@ The teacher parameters $\bar{\theta}$ are maintained through an exponential movi
 \begin{equation}
   \bar{\theta}
   \leftarrow
-  \beta\bar{\theta}+(1-\beta)\theta,
+  \xi\bar{\theta}+(1-\xi)\theta,
 \end{equation}
-where $\beta$ denotes the momentum coefficient. Unlike the frozen model from the previous task, the EMA teacher progressively incorporates knowledge of newly introduced labels while providing a more temporally stable supervision signal than the current student.
+where $\xi$ denotes the momentum coefficient. Unlike the frozen model from the previous task, the EMA teacher progressively incorporates knowledge of newly introduced labels while providing a more temporally stable supervision signal than the current student.
 
 \paragraph{On-policy distillation objective.}
 The student is optimized by minimizing the discrepancy between its next-token distribution and that of the reference-conditioned teacher along the sampled generation trajectory. Incorporating the omission mask $M_j\in\{0,1\}$, defined subsequently, the self-distillation objective is formulated as
 \begin{equation}\label{eq:c4-sd}
-  \mathcal{L}_{\mathrm{SD}}
+  \mathcal{L}_{\mathrm{self}}
   =
   \frac{
     \sum_j M_j\,
@@ -282,11 +282,11 @@ To alleviate this problem, we introduce an omission mask that excludes potential
 \end{equation}
 
 This mechanism prevents the distillation objective from treating unannotated historical records as necessarily incorrect predictions. In contrast, generated records whose anchors are present in the repaired target remain subject to supervision, allowing the teacher to correct their semantic and structural errors.
-Together, reference-conditioned supervision and omission-aware masking enable knowledge distillation along the student's own generation trajectories while accounting for the systematic incompleteness of continual extraction targets.
+Together, reference-conditioned supervision and omission-aware masking enable KD along the student's own generation trajectories while accounting for the systematic incompleteness of continual extraction targets.
 
 \subsection{Structure-preserving distillation}\label{sec:c4-ptd}
 
-While the preceding components address knowledge degradation arising from incomplete supervision, continual adaptation may also impair the model's ability to reconstruct previously learned information correctly. In generative information extraction, preserving extraction knowledge requires not only maintaining token-level predictions but also retaining the semantic and structural dependencies among different fields of an extraction record. To this end, we introduce a structure-preserving distillation mechanism that operates at both the token and span levels.
+While the preceding components address knowledge degradation arising from incomplete supervision, continual adaptation may also impair the model's ability to reconstruct previously learned information correctly. In generative IE, preserving extraction knowledge requires not only maintaining token-level predictions but also retaining the semantic and structural dependencies among different fields of an extraction record. To this end, we introduce a structure-preserving distillation mechanism that operates at both the token and span levels.
 
 Unlike the EMA teacher employed in on-policy self-distillation, this component uses the frozen model from the previous task, $f_{\theta_{t-1}}$, as the source of historical knowledge. Since the previous model has not been trained on newly introduced labels, indiscriminate distillation may interfere with the acquisition of new knowledge. We therefore restrict distillation to the historical region $\mathcal{A}^{\mathrm{old}}$ of the target sequence, comprising all target positions for replay instances and only the positions associated with historical records for current-task instances.
 
@@ -309,11 +309,11 @@ Following the skewed forward KL divergence introduced in \citet{ko2024distillm},
 where $\varpi\in(0,1)$ controls the contribution of the teacher distribution to the mixture. Restricting this objective to historical records encourages the preservation of previously acquired predictive knowledge while allowing the model to adapt its predictions for newly introduced types.
 
 \paragraph{Span-level relational distillation.}
-Although token-level distillation preserves local predictive distributions, it does not explicitly account for the structural dependencies among the semantic fields of an extraction record. For instance, the interpretation of an event argument depends on its associated trigger and semantic role, while the meaning of a relation is closely associated with its subject and object mentions. Preserving such dependencies is particularly important in generative information extraction, where multiple interdependent elements must be generated coherently.
+Although token-level distillation preserves local predictive distributions, it does not explicitly account for the structural dependencies among the semantic fields of an extraction record. For instance, the interpretation of an event argument depends on its associated trigger and semantic role, while the meaning of a relation is closely associated with its subject and object mentions. Preserving such dependencies is particularly important in generative IE, where multiple interdependent elements must be generated coherently.
 
-Inspired by relational knowledge distillation \cite{park2019} and our earlier investigation of structure-aware distillation for event extraction \pubref{eventkd}, we introduce a span-level objective that preserves the relational geometry among semantic fields associated with historical records.
+Inspired by relational KD \cite{park2019} and our earlier investigation of structure-aware distillation for event extraction \pubref{eventkd}, we introduce a span-level objective that preserves the relational geometry among semantic fields associated with historical records.
 
-Let $\{S_k\}_{k=1}^{K}$ denote the set of field spans within the historical region of the target sequence. These spans correspond to triggers, event types, arguments, semantic roles, and type descriptions in event extraction, or subjects, relations, and objects in relation extraction. To obtain a semantic representation of each field, we aggregate its contextualized token representations according to their relative importance.
+Let $\{S_k\}_{k=1}^{N_{\mathrm{s}}}$ denote the set of field spans within the historical region of the target sequence. These spans correspond to triggers, event types, arguments, semantic roles, and type descriptions in event extraction, or subjects, relations, and objects in RE. To obtain a semantic representation of each field, we aggregate its contextualized token representations according to their relative importance.
 Let $\mathbf{H}^{(l)}_j(\theta)$ denote the hidden representation of token $j$ at layer $l$. The corresponding representation of field span $S_k$ is computed as
 \begin{equation}\label{eq:c4-spanrep}
   \mathbf{U}^{(l)}_k(\theta)
@@ -396,7 +396,7 @@ Rather than directly aligning individual field representations, we minimize the 
 \end{equation}
 The pairwise weight $\omega^{(l)}_{ik}$ is determined by the importance of the corresponding fields in the previous model, allowing greater emphasis to be placed on their informative structural relationships.
 
-The proposed objective extends the principle of relational knowledge preservation investigated in Chapter~\ref{ch:three}. While GuidedSAM uses changes in relational geometry as a diagnostic signal for adapting the optimization process, the present approach explicitly preserves the geometry of historical semantic fields through knowledge distillation. By restricting this constraint to historical records, the model retains flexibility in learning representations of newly introduced types.
+The proposed objective extends the principle of relational knowledge preservation investigated in Chapter~\ref{ch:three}. While GuidedSAM uses changes in relational geometry as a diagnostic signal for adapting the optimization process, the present approach explicitly preserves the geometry of historical semantic fields through KD. By restricting this constraint to historical records, the model retains flexibility in learning representations of newly introduced types.
 Together, token-level and span-level distillation provide complementary mechanisms for preserving historical knowledge. The former maintains local predictive distributions, while the latter preserves relational information beyond individual token predictions, encouraging the generation of semantically and structurally consistent extraction records.
 
 \subsection{Training procedure}\label{sec:c4-objective}
@@ -407,29 +407,29 @@ Combining the cross-entropy objective in Equation~\eqref{eq:c4-ce}, the token-le
   \mathcal{L}_{\mathrm{CE}}
   +\lambda_{\mathrm{tok}}\mathcal{L}_{\mathrm{tok}}
   +\lambda_{\mathrm{span}}\mathcal{L}_{\mathrm{span}}
-  +\lambda_{\mathrm{SD}}\mathcal{L}_{\mathrm{SD}},
+  +\lambda_{\mathrm{self}}\mathcal{L}_{\mathrm{self}},
 \end{equation}
-where $\lambda_{\mathrm{tok}}$, $\lambda_{\mathrm{span}}$, and $\lambda_{\mathrm{SD}}$ balance the contributions of the corresponding distillation objectives.
+where $\lambda_{\mathrm{tok}}$, $\lambda_{\mathrm{span}}$, and $\lambda_{\mathrm{self}}$ balance the contributions of the corresponding distillation objectives.
 
 As summarized in Algorithm~\ref{alg:c4-train}, each training step consists of two stages: teacher-forced learning on the repaired and replay targets, which combines cross-entropy with structure-preserving distillation from the previous model, and on-policy self-distillation on sampled responses using the EMA teacher. We adopt a weighted combination of the learning objectives to avoid the additional computational overhead of objective-specific gradient estimation in LLMs.
 
 \begin{algorithm}[!htbp]
-\caption{Training procedure of \textsc{Midas} at task $\mathcal{T}t$}
+\caption{Training procedure of \textsc{Midas} at task $\mathcal{T}_t$.}
 \label{alg:c4-train}
 \begin{algorithmic}[1]
-\Require Previous model $\theta{t-1}$, current-task data $\mathcal{D}t$, replay memory $\mathcal{M}{<t}$, loss weights $\lambda_{\mathrm{tok}},\lambda_{\mathrm{span}},\lambda_{\mathrm{SD}}$, EMA momentum $\beta$, retention percentage $q$
-\Ensure Updated model $\theta_t$ and replay memory $\mathcal{M}t$
-\State Generate historical record candidates $G_t(x)$ for all $x\in\mathcal{D}t$ using $\theta{t-1}$
-\State Construct verified pseudo-labels $\mathcal{V}t(x)$ using Equation~\eqref{eq:c4-vpl}
-\State Construct repaired targets $\tilde y\gets y_t\cup\mathcal{V}t(x)$
-\State Initialize $\theta$ from $\theta{t-1}$ with LoRA and set $\bar\theta\gets\theta$
+\Require Previous model $\theta_{t-1}$, current-task data $\mathcal{D}_t$, replay memory $\mathcal{M}_{<t}$, loss weights $\lambda_{\mathrm{tok}},\lambda_{\mathrm{span}},\lambda_{\mathrm{self}}$, EMA momentum $\xi$, retention percentage $q$
+\Ensure Updated model $\theta_t$ and replay memory $\mathcal{M}_t$
+\State Generate historical record candidates $G_t(x)$ for all $x\in\mathcal{D}_t$ using $\theta_{t-1}$
+\State Construct verified pseudo-labels $\mathcal{V}_t(x)$ using Equation~\eqref{eq:c4-vpl}
+\State Construct repaired targets $\tilde y\gets y_t\cup\mathcal{V}_t(x)$
+\State Initialize $\theta$ from $\theta_{t-1}$ with LoRA and set $\bar\theta\gets\theta$
 \For{each training step}
 \State Sample a mini-batch of training instances
-\State Compute $\mathcal{L}{\mathrm{CE}}$, $\mathcal{L}{\mathrm{tok}}$, and $\mathcal{L}{\mathrm{span}}$ on reference targets
-\State Sample responses $\hat{\mathbf{y}}\sim p\theta(\cdot\mid P(x))$
-\State Compute the omission mask and $\mathcal{L}_{\mathrm{SD}}$ using Equation~\eqref{eq:c4-sd}
+\State Compute $\mathcal{L}_{\mathrm{CE}}$, $\mathcal{L}_{\mathrm{tok}}$, and $\mathcal{L}_{\mathrm{span}}$ on reference targets
+\State Sample responses $\hat{\mathbf{y}}\sim p_\theta(\cdot\mid P(x))$
+\State Compute the omission mask and $\mathcal{L}_{\mathrm{self}}$ using Equation~\eqref{eq:c4-sd}
 \State Update $\theta$ using Equation~\eqref{eq:c4-total}
-\State $\bar\theta\gets\beta\bar\theta+(1-\beta)\theta$
+\State $\bar\theta\gets\xi\bar\theta+(1-\xi)\theta$
 \EndFor
 \State Merge the LoRA adapter into the backbone to obtain $\theta_t$
 \State Update $\mathcal{M}_t$ with up to $m$ inputs per new label
@@ -440,7 +440,7 @@ As summarized in Algorithm~\ref{alg:c4-train}, each training step consists of tw
 %% ==========================================================================================
 \section{Experiments}\label{sec:c4-exp}
 
-We evaluate \textsc{Midas} on continual event and relation extraction, examining its effectiveness relative to existing continual learning methods, the contributions of its individual components, and its applicability across adaptation strategies and language models.
+We evaluate \textsc{Midas} on continual event and relation extraction, examining its effectiveness relative to existing CL methods, the contributions of its individual components, and its applicability across adaptation strategies and language models.
 
 \subsection{Experimental setup}\label{sec:c4-settings}
 
@@ -451,10 +451,10 @@ Each task contains inputs with at least one record associated with its newly int
 Although the task partitions of ACE and MAVEN follow those used in Chapter~\ref{ch:two}, the results are not directly comparable with those of the preceding chapters. Here, the model receives only the input text rather than predefined extraction candidates and must perform mention identification and semantic classification jointly.
 
 \paragraph{Compared methods.}
-We compare against two groups of continual learning methods. The first comprises incremental LoRA (IncLoRA), O-LoRA \cite{wang2023olora}, TreeLoRA \cite{qian2025treelora}, InfLoRA \cite{liang2024inflora}, EPI \cite{wang2023epi}, MIGU \cite{du2024migu}, and GainLoRA \cite{liang2025gainlora} applied to O-LoRA and InfLoRA, as discussed in Section~\ref{sec:c1-review}. The second comprises knowledge distillation methods that complement cross-entropy supervision with token-level distillation from the previous model: FKL \cite{hinton2015}, SFKL, SRKL, DistiLLM \cite{ko2024distillm}, CSD \cite{kim2026csd}, and AMiD \cite{shin2026amid}. All methods use the same replay memory setting.
+We compare against two groups of CL methods. The first comprises incremental LoRA (IncLoRA), O-LoRA \cite{wang2023olora}, TreeLoRA \cite{qian2025treelora}, InfLoRA \cite{liang2024inflora}, EPI \cite{wang2023epi}, MIGU \cite{du2024migu}, and GainLoRA \cite{liang2025gainlora} applied to O-LoRA and InfLoRA, as discussed in Section~\ref{sec:c1-review}. The second comprises KD methods that complement cross-entropy supervision with token-level distillation from the previous model: FKL \cite{hinton2015}, SFKL, SRKL, DistiLLM \cite{ko2024distillm}, CSD \cite{kim2026csd}, and AMiD \cite{shin2026amid}. All methods use the same replay memory setting.
 
 \paragraph{Implementation details.}
-Unless otherwise specified, we employ Qwen3-0.6B \cite{qwen3} and train for five epochs per task using LoRA with rank $16$ and scaling factor $64$. The learning rate is $2\cdot10^{-4}$, with an effective batch size of $32$. For \textsc{Midas}, the default pseudo-label retention percentage is $q=80$ and the self-distillation weight is $\lambda_{\mathrm{SD}}=1$. The complete results of all methods, including argument classification and the scores after each task, are given in Appendix~\ref{app:midas}.
+Unless otherwise specified, we employ Qwen3-0.6B \cite{qwen3} and train for five epochs per task using LoRA with rank $16$ and scaling factor $64$. The learning rate is $2\cdot10^{-4}$, with an effective batch size of $32$. For \textsc{Midas}, the default pseudo-label retention percentage is $q=80$ and the self-distillation weight is $\lambda_{\mathrm{self}}=1$. The complete results of all methods, including argument classification and the scores after each task, are given in Appendix~\ref{app:midas}.
 
 \subsection{Comparison with existing methods}\label{sec:c4-main}
 
@@ -464,8 +464,7 @@ We first evaluate the effectiveness of \textsc{Midas} in generating semantically
 
 \begin{table}[!htbp]
   \centering
-  \caption{Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold}\label{tab:c4-cee}
-  \footnotesize
+  \caption{Event classification F1 (\%) after the last task (Last) and averaged across tasks (Avg), Qwen3-0.6B. Means over five task orders. Best in bold.}\label{tab:c4-cee}
   \setlength{\tabcolsep}{3pt}
   \begin{tabular}{l cc cc cc cc}
     \toprule
@@ -503,14 +502,14 @@ The improvements also extend to argument classification. On ACE, \textsc{Midas} 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/ch4_pertask.pdf}
-  \caption{Classification F1 of events (solid) and arguments (dashed) on ACE and GENEVA, for the types introduced at each task, along the stream (source: \pubref{midas})}\label{fig:c4-pertask}
+  \caption{Classification F1 of events (solid) and arguments (dashed) on ACE and GENEVA, for the types introduced at each task, along the stream (source: \pubref{midas}).}\label{fig:c4-pertask}
 \end{figure}
 
 \paragraph{Continual relation extraction.}\label{sec:c4-cre}
 
 \begin{table}[!htbp]
   \centering
-  \caption{Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B}\label{tab:c4-cre}
+  \caption{Relation classification F1 (\%) after the last task (Last) and averaged over tasks (Avg), ten tasks, Qwen3-0.6B.}\label{tab:c4-cre}
   \begin{tabular}{l cc cc}
     \toprule
     & \multicolumn{2}{c}{TACRED} & \multicolumn{2}{c}{FewRel}\\
@@ -540,15 +539,14 @@ The improvements also extend to argument classification. On ACE, \textsc{Midas} 
 
 As shown in Table~\ref{tab:c4-cre}, \textsc{Midas} also achieves the highest final and average relation classification F1 on TACRED and FewRel. Relative to the strongest baseline in each setting, the final F1 improves by $0.72$ and $0.60$ percentage points, while the average F1 improves by $1.86$ and $0.99$ points, respectively. The final-task improvements are modest relative to the standard deviations across task orders ($1.3$--$3.0$ points) and should therefore be interpreted with caution.
 
-These smaller improvements are consistent with the lower prevalence of label stripping in relation extraction benchmarks discussed in Section~\ref{sec:c4-extent}. When an input contains only one annotated relation belonging to the current task, there are no additional annotated historical records to recover. Structure-preserving distillation may consequently play a relatively greater role in these settings, although the individual contributions of target recovery and distillation have not been isolated on these benchmarks.
+These smaller improvements are consistent with the lower prevalence of label stripping in RE benchmarks discussed in Section~\ref{sec:c4-extent}. When an input contains only one annotated relation belonging to the current task, there are no additional annotated historical records to recover. Structure-preserving distillation may consequently play a relatively greater role in these settings, although the individual contributions of target recovery and distillation have not been isolated on these benchmarks.
 
 \paragraph{Mention identification.}\label{sec:c4-ident}
 
 \begin{table}[!htbp]
   \centering
-  \caption{Identification F1 (\%) after the last task. The best competitor may differ from column to column}\label{tab:c4-ident}
-  \small
-  \setlength{\tabcolsep}{4.5pt}
+  \caption{Identification F1 (\%) after the last task. The best competitor may differ from column to column.}\label{tab:c4-ident}
+  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{l cccc c cc}
     \toprule
     & \multicolumn{4}{c}{Trigger} & Argument & \multicolumn{2}{c}{Entity}\\
@@ -570,8 +568,7 @@ The particularly large improvement on MAVEN is consistent with the proposed mech
 
 \begin{table}[!htbp]
   \centering
-  \caption{Average forgetting $\mathrm{FGT}$ (lower is better) of event classification, next to $\mathrm{Last}$, for \textsc{Midas}, the method with the lowest $\mathrm{FGT}$ on each corpus, and IncLoRA}\label{tab:c4-fgt}
-  \small
+  \caption{Average forgetting $\mathrm{FGT}$ (lower is better) of event classification, next to $\mathrm{Last}$, for \textsc{Midas}, the method with the lowest $\mathrm{FGT}$ on each corpus, and IncLoRA.}\label{tab:c4-fgt}
   \begin{tabular}{l cc cc cc cc}
     \toprule
     & \multicolumn{2}{c}{MAVEN} & \multicolumn{2}{c}{RAMS} & \multicolumn{2}{c}{ACE} & \multicolumn{2}{c}{GENEVA}\\
@@ -587,9 +584,9 @@ The particularly large improvement on MAVEN is consistent with the proposed mech
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:c4-fgt} reports average forgetting alongside final event classification performance. Relative to IncLoRA, \textsc{Midas} reduces forgetting on all four event benchmarks, with the largest reduction on MAVEN (from $56.05$ to $31.39$ points). It achieves the lowest forgetting among the methods shown on MAVEN and the second lowest among the methods shown on ACE and GENEVA, while attaining the highest final F1 on every benchmark.
+Table~\ref{tab:c4-fgt} reports average forgetting alongside final event classification performance. Relative to IncLoRA, \textsc{Midas} reduces forgetting on all four event benchmarks, with the largest reduction on MAVEN (from $56.05$ to $31.39$ points). It achieves the lowest forgetting among the methods shown on MAVEN and the second lowest among the methods shown on ACE, while attaining the highest final F1 on every benchmark.
 
-A lower forgetting score does not necessarily imply better overall continual learning performance, as it measures the decline relative to previously attained performance. For example, CSD on RAMS and SRKL on GENEVA exhibit lower forgetting than \textsc{Midas} but substantially lower final F1. A similar pattern occurs on FewRel, where GainLoRA (InfLoRA) achieves $\mathrm{FGT}=5.35$ and a final F1 of $62.34\%$, compared with $9.19$ and $69.80\%$ for \textsc{Midas}. On TACRED, TreeLoRA achieves the lowest forgetting ($9.76$), which is $1.15$ points below that of \textsc{Midas}. These findings emphasize the importance of considering knowledge retention together with overall extraction performance, rather than interpreting forgetting in isolation.
+A lower forgetting score does not necessarily imply better overall CL performance, as it measures the decline relative to previously attained performance. For example, CSD on RAMS and SRKL on GENEVA exhibit lower forgetting than \textsc{Midas} but substantially lower final F1. A similar pattern occurs on FewRel, where GainLoRA (InfLoRA) achieves $\mathrm{FGT}=5.35$ and a final F1 of $62.34\%$, compared with $9.19$ and $69.80\%$ for \textsc{Midas}. On TACRED, TreeLoRA achieves the lowest forgetting ($9.76$), which is $1.15$ points below that of \textsc{Midas}. These findings emphasize the importance of considering knowledge retention together with overall extraction performance, rather than interpreting forgetting in isolation.
 
 \subsection{Analysis of framework components}\label{sec:c4-ablation}
 
@@ -599,7 +596,7 @@ We investigate the contributions of the proposed learning mechanisms, the reliab
 
 \begin{table}[!htbp]
   \centering
-  \caption{Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks}\label{tab:c4-abl}
+  \caption{Ablation on ACE: trigger and argument classification F1 (\%) after the last task and averaged over tasks.}\label{tab:c4-abl}
   \begin{tabular}{l cc cc}
     \toprule
     & \multicolumn{2}{c}{Trigger} & \multicolumn{2}{c}{Argument}\\
@@ -609,8 +606,8 @@ We investigate the contributions of the proposed learning mechanisms, the reliab
     \textsc{Midas} (full) & \textbf{60.15} & \textbf{64.70} & \textbf{33.98} & \textbf{36.21}\\
     \midrule
     \multicolumn{5}{l}{\textit{Removing a module}}\\
-    \quad $-$ verified pseudo-labelling & 52.06 & 61.98 & 27.92 & 34.03\\
-    \quad $-\mathcal{L}_{\mathrm{SD}}$ & 57.70 & 62.47 & 33.21 & 34.06\\
+    \quad $-$ verified pseudo-labeling & 52.06 & 61.98 & 27.92 & 34.03\\
+    \quad $-\mathcal{L}_{\mathrm{self}}$ & 57.70 & 62.47 & 33.21 & 34.06\\
     \quad $-\mathcal{L}_{\mathrm{tok}}$ & 51.35 & 62.06 & 28.41 & 34.69\\
     \quad $-\mathcal{L}_{\mathrm{span}}$ & 50.62 & 60.78 & 27.67 & 34.42\\
     \midrule
@@ -622,14 +619,14 @@ We investigate the contributions of the proposed learning mechanisms, the reliab
 \end{table}
 
 Table~\ref{tab:c4-abl} presents the ablation results on ACE. Removing any of the four learning components reduces final trigger and argument classification F1. The largest reductions in final trigger F1 arise from removing span-level distillation ($9.53$ points), token-level distillation ($8.80$ points), and verified pseudo-labeling ($8.09$ points). These results indicate that recovering historical supervision and preserving predictive and relational knowledge provide complementary benefits.
-Omission-aware self-distillation contributes $2.45$ points to final trigger F1. Varying its weight $\lambda_{\mathrm{SD}}$ from $0$ to $0.3$ and $1$ increases final trigger F1 from $57.70\%$ to $58.92\%$ and $60.15\%$, respectively, supporting the use of on-policy supervision within the range examined.
+Omission-aware self-distillation contributes $2.45$ points to final trigger F1. Varying its weight $\lambda_{\mathrm{self}}$ from $0$ to $0.3$ and $1$ increases final trigger F1 from $57.70\%$ to $58.92\%$ and $60.15\%$, respectively, supporting the use of on-policy supervision within the range examined.
 
 \paragraph{Reliability of historical supervision.}
 The lower part of Table~\ref{tab:c4-abl} demonstrates the importance of pseudo-label verification. Incorporating unfiltered pseudo-labels reduces final trigger F1 to $50.14\%$, below the variant without pseudo-labeling ($52.06\%$). Grounding verification improves the score to $55.46\%$, while additional confidence-based filtering further improves performance to $60.15\%$.
 
 \begin{table}[!htbp]
   \centering
-  \caption{Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records}\label{tab:c4-q}
+  \caption{Effect of the share $q$ of grounded candidates retained, on ACE: F1 (\%) after the last task, and precision and recall (\%) of the pseudo-labels with respect to the stripped records.}\label{tab:c4-q}
   \begin{tabular}{c cc cc}
     \toprule
     $q$ & Trigger & Argument & Precision & Recall\\
@@ -648,7 +645,7 @@ Table~\ref{tab:c4-q} further examines the trade-off between pseudo-label precisi
 
 \begin{table}[!htbp]
   \centering
-  \caption{Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label}\label{tab:c4-memory}
+  \caption{Event classification F1 (\%) on ACE without memory and with $m=10$ inputs per label.}\label{tab:c4-memory}
   \begin{tabular}{l cc cc}
     \toprule
     & \multicolumn{2}{c}{$m=0$} & \multicolumn{2}{c}{$m=10$}\\
@@ -674,7 +671,7 @@ Beyond effectiveness under the primary experimental setting, we investigate the 
 
 \begin{table}[!htbp]
   \centering
-  \caption{\textsc{Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task}\label{tab:c4-integr}
+  \caption{\textsc{Midas} on top of CL-LoRA methods: F1 (\%) on ACE after the last task.}\label{tab:c4-integr}
   \begin{tabular}{l cc cc}
     \toprule
     & \multicolumn{2}{c}{Trigger} & \multicolumn{2}{c}{Argument}\\
@@ -694,8 +691,7 @@ Since \textsc{Midas} primarily modifies the training supervision and learning ob
 
 \begin{table}[!htbp]
   \centering
-  \caption{Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm{FGT}$) and argument classification F1 after the last task}\label{tab:c4-backbones}
-  \small
+  \caption{Event extraction on GENEVA with other backbones: trigger classification F1 after the last task (Last), averaged (Avg), forgetting ($\mathrm{FGT}$) and argument classification F1 after the last task.}\label{tab:c4-backbones}
   \begin{tabular}{l cccc}
     \toprule
     Method & Trigger Last & Trigger Avg & $\mathrm{FGT}$ & Argument Last\\
@@ -749,15 +745,15 @@ differences in their underlying semantic structures. The larger
 improvements observed on event extraction suggest that the effectiveness
 of supervision recovery may depend more strongly on the prevalence of
 label stripping than on the extraction task itself. This observation
-motivates further investigation of generative continual learning on
+motivates further investigation of generative CL on
 datasets with richer and more diverse extraction structures,
 particularly those containing multiple relations per input.
 More broadly, it suggests that knowledge preservation in continual
-information extraction should account for both the semantic information
+IE should account for both the semantic information
 being extracted and the structure through which it is expressed.
 
 \paragraph{Knowledge distillation as a mechanism for continual adaptation.}
-The proposed framework extends the role of knowledge distillation
+The proposed framework extends the role of KD
 beyond preserving individual predictions by considering both generative
 behavior and relational dependencies among semantic fields. This
 perspective is consistent with the findings of Chapter~\ref{ch:three},
@@ -767,9 +763,9 @@ structure-aware distillation for event extraction \pubref{eventkd}.
 While the present framework transfers knowledge between successive
 versions of the same model, extending this mechanism to heterogeneous
 language models represents a promising research direction.
-Our complementary work on cross-vocabulary knowledge distillation
+Our complementary work on cross-vocabulary KD
 \pubref{discord} provides a potential foundation for continual
-information extraction systems in which both extraction schemas
+IE systems in which both extraction schemas
 and model architectures evolve over time.
 
 \paragraph{Limitations and future directions.}
@@ -791,21 +787,21 @@ in more complex linguistic contexts.
 %% ==========================================================================================
 \section{Conclusions of the chapter}\label{sec:c4-summary}
 
-This chapter has extended continual information extraction from
+This chapter has extended continual IE from
 candidate-based classification to end-to-end structured generation
-with large language models. Through the formulation of continual
-generative information extraction, we have identified label stripping
+with LLMs. Through the formulation of continual
+generative IE, we have identified label stripping
 as an additional source of catastrophic forgetting arising from
 systematically incomplete supervision. To address this challenge,
 \textsc{Midas} integrates verified pseudo-labeling, omission-aware
 on-policy self-distillation, and structure-preserving distillation
 to recover historical supervision and preserve previously acquired
 extraction capabilities. Extensive experiments on continual event
-and relation extraction demonstrate the effectiveness of the proposed
+and RE demonstrate the effectiveness of the proposed
 framework across different language models and memory configurations.
 
 Together with Chapters~\ref{ch:two} and~\ref{ch:three}, this chapter
-completes the investigation of continual information extraction
+completes the investigation of continual IE
 across increasingly challenging learning scenarios. While
 Chapter~\ref{ch:two} focuses on the optimization of competing
 learning objectives and Chapter~\ref{ch:three} emphasizes
@@ -813,7 +809,7 @@ discriminative representation learning under limited supervision,
 the present chapter highlights the importance of preserving the
 supervision itself and the structural dependencies underlying
 generated outputs. Collectively, these findings suggest that
-effective continual information extraction requires a comprehensive
+effective continual IE requires a comprehensive
 approach that jointly considers the reliability of learning signals,
 the organization of learned representations, and the mechanisms
 through which knowledge is acquired and preserved over time.

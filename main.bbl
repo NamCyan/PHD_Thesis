@@ -450,7 +450,7 @@
       \verb https://aclanthology.org/2023.acl-long.409/
       \endverb
     \endentry
-    \entry{ma2024}{article}{}{}
+    \entry{ma2024}{inproceedings}{}{}
       \name{author}{4}{}{%
         {{hash=da22fa1e3e881a653b88e51ab5d05e92}{%
            family={Ma},
@@ -473,6 +473,9 @@
            given={Bo},
            giveni={B\bibinitperiod}}}%
       }
+      \list{location}{1}{%
+        {Torino, Italia}%
+      }
       \strng{namehash}{ab090069ed04b035562661c39fabcccb}
       \strng{fullhash}{f3ebf459d62be31bc199d5e0a35b0347}
       \strng{fullhashraw}{f3ebf459d62be31bc199d5e0a35b0347}
@@ -485,9 +488,17 @@
       \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2402.15713}
+      \field{booktitle}{Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING 2024)}
       \field{title}{Making Pre-trained Language Models Better Continual Few-Shot Relation Extractors}
       \field{year}{2024}
+      \field{pages}{10970\bibrangedash 10983}
+      \range{pages}{14}
+      \verb{urlraw}
+      \verb https://aclanthology.org/2024.lrec-main.957
+      \endverb
+      \verb{url}
+      \verb https://aclanthology.org/2024.lrec-main.957
+      \endverb
     \endentry
     \entry{foret2021}{inproceedings}{}{}
       \name{author}{4}{}{%
@@ -1449,8 +1460,8 @@
       \strng{authornamehash}{29195b20dff2c44ac7176972a86b421b}
       \strng{authorfullhash}{29195b20dff2c44ac7176972a86b421b}
       \strng{authorfullhashraw}{29195b20dff2c44ac7176972a86b421b}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Psychology of learning and motivation}
@@ -1479,8 +1490,8 @@
       \strng{authornamehash}{efa86063531ce0dc159a0a1bd5c0feaa}
       \strng{authorfullhash}{efa86063531ce0dc159a0a1bd5c0feaa}
       \strng{authorfullhashraw}{efa86063531ce0dc159a0a1bd5c0feaa}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Trends in cognitive sciences}
@@ -1871,8 +1882,8 @@
       \strng{authorfullhash}{b9c9437cc14fb43bc5e9c39b62df2734}
       \strng{authorfullhashraw}{b9c9437cc14fb43bc5e9c39b62df2734}
       \field{extraname}{1}
-      \field{sortinit}{2}
-      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{International conference on machine learning}
@@ -1912,8 +1923,8 @@
       \strng{authornamehash}{00f74cf1eff75485adc8eedab3a596fc}
       \strng{authorfullhash}{09ad5bfc2756d768b803ebd54f0b901d}
       \strng{authorfullhashraw}{09ad5bfc2756d768b803ebd54f0b901d}
-      \field{sortinit}{2}
-      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the IEEE conference on Computer Vision and Pattern Recognition}
@@ -1969,15 +1980,15 @@
       \strng{authorfullhash}{c30ed31c64d27bf2dcae0685e6cc2645}
       \strng{authorfullhashraw}{c30ed31c64d27bf2dcae0685e6cc2645}
       \field{extraname}{1}
-      \field{sortinit}{2}
-      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:1902.10486}
       \field{title}{On Tiny Episodic Memories in Continual Learning}
       \field{year}{2019}
     \endentry
-    \entry{lopezpaz2017}{article}{}{}
+    \entry{lopezpaz2017}{inproceedings}{}{}
       \name{author}{2}{}{%
         {{hash=47d681c0cbae75196012a538c46ccc06}{%
            family={Lopez-Paz},
@@ -1998,11 +2009,11 @@
       \strng{authornamehash}{1aaa41fecd93c5c0478d73d4c98588c1}
       \strng{authorfullhash}{1aaa41fecd93c5c0478d73d4c98588c1}
       \strng{authorfullhashraw}{1aaa41fecd93c5c0478d73d4c98588c1}
-      \field{sortinit}{2}
-      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Advances in neural information processing systems}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Gradient episodic memory for continual learning}
       \field{volume}{30}
       \field{year}{2017}
@@ -2039,8 +2050,8 @@
       \strng{authorfullhash}{88ad3b375c6c318f17978c0f46ebe385}
       \strng{authorfullhashraw}{88ad3b375c6c318f17978c0f46ebe385}
       \field{extraname}{2}
-      \field{sortinit}{2}
-      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{International Conference on Learning Representations}
@@ -2085,6 +2096,7 @@
       \field{labeltitlesource}{title}
       \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Continual learning with deep generative replay}
+      \field{volume}{30}
       \field{year}{2017}
     \endentry
     \entry{wang2024clsurvey}{article}{}{}
@@ -2316,7 +2328,7 @@
       \field{pages}{631\bibrangedash 648}
       \range{pages}{18}
     \endentry
-    \entry{wang2024hide}{article}{}{}
+    \entry{wang2024hide}{inproceedings}{}{}
       \name{author}{6}{}{%
         {{hash=056c378dde18698b8868b98c08b27181}{%
            family={Wang},
@@ -2362,10 +2374,12 @@
       \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Advances in Neural Information Processing Systems}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Hierarchical decomposition of prompt-based continual learning: Rethinking obscured sub-optimality}
       \field{volume}{36}
-      \field{year}{2024}
+      \field{year}{2023}
+      \field{pages}{69054\bibrangedash 69076}
+      \range{pages}{23}
     \endentry
     \entry{zhang2024hanet}{inproceedings}{}{}
       \name{author}{7}{}{%
@@ -2414,13 +2428,15 @@
       \strng{authorfullhash}{a07c2a7d5d1df715ae37e8d55954d18b}
       \strng{authorfullhashraw}{a07c2a7d5d1df715ae37e8d55954d18b}
       \field{extraname}{3}
-      \field{sortinit}{3}
-      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING 2024)}
       \field{title}{Continual few-shot event detection via hierarchical augmentation networks}
       \field{year}{2024}
+      \field{pages}{3868\bibrangedash 3880}
+      \range{pages}{13}
     \endentry
     \entry{wang2019lre}{inproceedings}{}{}
       \name{author}{6}{}{%
@@ -2800,8 +2816,8 @@
       \strng{authornamehash}{537743a604c5fecfc38de1b70532aec6}
       \strng{authorfullhash}{bbb6aeb99e9cf89b5e188c4846f7184b}
       \strng{authorfullhashraw}{bbb6aeb99e9cf89b5e188c4846f7184b}
-      \field{sortinit}{4}
-      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}
@@ -2810,29 +2826,79 @@
       \field{pages}{3664\bibrangedash 3686}
       \range{pages}{23}
     \endentry
-    \entry{brown2020}{article}{}{}
-      \name{author}{1}{}{%
+    \entry{brown2020}{inproceedings}{}{}
+      \true{moreauthor}
+      \true{morelabelname}
+      \name{author}{10}{}{%
         {{hash=7c16e8d36475e58d4f2d161e6ecb7704}{%
            family={Brown},
            familyi={B\bibinitperiod},
-           given={Tom\bibnamedelima B},
+           given={Tom\bibnamedelima B.},
            giveni={T\bibinitperiod\bibinitdelim B\bibinitperiod}}}%
+        {{hash=d4543c3bcd6aaf414da4296b349603e5}{%
+           family={Mann},
+           familyi={M\bibinitperiod},
+           given={Benjamin},
+           giveni={B\bibinitperiod}}}%
+        {{hash=9ac58bd43db2434e8e1ffd6182c3fcda}{%
+           family={Ryder},
+           familyi={R\bibinitperiod},
+           given={Nick},
+           giveni={N\bibinitperiod}}}%
+        {{hash=9ed243177743da3e650f1cff6376bb3c}{%
+           family={Subbiah},
+           familyi={S\bibinitperiod},
+           given={Melanie},
+           giveni={M\bibinitperiod}}}%
+        {{hash=9e85370e215d552f72c95a2b63a37802}{%
+           family={Kaplan},
+           familyi={K\bibinitperiod},
+           given={Jared},
+           giveni={J\bibinitperiod}}}%
+        {{hash=4164e43d8cf919f5e3f8d80f5ea23f36}{%
+           family={Dhariwal},
+           familyi={D\bibinitperiod},
+           given={Prafulla},
+           giveni={P\bibinitperiod}}}%
+        {{hash=4ca421ceeb5b516dd8fc64bea5a23f2a}{%
+           family={Neelakantan},
+           familyi={N\bibinitperiod},
+           given={Arvind},
+           giveni={A\bibinitperiod}}}%
+        {{hash=ab5d7d7b9cfeaad635c4a60e8950d7dd}{%
+           family={Shyam},
+           familyi={S\bibinitperiod},
+           given={Pranav},
+           giveni={P\bibinitperiod}}}%
+        {{hash=3c1d9a663596faaf544c1a65aac581be}{%
+           family={Sastry},
+           familyi={S\bibinitperiod},
+           given={Girish},
+           giveni={G\bibinitperiod}}}%
+        {{hash=1e84eff933be9f4887bf369cf181bf12}{%
+           family={Askell},
+           familyi={A\bibinitperiod},
+           given={Amanda},
+           giveni={A\bibinitperiod}}}%
       }
-      \strng{namehash}{7c16e8d36475e58d4f2d161e6ecb7704}
-      \strng{fullhash}{7c16e8d36475e58d4f2d161e6ecb7704}
-      \strng{fullhashraw}{7c16e8d36475e58d4f2d161e6ecb7704}
-      \strng{bibnamehash}{7c16e8d36475e58d4f2d161e6ecb7704}
-      \strng{authorbibnamehash}{7c16e8d36475e58d4f2d161e6ecb7704}
-      \strng{authornamehash}{7c16e8d36475e58d4f2d161e6ecb7704}
-      \strng{authorfullhash}{7c16e8d36475e58d4f2d161e6ecb7704}
-      \strng{authorfullhashraw}{7c16e8d36475e58d4f2d161e6ecb7704}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \strng{namehash}{0884233a667161739ddd01569813457f}
+      \strng{fullhash}{7461595e3e0fb4884afbe72c86096e60}
+      \strng{fullhashraw}{7461595e3e0fb4884afbe72c86096e60}
+      \strng{bibnamehash}{7461595e3e0fb4884afbe72c86096e60}
+      \strng{authorbibnamehash}{7461595e3e0fb4884afbe72c86096e60}
+      \strng{authornamehash}{0884233a667161739ddd01569813457f}
+      \strng{authorfullhash}{7461595e3e0fb4884afbe72c86096e60}
+      \strng{authorfullhashraw}{7461595e3e0fb4884afbe72c86096e60}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2005.14165}
-      \field{title}{Language models are few-shot learners}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
+      \field{title}{Language Models are Few-Shot Learners}
+      \field{volume}{33}
       \field{year}{2020}
+      \field{pages}{1877\bibrangedash 1901}
+      \range{pages}{25}
     \endentry
     \entry{dubey2024}{article}{}{}
       \true{moreauthor}
@@ -2897,15 +2963,13 @@
       \strng{authornamehash}{cd704062f81a62eab86198dd3fba0e91}
       \strng{authorfullhash}{910840e77c2ea25c8f4b81b398b703d1}
       \strng{authorfullhashraw}{910840e77c2ea25c8f4b81b398b703d1}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv e-prints}
-      \field{title}{The llama 3 herd of models}
+      \field{journaltitle}{arXiv preprint arXiv:2407.21783}
+      \field{title}{The {Llama} 3 Herd of Models}
       \field{year}{2024}
-      \field{pages}{arXiv\bibrangedash 2407}
-      \range{pages}{-1}
     \endentry
     \entry{qwen3}{article}{}{}
       \name{author}{1}{}{%
@@ -2921,8 +2985,8 @@
       \strng{authornamehash}{4622c4bb7444dadba22813c2addff5e7}
       \strng{authorfullhash}{4622c4bb7444dadba22813c2addff5e7}
       \strng{authorfullhashraw}{4622c4bb7444dadba22813c2addff5e7}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:2505.09388}
@@ -2935,7 +2999,7 @@
       \verb https://arxiv.org/abs/2505.09388
       \endverb
     \endentry
-    \entry{behnamghader2024}{article}{}{}
+    \entry{behnamghader2024}{inproceedings}{}{}
       \name{author}{6}{}{%
         {{hash=ed8a2ddf9041208b4ff1bd7da07e6f8e}{%
            family={BehnamGhader},
@@ -2976,12 +3040,12 @@
       \strng{authornamehash}{5d46876d19e2095aa2a76d111f323a76}
       \strng{authorfullhash}{a5f57c379231ec10eba1c171d736d74d}
       \strng{authorfullhashraw}{a5f57c379231ec10eba1c171d736d74d}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2404.05961}
-      \field{title}{Llm2vec: Large language models are secretly powerful text encoders}
+      \field{booktitle}{First Conference on Language Modeling (COLM)}
+      \field{title}{{LLM2Vec}: Large Language Models Are Secretly Powerful Text Encoders}
       \field{year}{2024}
     \endentry
     \entry{hu2022lora}{inproceedings}{}{}
@@ -3036,8 +3100,8 @@
       \strng{authorfullhash}{08f4b49735d5d145be00bc9c07f38975}
       \strng{authorfullhashraw}{08f4b49735d5d145be00bc9c07f38975}
       \field{extraname}{1}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{The Tenth International Conference on Learning Representations (ICLR)}
@@ -3076,8 +3140,8 @@
       \strng{authornamehash}{394c7f90c50c43b0c3394f0b9f423e53}
       \strng{authorfullhash}{ffe4fa3a93a3b1a8ca1d3c8b76f864d7}
       \strng{authorfullhashraw}{ffe4fa3a93a3b1a8ca1d3c8b76f864d7}
-      \field{sortinit}{5}
-      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:1503.02531}
@@ -3278,8 +3342,8 @@
       \strng{authornamehash}{620d932eef5650fcfed66a2eded3af49}
       \strng{authorfullhash}{97d0fc6f1d2b4d0cf4304d22558973e1}
       \strng{authorfullhashraw}{97d0fc6f1d2b4d0cf4304d22558973e1}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the IEEE/CVF conference on computer vision and pattern recognition}
@@ -3316,8 +3380,8 @@
       \strng{authornamehash}{8228648ee98504651552b9e9863043ec}
       \strng{authorfullhash}{111989b983537e71a3701957dfcd97ff}
       \strng{authorfullhashraw}{111989b983537e71a3701957dfcd97ff}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{eprinttype}{arXiv}
@@ -3367,8 +3431,8 @@
       \strng{authorfullhash}{cfe8c97b15a01cfe22d7f16bac3fa2cb}
       \strng{authorfullhashraw}{cfe8c97b15a01cfe22d7f16bac3fa2cb}
       \field{extraname}{2}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the 37th International Conference on Machine Learning (ICML)}
@@ -3435,8 +3499,8 @@
       \strng{authornamehash}{498eb192a18dd4884e99bb504e6850d5}
       \strng{authorfullhash}{9afe0d70a673167c3817b6471dd4cd73}
       \strng{authorfullhashraw}{9afe0d70a673167c3817b6471dd4cd73}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Advances in Neural Information Processing Systems 33 (NeurIPS)}
@@ -3472,8 +3536,8 @@
       \strng{authorfullhash}{5ccd45d05c602b6697c6165018676cbb}
       \strng{authorfullhashraw}{5ccd45d05c602b6697c6165018676cbb}
       \field{extraname}{1}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the 29th International Conference on Computational Linguistics}
@@ -3518,8 +3582,8 @@
       \strng{authornamehash}{00540bd8b667d0a90b75d446ee63d95a}
       \strng{authorfullhash}{f1a54170ae6040e2aef5bb98476b9afd}
       \strng{authorfullhashraw}{f1a54170ae6040e2aef5bb98476b9afd}
-      \field{sortinit}{6}
-      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 2: Short Papers)}
@@ -3633,8 +3697,8 @@
       \strng{editornamehash}{97b50538e5d939f1b5f2ce9bc065ba9e}
       \strng{editorfullhash}{ca52551328fd03e2b0d716629ba05200}
       \strng{editorfullhashraw}{ca52551328fd03e2b0d716629ba05200}
-      \field{sortinit}{7}
-      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{abstract}{Continual Event Detection (CED) poses a formidable challenge due to the catastrophic forgetting phenomenon, where learning new tasks (with new coming event types) hampers performance on previous ones. In this paper, we introduce a novel approach, Lifelong Event Detection via Optimal Transport (**LEDOT**), that leverages optimal transport principles to align the optimization of our classification module with the intrinsic nature of each class, as defined by their pre-trained language modeling. Our method integrates replay sets, prototype latent representations, and an innovative Optimal Transport component. Extensive experiments on MAVEN and ACE datasets demonstrate LEDOT`s superior performance, consistently outperforming state-of-the-art baselines. The results underscore LEDOT as a pioneering solution in continual event detection, offering a more effective and nuanced approach to addressing catastrophic forgetting in evolving environments.}
@@ -3696,8 +3760,8 @@
       \strng{authorfullhash}{4b3f3858f89776931b886fa628e6f2ec}
       \strng{authorfullhashraw}{4b3f3858f89776931b886fa628e6f2ec}
       \field{extraname}{1}
-      \field{sortinit}{7}
-      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)}
@@ -3855,8 +3919,8 @@
       \strng{editorfullhash}{38ad53164d86a94be13ce350e7a34665}
       \strng{editorfullhashraw}{38ad53164d86a94be13ce350e7a34665}
       \field{extraname}{2}
-      \field{sortinit}{7}
-      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{abstract}{Continual relation extraction (CRE) aims to extract relations towards the continuous and iterative arrival of new data, of which the major challenge is the catastrophic forgetting of old tasks. In order to alleviate this critical problem for enhanced CRE performance, we propose a novel Continual Relation Extraction framework with Contrastive Learning, namely CRECL, which is built with a classification network and a prototypical contrastive network to achieve the incremental-class learning of CRE. Specifically, in the contrastive network a given instance is contrasted with the prototype of each candidate relations stored in the memory module. Such contrastive learning scheme ensures the data distributions of all tasks more distinguishable, so as to alleviate the catastrophic forgetting further. Our experiment results not only demonstrate our CRECL{'}s advantage over the state-of-the-art baselines on two public datasets, but also verify the effectiveness of CRECL{'}s contrastive learning on improving performance.}
@@ -3914,13 +3978,15 @@
       \strng{authornamehash}{ce6f52b59a3678cc2c3d7ab6a64c435e}
       \strng{authorfullhash}{da8cd7058b4f4db326b83c380b9cfb1c}
       \strng{authorfullhashraw}{da8cd7058b4f4db326b83c380b9cfb1c}
-      \field{sortinit}{7}
-      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Findings of the Association for Computational Linguistics: ACL 2023}
       \field{title}{Enhancing continual relation extraction via classifier decomposition}
       \field{year}{2023}
+      \field{pages}{10053\bibrangedash 10062}
+      \range{pages}{10}
     \endentry
     \entry{wang2022adv}{inproceedings}{}{}
       \name{author}{7}{}{%
@@ -4091,8 +4157,8 @@
       \strng{authorfullhash}{ab9dc2de0b2615cb88a8fd6a9529161c}
       \strng{authorfullhashraw}{ab9dc2de0b2615cb88a8fd6a9529161c}
       \field{extraname}{2}
-      \field{sortinit}{8}
-      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the AAAI Conference on Artificial Intelligence}
@@ -4176,8 +4242,8 @@
       \strng{editornamehash}{97b50538e5d939f1b5f2ce9bc065ba9e}
       \strng{editorfullhash}{ca52551328fd03e2b0d716629ba05200}
       \strng{editorfullhashraw}{ca52551328fd03e2b0d716629ba05200}
-      \field{sortinit}{8}
-      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{abstract}{Few-shot Continual Relations Extraction (FCRE) is an emerging and dynamic area of study where models can sequentially integrate knowledge from new relations with limited labeled data while circumventing catastrophic forgetting and preserving prior knowledge from pre-trained backbones. In this work, we introduce a novel method that leverages often-discarded language model heads. By employing these components via a mutual information maximization strategy, our approach helps maintain prior knowledge from the pre-trained backbone and strategically aligns the primary classification head, thereby enhancing model performance. Furthermore, we explore the potential of Large Language Models (LLMs), renowned for their wealth of knowledge, in addressing FCRE challenges. Our comprehensive experimental results underscore the efficacy of the proposed method and offer valuable insights for future work.}
@@ -4234,8 +4300,8 @@
       \strng{authorfullhash}{c1ea08c70c645ba9f20334dbda447924}
       \strng{authorfullhashraw}{c1ea08c70c645ba9f20334dbda447924}
       \field{extraname}{3}
-      \field{sortinit}{8}
-      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the 31st International Conference on Computational Linguistics (COLING)}
@@ -4244,7 +4310,7 @@
       \field{pages}{8763\bibrangedash 8773}
       \range{pages}{11}
     \endentry
-    \entry{riemer2018}{article}{}{}
+    \entry{riemer2018}{inproceedings}{}{}
       \name{author}{7}{}{%
         {{hash=b43d13252a1efb31508f9952205f4e14}{%
            family={Riemer},
@@ -4294,9 +4360,9 @@
       \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:1810.11910}
-      \field{title}{Learning to learn without forgetting by maximizing transfer and minimizing interference}
-      \field{year}{2018}
+      \field{booktitle}{International Conference on Learning Representations (ICLR)}
+      \field{title}{Learning to Learn without Forgetting by Maximizing Transfer and Minimizing Interference}
+      \field{year}{2019}
     \endentry
     \entry{lin2022cuber}{article}{}{}
       \name{author}{4}{}{%
@@ -4329,8 +4395,8 @@
       \strng{authornamehash}{a73825b16c6f6b78c0a2eb536f2c1c71}
       \strng{authorfullhash}{0727d0b8aa623806fc6b821d992b80be}
       \strng{authorfullhashraw}{0727d0b8aa623806fc6b821d992b80be}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Advances in Neural Information Processing Systems}
@@ -4340,7 +4406,7 @@
       \field{pages}{16165\bibrangedash 16177}
       \range{pages}{13}
     \endentry
-    \entry{mirzadeh2020lmc}{article}{}{}
+    \entry{mirzadeh2020lmc}{inproceedings}{}{}
       \name{author}{5}{}{%
         {{hash=1e3506fe72dfe1cbe3bea4c0f9a65fb8}{%
            family={Mirzadeh},
@@ -4377,16 +4443,16 @@
       \strng{authorfullhash}{12980830c2a41371e170497e703e07a7}
       \strng{authorfullhashraw}{12980830c2a41371e170497e703e07a7}
       \field{extraname}{2}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2010.04495}
-      \field{title}{Linear mode connectivity in multitask and continual learning}
-      \field{year}{2020}
+      \field{booktitle}{International Conference on Learning Representations (ICLR)}
+      \field{title}{Linear Mode Connectivity in Multitask and Continual Learning}
+      \field{year}{2021}
     \endentry
-    \entry{phan2022}{misc}{}{}
-      \name{author}{6}{}{%
+    \entry{phan2022}{inproceedings}{}{}
+      \name{author}{9}{}{%
         {{hash=c39cb0f9102c06780ed14f80d033de53}{%
            family={Phan},
            familyi={P\bibinitperiod},
@@ -4397,11 +4463,26 @@
            familyi={T\bibinitperiod},
            given={Lam},
            giveni={L\bibinitperiod}}}%
-        {{hash=1af24dcd772b40f66dc16123c0106c42}{%
+        {{hash=fc9393c9704a8ec8f7c9a0100c086d74}{%
            family={Tran},
            familyi={T\bibinitperiod},
-           given={Ngoc\bibnamedelima N.},
-           giveni={N\bibinitperiod\bibinitdelim N\bibinitperiod}}}%
+           given={Quyen},
+           giveni={Q\bibinitperiod}}}%
+        {{hash=d006509d69c3f827cfe3be56fcc9f6d0}{%
+           family={Tran},
+           familyi={T\bibinitperiod},
+           given={Ngoc},
+           giveni={N\bibinitperiod}}}%
+        {{hash=19eedad595e9b934c4ca5a571758cc5d}{%
+           family={Truong},
+           familyi={T\bibinitperiod},
+           given={Tuan},
+           giveni={T\bibinitperiod}}}%
+        {{hash=9312a5f02b22a911e313bf1558578b6c}{%
+           family={Lei},
+           familyi={L\bibinitperiod},
+           given={Qi},
+           giveni={Q\bibinitperiod}}}%
         {{hash=9babeb53ac8a3ced49a7f2bcc2aeb7eb}{%
            family={Ho},
            familyi={H\bibinitperiod},
@@ -4419,29 +4500,24 @@
            giveni={T\bibinitperiod}}}%
       }
       \strng{namehash}{a377a8245f2f80c8351344b1ab6b0ad1}
-      \strng{fullhash}{6a0923f91cd75ddf8dd0ef218673bc56}
-      \strng{fullhashraw}{6a0923f91cd75ddf8dd0ef218673bc56}
-      \strng{bibnamehash}{6a0923f91cd75ddf8dd0ef218673bc56}
-      \strng{authorbibnamehash}{6a0923f91cd75ddf8dd0ef218673bc56}
+      \strng{fullhash}{d97f8ddfa189852e582bd6e33a675538}
+      \strng{fullhashraw}{d97f8ddfa189852e582bd6e33a675538}
+      \strng{bibnamehash}{d97f8ddfa189852e582bd6e33a675538}
+      \strng{authorbibnamehash}{d97f8ddfa189852e582bd6e33a675538}
       \strng{authornamehash}{a377a8245f2f80c8351344b1ab6b0ad1}
-      \strng{authorfullhash}{6a0923f91cd75ddf8dd0ef218673bc56}
-      \strng{authorfullhashraw}{6a0923f91cd75ddf8dd0ef218673bc56}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \strng{authorfullhash}{d97f8ddfa189852e582bd6e33a675538}
+      \strng{authorfullhashraw}{d97f8ddfa189852e582bd6e33a675538}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{eprintclass}{cs.LG}
-      \field{eprinttype}{arXiv}
-      \field{title}{Improving Multi-task Learning via Seeking Task-based Flat Regions}
-      \field{year}{2023}
-      \verb{eprint}
-      \verb 2211.13723
-      \endverb
-      \verb{urlraw}
-      \verb https://arxiv.org/abs/2211.13723
-      \endverb
-      \verb{url}
-      \verb https://arxiv.org/abs/2211.13723
+      \field{booktitle}{Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)}
+      \field{title}{Beyond Losses Reweighting: Empowering Multi-Task Learning via the Generalization Perspective}
+      \field{year}{2025}
+      \field{pages}{2440\bibrangedash 2450}
+      \range{pages}{11}
+      \verb{doi}
+      \verb 10.1109/ICCV51701.2025.00235
       \endverb
     \endentry
     \entry{lai2025gec}{inproceedings}{}{}
@@ -4491,13 +4567,16 @@
       \strng{authorfullhash}{1c068f35fc7d1e6b320d35569836545e}
       \strng{authorfullhashraw}{1c068f35fc7d1e6b320d35569836545e}
       \field{extraname}{1}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Advances in Neural Information Processing Systems 38 (NeurIPS)}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Gradient-Guided Epsilon Constraint Method for Online Continual Learning}
+      \field{volume}{38}
       \field{year}{2025}
+      \field{pages}{137640\bibrangedash 137669}
+      \range{pages}{30}
     \endentry
     \entry{lai2025paretocl}{inproceedings}{}{}
       \name{author}{6}{}{%
@@ -4541,8 +4620,8 @@
       \strng{authorfullhash}{ec9b1d1ab141249b03033114c9437b34}
       \strng{authorfullhashraw}{ec9b1d1ab141249b03033114c9437b34}
       \field{extraname}{2}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{booktitle}{Proceedings of the AAAI Conference on Artificial Intelligence}
@@ -4612,13 +4691,16 @@
       \strng{authornamehash}{7c7ac7ab5d5b02c07550d2631e94e98d}
       \strng{authorfullhash}{442e5a8092dcd54db57754be4479dfef}
       \strng{authorfullhashraw}{442e5a8092dcd54db57754be4479dfef}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Advances in Neural Information Processing Systems 37 (NeurIPS)}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Make Continual Learning Stronger via {C-Flat}}
+      \field{volume}{37}
       \field{year}{2024}
+      \field{pages}{7608\bibrangedash 7630}
+      \range{pages}{23}
     \endentry
     \entry{li2026cflatpp}{article}{}{}
       \name{author}{7}{}{%
@@ -4667,8 +4749,8 @@
       \strng{authorfullhash}{e0207507f22284293c8491d677f309c9}
       \strng{authorfullhashraw}{e0207507f22284293c8491d677f309c9}
       \field{extraname}{2}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{International Journal of Computer Vision}
@@ -4788,7 +4870,7 @@
       \field{pages}{5905\bibrangedash 5914}
       \range{pages}{10}
     \endentry
-    \entry{du2021}{article}{}{}
+    \entry{du2021}{inproceedings}{}{}
       \name{author}{7}{}{%
         {{hash=f82c9dd7e784fc0c35e22abf2a3bb65a}{%
            family={Du},
@@ -4823,8 +4905,8 @@
         {{hash=f0f97861950b1d7e30e9084c2b99f848}{%
            family={Tan},
            familyi={T\bibinitperiod},
-           given={Vincent\bibnamedelima YF},
-           giveni={V\bibinitperiod\bibinitdelim Y\bibinitperiod}}}%
+           given={Vincent\bibnamedelimb Y.\bibnamedelimi F.},
+           giveni={V\bibinitperiod\bibinitdelim Y\bibinitperiod\bibinitdelim F\bibinitperiod}}}%
       }
       \strng{namehash}{4c0547f5b91b8be713a7ad8c7eb24f93}
       \strng{fullhash}{72152ba5709695103b8188bb35f1ef20}
@@ -4839,9 +4921,9 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2110.03141}
-      \field{title}{Efficient sharpness-aware minimization for improved training of neural networks}
-      \field{year}{2021}
+      \field{booktitle}{International Conference on Learning Representations (ICLR)}
+      \field{title}{Efficient Sharpness-aware Minimization for Improved Training of Neural Networks}
+      \field{year}{2022}
     \endentry
     \entry{mordido2023}{inproceedings}{}{}
       \name{author}{4}{}{%
@@ -4870,7 +4952,7 @@
         {Vienna, Austria}%
       }
       \list{publisher}{1}{%
-        {JMLR.org}%
+        {PMLR}%
       }
       \strng{namehash}{e40aef628d15bbdc625de1cc8ccf1c66}
       \strng{fullhash}{704c60248750137e0dea360edb1590f9}
@@ -4884,11 +4966,13 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{Sharpness-aware minimization (SAM) methods have gained increasing popularity by formulating the problem of minimizing both loss value and loss sharpness as a minimax objective. In this work, we increase the efficiency of the maximization and minimization parts of SAM's objective to achieve a better loss-sharpness tradeoff. By taking inspiration from the Lookahead optimizer, which uses multiple descent steps ahead, we propose Lookbehind, which performs multiple ascent steps behind to enhance the maximization step of SAM and find a worst-case perturbation with higher loss. Then, to mitigate the variance in the descent step arising from the gathered gradients across the multiple ascent steps, we employ linear interpolation to refine the minimization step. Lookbehind leads to a myriad of benefits across a variety of tasks. Particularly, we show increased generalization performance, greater robustness against noisy weights, as well as improved learning and less catastrophic forgetting in lifelong learning settings. Our code is available at https://github.com/chandar-lab/Lookbehind-SAM.}
       \field{booktitle}{Proceedings of the 41st International Conference on Machine Learning}
-      \field{series}{ICML'24}
+      \field{series}{Proceedings of Machine Learning Research}
       \field{title}{Lookbehind-SAM: k steps back, 1 step forward}
+      \field{volume}{235}
       \field{year}{2024}
+      \field{pages}{36229\bibrangedash 36248}
+      \range{pages}{20}
     \endentry
     \entry{sherborne2023}{inproceedings}{}{}
       \name{author}{4}{}{%
@@ -4913,9 +4997,6 @@
            given={Hao},
            giveni={H\bibinitperiod}}}%
       }
-      \list{language}{1}{%
-        {English (US)}%
-      }
       \strng{namehash}{8b15e2106de5f85491cfa001d4ba2472}
       \strng{fullhash}{28e4374831ab9a7f6f0959258c963a41}
       \strng{fullhashraw}{28e4374831ab9a7f6f0959258c963a41}
@@ -4928,9 +5009,8 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{abstract}{Sharpness-aware minimization (SAM) reports improving domain generalization by reducing the loss surface curvature in the parameter space. However, generalization during fine-tuning is often more dependent on the transferability of representations in the function space. Trust-region methods (TR) target this goal by regularizing representation curvature to reduce catastrophic forgetting of pretrained task-agnostic information while adopting task-specific skills. We consider unifying these strategies for low curvature in both parameter space and function space to improve out-of-domain (OOD) generalization. We propose Trust Region Aware Minimization (TRAM), a SAM algorithm fine-tuning for low parameter sharpness and smooth, informative representations preserving pre-trained structure. TRAM uses a trust region bound to inform the SAM adversarial neighborhood, introducing an awareness of function curvature within optimization for flatter minima. We empirically validate TRAM in vision (cross-dataset adaptation) and text (OOD language modeling, zero-shot cross-lingual transfer) tasks where robust domain transfer and representation generality are critical. TRAM outperforms SAM- and TR-based optimization across all tasks, notably surpassing competing methods for hard transfer between anticorrelated domains. TRAM establishes a novel standard in fine-tuning for domain-generalizable models with minimal additional computation over previous sharpness-aware methods.}
-      \field{note}{TS gratefully acknowledges the support of the UK Engineering and Physical Sciences Research Council (grant EP/W002876/1). This work has been made possible in part by a gift from the Chan Zuckerberg Initiative Foundation to establish the Kempner Institute for the Study of Natural and Artificial Intelligence.; 12th International Conference on Learning Representations, ICLR 2024 ; Conference date: 07-05-2024 Through 11-05-2024}
-      \field{title}{TRAM: BRIDGING TRUST REGIONS AND SHARPNESS AWARE MINIMIZATION}
+      \field{booktitle}{The Twelfth International Conference on Learning Representations (ICLR)}
+      \field{title}{{TRAM}: Bridging Trust Regions and Sharpness Aware Minimization}
       \field{year}{2024}
     \endentry
     \entry{liang2023lpt}{inproceedings}{}{}
@@ -5255,6 +5335,9 @@
            given={Zhi-Hua},
            giveni={Z\bibinithyphendelim H\bibinitperiod}}}%
       }
+      \list{publisher}{1}{%
+        {PMLR}%
+      }
       \strng{namehash}{9ba1243847fab24e2d9083787dd27480}
       \strng{fullhash}{2e1778982d9bfc63ffb6eea70358790a}
       \strng{fullhashraw}{2e1778982d9bfc63ffb6eea70358790a}
@@ -5267,9 +5350,13 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Forty-second International Conference on Machine Learning}
+      \field{booktitle}{Proceedings of the 42nd International Conference on Machine Learning}
+      \field{series}{Proceedings of Machine Learning Research}
       \field{title}{TreeLo{RA}: Efficient Continual Learning via Layer-Wise Lo{RA}s Guided by a Hierarchical Gradient-Similarity Tree}
+      \field{volume}{267}
       \field{year}{2025}
+      \field{pages}{50066\bibrangedash 50085}
+      \range{pages}{20}
       \verb{urlraw}
       \verb https://openreview.net/forum?id=f6ibJCQfH4
       \endverb
@@ -5926,7 +6013,7 @@
       \verb https://proceedings.mlr.press/v306/shenfeld26a.html
       \endverb
     \endentry
-    \entry{sener2018}{article}{}{}
+    \entry{sener2018}{inproceedings}{}{}
       \name{author}{2}{}{%
         {{hash=549735d3e9dd65c976e6eb0a084fe121}{%
            family={Sener},
@@ -5951,7 +6038,7 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Advances in neural information processing systems}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Multi-task learning as multi-objective optimization}
       \field{volume}{31}
       \field{year}{2018}
@@ -6117,7 +6204,7 @@
       \field{title}{Towards Impartial Multi-task Learning}
       \field{year}{2021}
     \endentry
-    \entry{navon2022}{article}{}{}
+    \entry{navon2022}{inproceedings}{}{}
       \name{author}{7}{}{%
         {{hash=55ba85e52d0b3c82e522095628337944}{%
            family={Navon},
@@ -6155,6 +6242,9 @@
            given={Ethan},
            giveni={E\bibinitperiod}}}%
       }
+      \list{publisher}{1}{%
+        {PMLR}%
+      }
       \strng{namehash}{11b268b0d16d9ff22a416536de8a9b90}
       \strng{fullhash}{e0d31dbcb50386944299fdd9b28717f8}
       \strng{fullhashraw}{e0d31dbcb50386944299fdd9b28717f8}
@@ -6167,11 +6257,15 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2202.01017}
+      \field{booktitle}{Proceedings of the 39th International Conference on Machine Learning}
+      \field{series}{Proceedings of Machine Learning Research}
       \field{title}{Multi-Task Learning as a Bargaining Game}
+      \field{volume}{162}
       \field{year}{2022}
+      \field{pages}{16428\bibrangedash 16446}
+      \range{pages}{19}
     \endentry
-    \entry{ban2024fairgrad}{article}{}{}
+    \entry{ban2024fairgrad}{inproceedings}{}{}
       \name{author}{2}{}{%
         {{hash=673951d5f5eaf975d15326e6aa147a58}{%
            family={Ban},
@@ -6183,6 +6277,9 @@
            familyi={J\bibinitperiod},
            given={Kaiyi},
            giveni={K\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {PMLR}%
       }
       \strng{namehash}{9580233144ffc18aee112c782ce74db3}
       \strng{fullhash}{9580233144ffc18aee112c782ce74db3}
@@ -6196,9 +6293,13 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2402.15638}
+      \field{booktitle}{Proceedings of the 41st International Conference on Machine Learning}
+      \field{series}{Proceedings of Machine Learning Research}
       \field{title}{Fair Resource Allocation in Multi-Task Learning}
+      \field{volume}{235}
       \field{year}{2024}
+      \field{pages}{2715\bibrangedash 2731}
+      \range{pages}{17}
     \endentry
     \entry{wu2019bic}{inproceedings}{}{}
       \name{author}{7}{}{%
@@ -6303,7 +6404,7 @@
       \field{pages}{233\bibrangedash 248}
       \range{pages}{16}
     \endentry
-    \entry{he2024excessmtl}{article}{}{}
+    \entry{he2024excessmtl}{inproceedings}{}{}
       \name{author}{8}{}{%
         {{hash=085748691c0b0f07dc9ab89939f59e07}{%
            family={He},
@@ -6346,6 +6447,9 @@
            given={Han},
            giveni={H\bibinitperiod}}}%
       }
+      \list{publisher}{1}{%
+        {PMLR}%
+      }
       \strng{namehash}{13fe94335df60804d9cda6ee206e1aa9}
       \strng{fullhash}{5a30844bfb244c119ddb3fede13f2e95}
       \strng{fullhashraw}{5a30844bfb244c119ddb3fede13f2e95}
@@ -6358,9 +6462,13 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2402.02009}
-      \field{title}{Robust multi-task learning with excess risks}
+      \field{booktitle}{Proceedings of the 41st International Conference on Machine Learning}
+      \field{series}{Proceedings of Machine Learning Research}
+      \field{title}{Robust Multi-Task Learning with Excess Risks}
+      \field{volume}{235}
       \field{year}{2024}
+      \field{pages}{18094\bibrangedash 18114}
+      \range{pages}{21}
     \endentry
     \entry{cuturi2013}{article}{}{}
       \name{author}{1}{}{%
@@ -6389,7 +6497,7 @@
       \field{pages}{2292\bibrangedash 2300}
       \range{pages}{9}
     \endentry
-    \entry{frogner2015}{article}{}{}
+    \entry{frogner2015}{inproceedings}{}{}
       \name{author}{5}{}{%
         {{hash=89a9672315d711cc128f71da3de15689}{%
            family={Frogner},
@@ -6429,41 +6537,58 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Advances in neural information processing systems}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Learning with a Wasserstein loss}
       \field{volume}{28}
       \field{year}{2015}
     \endentry
-    \entry{reynolds2009}{article}{}{}
-      \true{moreauthor}
-      \true{morelabelname}
+    \entry{reynolds2009}{incollection}{}{}
       \name{author}{1}{}{%
-        {{hash=cc8fea944ec61bf561be8b214aad1ad3}{%
+        {{hash=018a7d536ec534153231e58512c8deec}{%
            family={Reynolds},
            familyi={R\bibinitperiod},
-           given={Douglas\bibnamedelima A},
-           giveni={D\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+           given={Douglas},
+           giveni={D\bibinitperiod}}}%
+      }
+      \name{editor}{2}{}{%
+        {{hash=bdcfe781c06e01fe86f42230e738c1b4}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Stan\bibnamedelima Z.},
+           giveni={S\bibinitperiod\bibinitdelim Z\bibinitperiod}}}%
+        {{hash=b78991ae53eef748d1a247698bdf84d4}{%
+           family={Jain},
+           familyi={J\bibinitperiod},
+           given={Anil},
+           giveni={A\bibinitperiod}}}%
       }
       \list{publisher}{1}{%
-        {Berlin, Springer}%
+        {Springer US}%
       }
-      \strng{namehash}{ec49fe73c15f5fe05495a488333357bd}
-      \strng{fullhash}{ec49fe73c15f5fe05495a488333357bd}
-      \strng{fullhashraw}{ec49fe73c15f5fe05495a488333357bd}
-      \strng{bibnamehash}{ec49fe73c15f5fe05495a488333357bd}
-      \strng{authorbibnamehash}{ec49fe73c15f5fe05495a488333357bd}
-      \strng{authornamehash}{ec49fe73c15f5fe05495a488333357bd}
-      \strng{authorfullhash}{ec49fe73c15f5fe05495a488333357bd}
-      \strng{authorfullhashraw}{ec49fe73c15f5fe05495a488333357bd}
+      \strng{namehash}{018a7d536ec534153231e58512c8deec}
+      \strng{fullhash}{018a7d536ec534153231e58512c8deec}
+      \strng{fullhashraw}{018a7d536ec534153231e58512c8deec}
+      \strng{bibnamehash}{018a7d536ec534153231e58512c8deec}
+      \strng{authorbibnamehash}{018a7d536ec534153231e58512c8deec}
+      \strng{authornamehash}{018a7d536ec534153231e58512c8deec}
+      \strng{authorfullhash}{018a7d536ec534153231e58512c8deec}
+      \strng{authorfullhashraw}{018a7d536ec534153231e58512c8deec}
+      \strng{editorbibnamehash}{8656691fd8e6a45fee25d6f99a09ab1e}
+      \strng{editornamehash}{8656691fd8e6a45fee25d6f99a09ab1e}
+      \strng{editorfullhash}{8656691fd8e6a45fee25d6f99a09ab1e}
+      \strng{editorfullhashraw}{8656691fd8e6a45fee25d6f99a09ab1e}
       \field{sortinit}{1}
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Encyclopedia of biometrics}
-      \field{number}{659-663}
-      \field{title}{Gaussian mixture models.}
-      \field{volume}{741}
+      \field{booktitle}{Encyclopedia of Biometrics}
+      \field{title}{Gaussian Mixture Models}
       \field{year}{2009}
+      \field{pages}{659\bibrangedash 663}
+      \range{pages}{5}
+      \verb{doi}
+      \verb 10.1007/978-0-387-73003-5_196
+      \endverb
     \endentry
     \entry{kingma2013}{inproceedings}{}{}
       \name{author}{2}{}{%
@@ -6494,7 +6619,7 @@
       \field{title}{Auto-Encoding Variational Bayes}
       \field{year}{2014}
     \endentry
-    \entry{sohn2015}{article}{}{}
+    \entry{sohn2015}{inproceedings}{}{}
       \name{author}{3}{}{%
         {{hash=bcd831d016f1c84fc5f1ac9744284515}{%
            family={Sohn},
@@ -6524,7 +6649,7 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Advances in neural information processing systems}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Learning structured output representation using deep conditional generative models}
       \field{volume}{28}
       \field{year}{2015}
@@ -6592,7 +6717,7 @@
       \field{pages}{1121\bibrangedash 1128}
       \range{pages}{8}
     \endentry
-    \entry{paszke2019}{article}{}{}
+    \entry{paszke2019}{inproceedings}{}{}
       \true{moreauthor}
       \true{morelabelname}
       \name{author}{10}{}{%
@@ -6659,8 +6784,8 @@
       \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{Advances in Neural Information Processing Systems}
-      \field{title}{Pytorch: An imperative style, high-performance deep learning library}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
+      \field{title}{{PyTorch}: An Imperative Style, High-Performance Deep Learning Library}
       \field{volume}{32}
       \field{year}{2019}
     \endentry
@@ -6747,7 +6872,7 @@
       \verb 10.18653/v1/2025.naacl-long.205
       \endverb
     \endentry
-    \entry{li2024bge}{article}{}{}
+    \entry{li2024bge}{inproceedings}{}{}
       \name{author}{8}{}{%
         {{hash=9ebd00f1664ec976aa524643e7f7f0c4}{%
            family={Li},
@@ -6799,13 +6924,13 @@
       \strng{authorfullhash}{fb4a6458b2d86b4b900729324a22bd32}
       \strng{authorfullhashraw}{fb4a6458b2d86b4b900729324a22bd32}
       \field{extraname}{3}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2409.15700}
-      \field{title}{Making text embedders few-shot learners}
-      \field{year}{2024}
+      \field{booktitle}{The Thirteenth International Conference on Learning Representations (ICLR)}
+      \field{title}{Making Text Embedders Few-Shot Learners}
+      \field{year}{2025}
     \endentry
     \entry{jiang2023}{article}{}{}
       \true{moreauthor}
@@ -6870,8 +6995,8 @@
       \strng{authornamehash}{066da2bf78c9b2e3d4c5f5a2cc6c4bff}
       \strng{authorfullhash}{a4de410ef4d31ee762a947028055bdcb}
       \strng{authorfullhashraw}{a4de410ef4d31ee762a947028055bdcb}
-      \field{sortinit}{1}
-      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{arXiv preprint arXiv:2310.06825}
@@ -6984,9 +7109,15 @@
       \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{journaltitle}{arXiv preprint arXiv:2501.11584}
-      \field{title}{GCSAM: Gradient Centralized Sharpness Aware Minimization}
+      \field{journaltitle}{IEEE Access}
+      \field{title}{{GCSAM}: Gradient Centralized Sharpness Aware Minimization}
+      \field{volume}{13}
       \field{year}{2025}
+      \field{pages}{182661\bibrangedash 182674}
+      \range{pages}{14}
+      \verb{doi}
+      \verb 10.1109/ACCESS.2025.3624332
+      \endverb
     \endentry
     \entry{li2024friendly}{inproceedings}{}{}
       \name{author}{5}{}{%
@@ -7071,8 +7202,9 @@
       \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Advances in Neural Information Processing Systems 28 (NIPS 2015)}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Scheduled Sampling for Sequence Prediction with Recurrent Neural Networks}
+      \field{volume}{28}
       \field{year}{2015}
       \verb{urlraw}
       \verb https://papers.nips.cc/paper_files/paper/2015/hash/e995f98d56967d946471af29d7bf99f1-Abstract.html
@@ -7151,8 +7283,9 @@
       \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
-      \field{booktitle}{Advances in Neural Information Processing Systems 30 (NIPS 2017)}
+      \field{booktitle}{Advances in Neural Information Processing Systems}
       \field{title}{Mean Teachers Are Better Role Models: Weight-Averaged Consistency Targets Improve Semi-Supervised Deep Learning Results}
+      \field{volume}{30}
       \field{year}{2017}
       \verb{urlraw}
       \verb https://papers.nips.cc/paper_files/paper/2017/hash/68053af2923e00204c3ca7c6a3150cf7-Abstract.html

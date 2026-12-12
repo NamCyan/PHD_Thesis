@@ -2,46 +2,46 @@
 %% Background, notation and related work are in Chapter 1 and are not repeated here.
 \chapter{Multi-Task Learning for Continual Information Extraction}\label{ch:two}
 
-This chapter addresses the first research problem of the dissertation: how to effectively coordinate competing learning objectives in memory-based continual information extraction. By formulating continual IE as a multi-task learning problem, the chapter investigates whether conventional multi-objective optimization strategies, originally developed for jointly learned tasks, remain effective in sequential learning. It further examines the underlying factors that limit their effectiveness and explores how pre-trained linguistic knowledge can be preserved within the shared representation space. These investigations motivate the development of \textsc{Mozila} \pubref{mozila}, a unified framework integrating sharpness-aware multi-objective optimization and language model head preservation.
+This chapter addresses the first research problem of the dissertation: how to effectively coordinate competing learning objectives in memory-based continual IE. By formulating continual IE as a multi-task learning problem, the chapter investigates whether conventional MOO strategies, originally developed for jointly learned tasks, remain effective in sequential learning. It further examines the underlying factors that limit their effectiveness and explores how pretrained linguistic knowledge can be preserved within the shared representation space. These investigations motivate the development of \textsc{Mozila} \pubref{mozila}, a unified framework integrating sharpness-aware multi-objective optimization and LMHP.
 
 %% ==========================================================================================
 \section{Introduction}\label{sec:c2-intro}
 
-Continual information extraction requires a model to incrementally recognise an expanding set of event types or relations from a sequence of tasks without unrestricted access to historical training data (Section~\ref{sec:c1-cie}). Among the three major families of continual learning methods, namely regularisation-based \cite{kirkpatrick2017,zenke2017,li2017lwf}, architecture-based \cite{serra2018,li2019grow}, and memory-based methods \cite{rebuffi2017,lopezpaz2017,chaudhry2019}, memory-based approaches have demonstrated considerable effectiveness in information extraction. Representative methods for continual event detection \cite{cao2020,yu2021,liu2022emp,qin2024esco} and continual relation extraction \cite{wang2019lre,han2020emar,cui2021,zhao2022} typically maintain a small replay buffer of historical examples and incorporate knowledge distillation from the previous model. Consequently, these methods involve multiple learning objectives, including classification losses on current-task and replay data, knowledge distillation objectives, and, in CED, knowledge transfer objectives that exploit current-task data to reinforce previously learned event types \cite{yu2021}. These objectives are commonly aggregated through a weighted sum with predefined coefficients.
+Continual IE requires a model to incrementally recognize an expanding set of event types or relations from a sequence of tasks without unrestricted access to historical training data (Section~\ref{sec:c1-cie}). Among the three major families of CL methods, namely regularization-based \cite{kirkpatrick2017,zenke2017,li2017lwf}, architecture-based \cite{serra2018,li2019grow}, and memory-based methods \cite{rebuffi2017,lopezpaz2017,chaudhry2019}, memory-based approaches have demonstrated considerable effectiveness in IE. Representative methods for CED \cite{cao2020,yu2021,liu2022emp,qin2024esco} and CRE \cite{wang2019lre,han2020emar,cui2021,zhao2022} typically maintain a small replay buffer of historical examples and incorporate KD from the previous model. Consequently, these methods involve multiple learning objectives, including classification losses on current-task and replay data, KD objectives, and, in CED, knowledge transfer objectives that exploit current-task data to reinforce previously learned event types \cite{yu2021}. These objectives are commonly aggregated through a weighted sum with predefined coefficients.
 
-However, fixed-weight aggregation does not explicitly account for the interactions among individual learning objectives. The substantial imbalance between current-task and replay data can lead to discrepancies in gradient magnitude and reliability. When the corresponding gradients conflict, the aggregated update may favour the dominant objectives, potentially compromising previously acquired knowledge. Such gradient conflicts have been extensively investigated in multi-task learning, where multi-objective optimization (MOO) methods adaptively aggregate gradients to balance competing objectives \cite{sener2018,yu2020pcgrad,liu2021cagrad,liu2021imtl,navon2022,ban2024fairgrad}. Although this perspective has been explored in continual image classification \cite{lopezpaz2017,chaudhry2018,lai2025paretocl}, the applicability of conventional MOO strategies to continual information extraction remains insufficiently understood.
-The empirical investigation in this chapter reveals that directly applying conventional MOO strategies can substantially degrade continual learning performance. Two contributing factors are identified. First, previously learned classes are severely under-represented in subsequent tasks \cite{wu2019bic,castro2018}, limiting the reliability of gradient estimates associated with knowledge retention. Second, conventional MOO primarily seeks a trade-off among the currently available objectives without explicitly considering the robustness of the resulting solution to subsequent task updates. Previous studies suggest that solutions located in flatter regions of the loss landscape are less susceptible to catastrophic forgetting \cite{mirzadeh2020,mirzadeh2020lmc,bian2024cflat}. Sharpness-aware minimisation (SAM) \cite{foret2021} provides a mechanism for encouraging such solutions and has been extended to multi-objective learning \cite{phan2022}. Nevertheless, its direct application to continual information extraction remains challenging, as uniformly perturbing all objectives may introduce additional training instability.
+However, fixed-weight aggregation does not explicitly account for the interactions among individual learning objectives. The substantial imbalance between current-task and replay data can lead to discrepancies in gradient magnitude and reliability. When the corresponding gradients conflict, the aggregated update may favor the dominant objectives, potentially compromising previously acquired knowledge. Such gradient conflicts have been extensively investigated in multi-task learning, where MOO methods adaptively aggregate gradients to balance competing objectives \cite{sener2018,yu2020pcgrad,liu2021cagrad,liu2021imtl,navon2022,ban2024fairgrad}. Although this perspective has been explored in continual image classification \cite{lopezpaz2017,chaudhry2018,lai2025paretocl}, the applicability of conventional MOO strategies to continual IE remains insufficiently understood.
+The empirical investigation in this chapter reveals that directly applying conventional MOO strategies can substantially degrade CL performance. Two contributing factors are identified. First, previously learned classes are severely under-represented in subsequent tasks \cite{wu2019bic,castro2018}, limiting the reliability of gradient estimates associated with knowledge retention. Second, conventional MOO primarily seeks a trade-off among the currently available objectives without explicitly considering the robustness of the resulting solution to subsequent task updates. Previous studies suggest that solutions located in flatter regions of the loss landscape are less susceptible to catastrophic forgetting \cite{mirzadeh2020,mirzadeh2020lmc,bian2024cflat}. SAM \cite{foret2021} provides a mechanism for encouraging such solutions and has been extended to multi-objective learning \cite{phan2022}. Nevertheless, its direct application to continual IE remains challenging, as uniformly perturbing all objectives may introduce additional training instability.
 
-A second limitation concerns the shared representations upon which these learning objectives operate. With only a few historical examples retained for each class, replay data provide limited coverage of the diverse linguistic contexts associated with previously learned semantic categories. This limitation is particularly pronounced for long-tailed event types in information extraction benchmarks \cite{wang2020maven,ebner2020}. Pre-trained language models encode rich linguistic knowledge acquired during pre-training, part of which is accessible through the language-modelling (LM) head that predicts vocabulary distributions from contextualised token representations \cite{devlin2019}. However, existing continual extraction methods typically discard the LM head and construct task-specific classifiers directly upon the encoder \cite{yu2021,liu2022emp,wang2023scr,qin2024esco}. Consequently, sequential optimization may progressively distort the pre-trained linguistic representations, increasing the risk of excessive plasticity and catastrophic forgetting.
+A second limitation concerns the shared representations upon which these learning objectives operate. With only a few historical examples retained for each class, replay data provide limited coverage of the diverse linguistic contexts associated with previously learned semantic categories. This limitation is particularly pronounced for long-tailed event types in IE benchmarks \cite{wang2020maven,ebner2020}. Pretrained language models encode rich linguistic knowledge acquired during pretraining, part of which is accessible through the language-modeling (LM) head that predicts vocabulary distributions from contextualized token representations \cite{devlin2019}. However, existing continual extraction methods typically discard the LMH and construct task-specific classifiers directly upon the encoder \cite{yu2021,liu2022emp,wang2023scr,qin2024esco}. Consequently, sequential optimization may progressively distort the pretrained linguistic representations, increasing the risk of excessive plasticity and catastrophic forgetting.
 
-To address these limitations, this chapter introduces \textsc{Mozila} (Multi-Objective Optimization and Language model head preservation), a unified learning framework for continual information extraction. The framework first formulates the constituent objectives of memory-based continual extraction as a multi-task learning problem and subsequently integrates three complementary components:
+To address these limitations, this chapter introduces \textsc{Mozila} (Multi-Objective Optimization and Language model head preservation), a unified learning framework for continual IE. The framework first formulates the constituent objectives of memory-based continual extraction as a multi-task learning problem and subsequently integrates three complementary components:
 (1) \emph{Sharpness-aware multi-objective optimization (SaMOO)} adaptively coordinates competing learning objectives while selectively applying sharpness-aware perturbations to encourage solutions that are robust to subsequent task updates.
-(2) \emph{Language model head preservation (LMHP)} preserves pre-trained linguistic knowledge by aligning task-specific representations with information accessible through the LM head. Three alignment mechanisms are investigated, based on Kullback--Leibler divergence, mutual information, and optimal transport.
-(3) \emph{Synthetic representations (SR)} augment the representations of previously learned classes through a generative model, alleviating the imbalance between current-task and replay data and improving the representation of historical classes during multi-objective optimization.
-Together, these components address the limitations of conventional objective aggregation and representation preservation, providing a unified approach to balancing knowledge acquisition and retention in continual information extraction.
+(2) \emph{LMHP} preserves pretrained linguistic knowledge by aligning task-specific representations with information accessible through the LMH. Three alignment mechanisms are investigated, based on Kullback--Leibler divergence, mutual information, and optimal transport.
+(3) \emph{Synthetic representations (SR)} augment the representations of previously learned classes through a generative model, alleviating the imbalance between current-task and replay data and improving the representation of historical classes during MOO.
+Together, these components address the limitations of conventional objective aggregation and representation preservation, providing a unified approach to balancing knowledge acquisition and retention in continual IE.
 
 \paragraph{Scope.}
 
-Although the proposed formulation is applicable to both continual event detection and continual relation extraction, this chapter focuses on CED for two reasons. First, multi-objective optimization for CRE has previously been investigated within the research group through CREST \cite{le2024crest}, which demonstrates the limitations of conventional gradient aggregation strategies and introduces a CRE-specific aggregation mechanism. Second, CED provides a particularly challenging setting for multi-objective learning due to its more complex learning objectives, dominant background class, long-tailed event distributions, substantial imbalance between current-task and replay data, and evolving semantics of the background class. These characteristics make CED a suitable testbed for investigating the interactions among competing learning objectives and developing effective optimization strategies. Nevertheless, the underlying formulation and methodological principles of \textsc{Mozila} are not restricted to event detection.
+Although the proposed formulation is applicable to both CED and CRE, this chapter focuses on CED for two reasons. First, MOO for CRE has previously been investigated within the research group through CREST \cite{le2024crest}, which demonstrates the limitations of conventional gradient aggregation strategies and introduces a CRE-specific aggregation mechanism. Second, CED provides a particularly challenging setting for multi-objective learning due to its more complex learning objectives, dominant background class, long-tailed event distributions, substantial imbalance between current-task and replay data, and evolving semantics of the background class. These characteristics make CED a suitable testbed for investigating the interactions among competing learning objectives and developing effective optimization strategies. Nevertheless, the underlying formulation and methodological principles of \textsc{Mozila} are not restricted to ED.
 %% ==========================================================================================
 \section{Memory-based continual extraction as multi-task learning}\label{sec:c2-formulation}
 
 \subsection{Learning objectives in memory-based continual extraction}\label{sec:c2-objectives}
 
-Following the general formulation in Section~\ref{sec:c1-common}, we consider a continual information extraction model that maps an input instance $x$ to a contextualised representation $\mathbf{h}_x$ and predicts a probability distribution $p_\theta(\cdot\mid x)$ over the accumulated label space. At each learning step $t$, the model has access to two sources of supervision: the current-task dataset $\mathcal{D}_t$ and the replay memory $\mathcal{M}_{<t}$. These sources give rise to complementary learning objectives that jointly govern the acquisition of new knowledge and the preservation of previously learned knowledge.
+Following the general formulation in Section~\ref{sec:c1-common}, we consider a continual IE model that maps an input instance $x$ to a contextualized representation $\mathbf{h}_x$ and predicts a probability distribution $p_\theta(\cdot\mid x)$ over the accumulated label space. At each learning step $t$, the model has access to two sources of supervision: the current-task dataset $\mathcal{D}_t$ and the replay memory $\mathcal{M}_{<t}$. These sources give rise to complementary learning objectives that jointly govern the acquisition of new knowledge and the preservation of previously learned knowledge.
 
 \paragraph{Current-task objectives.}
 The current-task data provide supervision not only for acquiring newly introduced semantic categories but also for reinforcing previously learned ones. Specifically, we consider two objectives:
 \begin{itemize}
-    \item \textbf{Current-task classification ($\mathcal{L}_{\mathrm{C}}$):} encourages the model to recognise newly introduced classes. Depending on the extraction task, this objective corresponds to the event detection loss in Equation~\eqref{eq:c1-ed-loss} or the relation classification loss in Equation~\eqref{eq:c1-ed-ce}.
+    \item \textbf{Current-task classification ($\mathcal{L}_{\mathrm{C}}$):} encourages the model to recognize newly introduced classes. Depending on the extraction task, this objective corresponds to the ED loss in Equation~\eqref{eq:c1-ed-loss} or the relation classification loss in Equation~\eqref{eq:c1-ed-ce}.
     \item \textbf{Knowledge transfer ($\mathcal{L}_{\mathrm{KT}}$):} exploits current-task instances to reinforce previously learned classes by transferring knowledge from the preceding model, as defined in Equation~\eqref{eq:c1-ed-kt}.
 \end{itemize}
 
 \paragraph{Memory-based objectives.}
 The replay memory provides explicit supervision for preserving previously acquired extraction capabilities through two complementary mechanisms:
 \begin{itemize}
-    \item \textbf{Experience replay ($\mathcal{L}_{\mathrm{R}}$):} preserves the model's ability to recognise previously learned classes by minimising the classification loss on stored examples in $\mathcal{M}_{<t}$.
-    \item \textbf{Knowledge distillation ($\mathcal{L}_{\mathrm{KD}}$):} preserves the predictive behaviour of the preceding model on replayed instances, as defined in Equation~\eqref{eq:c1-ed-kd}.
+    \item \textbf{Experience replay ($\mathcal{L}_{\mathrm{R}}$):} preserves the model's ability to recognize previously learned classes by minimizing the classification loss on stored examples in $\mathcal{M}_{<t}$.
+    \item \textbf{KD ($\mathcal{L}_{\mathrm{KD}}$):} preserves the predictive behavior of the preceding model on replayed instances, as defined in Equation~\eqref{eq:c1-ed-kd}.
 \end{itemize}
 
 Although these objectives serve complementary purposes, they impose different learning signals on the shared model parameters and may induce conflicting optimization directions. Conventional memory-based approaches typically combine them into a single scalar objective:
@@ -55,11 +55,11 @@ where $\lambda_i$ denotes the predefined weight associated with objective $i$. S
 
 The set of learning objectives may vary across continual extraction methods. Some approaches employ only a subset of these objectives, whereas others introduce additional supervision, such as contrastive learning. Nevertheless, their underlying learning process can be viewed as the joint optimization of multiple objectives operating on a shared parameter space.
 
-This observation motivates a multi-task learning formulation of memory-based continual information extraction. Rather than treating the individual objectives as auxiliary terms within a single scalar loss, we regard them as distinct optimization objectives and investigate how their gradients should be coordinated through an aggregation rule $\mathcal{A}$, following the multi-objective optimization formulation introduced in Section~\ref{sec:c2-moo}.
+This observation motivates a multi-task learning formulation of memory-based continual IE. Rather than treating the individual objectives as auxiliary terms within a single scalar loss, we regard them as distinct optimization objectives and investigate how their gradients should be coordinated through an aggregation rule $\mathcal{A}$, following the MOO formulation introduced in Section~\ref{sec:c2-moo}.
 
 \subsection{Multi-objective optimization}\label{sec:c2-moo}
 
-Given a set of learning objectives $\{\mathcal{L}_i\}_{i\in\mathcal{I}}$ defined over shared model parameters $\theta$, multi-objective optimization (MOO) formulates the learning problem as the simultaneous minimization of a vector of objectives:
+Given a set of learning objectives $\{\mathcal{L}_i\}_{i\in\mathcal{I}}$ defined over shared model parameters $\theta$, MOO formulates the learning problem as the simultaneous minimization of a vector of objectives:
 \begin{equation}\label{eq:c2-moo}
     \min_{\theta}\ \bigl(\mathcal{L}_i(\theta)\bigr)_{i\in\mathcal{I}}.
 \end{equation}
@@ -71,7 +71,7 @@ In gradient-based MOO, each objective induces a gradient $\mathbf{g}_i=\nabla_\t
     = \sum_{i\in\mathcal{I}}w_i\,\mathbf{g}_i,
 \end{equation}
 where $w_i$ determines the contribution of objective $i$ to the aggregated gradient. Unlike conventional fixed-weight aggregation, MOO methods adaptively determine the update direction according to the interactions among objectives and their optimization principles.
-This chapter investigates five representative gradient aggregation strategies, covering different principles of multi-objective optimization. Let $G$ denote the gradient matrix whose columns are the individual gradients $\mathbf{g}_i$, and let $\mathbf{w}$ denote the corresponding weight vector.
+This chapter investigates five representative gradient aggregation strategies, covering different principles of MOO. Let $G$ denote the gradient matrix whose columns are the individual gradients $\mathbf{g}_i$, and let $\mathbf{w}$ denote the corresponding weight vector.
 
 \begin{itemize}
     \item \textbf{PCGrad} \cite{yu2020pcgrad} addresses gradient interference through gradient projection. When two gradients conflict, i.e., $\mathbf{g}_i^{\top}\mathbf{g}_j<0$, PCGrad projects $\mathbf{g}_i$ onto the normal plane of $\mathbf{g}_j$, thereby removing its conflicting component.
@@ -99,7 +99,7 @@ This chapter investigates five representative gradient aggregation strategies, c
     where $H_i$ denotes a diagonal curvature estimate. Objectives that remain further from convergence receive greater emphasis through the adaptive weight update $w_i\leftarrow w_i\exp(\eta_w\mathcal{E}_i)$, where $\eta_w$ is the weight update step size.
 \end{itemize}
 
-Despite their different optimization principles, these methods were originally developed for conventional multi-task learning, where tasks are learned jointly. In continual learning, however, the available objectives and their underlying data distributions evolve across learning steps, and objectives associated with previously learned tasks rely on limited historical supervision. Consequently, an effective trade-off among the currently available objectives does not necessarily ensure knowledge retention under subsequent task updates. Whether existing MOO strategies remain effective under these conditions, and how they should be adapted to continual information extraction, constitute central questions investigated in this chapter.
+Despite their different optimization principles, these methods were originally developed for conventional multi-task learning, where tasks are learned jointly. In CL, however, the available objectives and their underlying data distributions evolve across learning steps, and objectives associated with previously learned tasks rely on limited historical supervision. Consequently, an effective trade-off among the currently available objectives does not necessarily ensure knowledge retention under subsequent task updates. Whether existing MOO strategies remain effective under these conditions, and how they should be adapted to continual IE, constitute central questions investigated in this chapter.
 
 % \subsection{Relations and events}\label{sec:c2-cre}
 % As noted in Section~\ref{sec:c2-intro}, the question has been examined for relations by CREST \cite{le2024crest}. The present chapter develops its method on events, where the conditions are harder in four respects that bear directly on the combination of objectives.
@@ -107,27 +107,27 @@ Despite their different optimization principles, these methods were originally d
 %   \item \emph{Number of objectives.} A CED system has four objectives from the start, and six with the additional terms introduced below; the more objectives there are, the harder it is to balance them by fixed weights.
 %   \item \emph{Imbalance inside the new task.} Relation benchmarks have balanced classes or no background class. In CED the background dominates each batch and the types follow a long tail, hence even the gradient of the new objective is biased.
 %   \item \emph{Imbalance between tasks.} In MAVEN a task brings more than twelve thousand mentions, whereas the buffer holds twenty per type.
-%   \item \emph{Moving background.} Mentions of future types are labelled \texttt{NA} now and receive a type later, so the new objective itself conflicts with what will be learned. The old objectives cannot be assumed to stay near their optimum.
+%   \item \emph{Moving background.} Mentions of future types are labeled \texttt{NA} now and receive a type later, so the new objective itself conflicts with what will be learned. The old objectives cannot be assumed to stay near their optimum.
 % \end{enumerate}
 % Under such conditions the size of a gradient reflects the imbalance as much as the state of learning, and cannot by itself tell how the objectives should be weighted. A different criterion is needed, and it must not be tied to a particular aggregation rule.
 
-% The method itself does not depend on events. It requires a representation $\mathbf{h}_x$, a classifier over it, and the two groups of objectives. With the entity-marker representation of Section~\ref{sec:c1-re} in the place of the span representation, with $\mathcal{L}_{\mathrm{C}}=\mathcal{L}_{\mathrm{CE}}$, and with the head applied at the marker positions, the whole of Section~\ref{sec:c2-method} can be read for relations without further change. Components close to it have moreover been used on relations: preservation of the language-modelling head in \cite{tran2024}, and sharpness-aware training in Chapter~\ref{ch:three}, both in the few-shot regime.
+% The method itself does not depend on events. It requires a representation $\mathbf{h}_x$, a classifier over it, and the two groups of objectives. With the entity-marker representation of Section~\ref{sec:c1-re} in the place of the span representation, with $\mathcal{L}_{\mathrm{C}}=\mathcal{L}_{\mathrm{CE}}$, and with the head applied at the marker positions, the whole of Section~\ref{sec:c2-method} can be read for relations without further change. Components close to it have moreover been used on relations: preservation of the language-modeling head by \citet{tran2024}, and sharpness-aware training in Chapter~\ref{ch:three}, both in the few-shot regime.
 
 %% ==========================================================================================
 \section{The Mozila framework}\label{sec:c2-method}
 
-Building upon the multi-task learning formulation established in the previous section, \textsc{Mozila} provides a unified framework for coordinating competing learning objectives while preserving previously acquired knowledge in continual information extraction. As illustrated in Figure~\ref{fig:c2-overview}, the framework integrates three complementary components that address the limitations of conventional memory-based continual learning from different perspectives. Language Model Head Preservation (LMHP, Section~\ref{sec:c2-lmhp}) exploits the linguistic knowledge accessible through the pre-trained language model head to regularise the shared representations. Sharpness-Aware Multi-Objective Optimization (SaMOO, Section~\ref{sec:c2-samoo}) coordinates competing learning objectives while encouraging solutions in flatter regions of the loss landscape to improve robustness to subsequent task updates. To support both components, Synthetic Representations (SR, Section~\ref{sec:c2-sr}) enrich the representations of previously learned classes and alleviate the imbalance between current-task and replay data. Through the interplay of these components, \textsc{Mozila} jointly addresses objective coordination, representation preservation, and data imbalance, thereby promoting a more effective balance between knowledge acquisition and retention throughout continual learning.
+Building upon the multi-task learning formulation established in the previous section, \textsc{Mozila} provides a unified framework for coordinating competing learning objectives while preserving previously acquired knowledge in continual IE. As illustrated in Figure~\ref{fig:c2-overview}, the framework integrates three complementary components that address the limitations of conventional memory-based CL from different perspectives. LMHP (LMHP, Section~\ref{sec:c2-lmhp}) exploits the linguistic knowledge accessible through the pretrained LMH to regularize the shared representations. Sharpness-Aware Multi-Objective Optimization (SaMOO, Section~\ref{sec:c2-samoo}) coordinates competing learning objectives while encouraging solutions in flatter regions of the loss landscape to improve robustness to subsequent task updates. To support both components, Synthetic Representations (SR, Section~\ref{sec:c2-sr}) enrich the representations of previously learned classes and alleviate the imbalance between current-task and replay data. Through the interplay of these components, \textsc{Mozila} jointly addresses objective coordination, representation preservation, and data imbalance, thereby promoting a more effective balance between knowledge acquisition and retention throughout CL.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.95\textwidth]{figures/ch2_overview.pdf}
-  \caption{Overview of \textsc{Mozila}: Language model head preservation, sharpness-aware multi-objective optimization and synthetic representations (source: \pubref{mozila})}\label{fig:c2-overview}
+  \caption{Overview of \textsc{Mozila}: Language model head preservation, sharpness-aware multi-objective optimization and synthetic representations (source: \pubref{mozila}).}\label{fig:c2-overview}
 \end{figure}
 
 \subsection{Language model head preservation}\label{sec:c2-lmhp}
-The conventional adaptation of a pre-trained language model to event detection replaces its original language modelling head with a task-specific classifier. Although this enables the model to acquire knowledge of the event ontology, the linguistic information accessible through the original head is no longer explicitly exploited during training. In continual learning, where the supervision available at each learning step covers only a subset of the event ontology, retaining access to such information provides an additional means of supporting representation learning.
+The conventional adaptation of a pretrained language model to ED replaces its original language modeling head with a task-specific classifier. Although this enables the model to acquire knowledge of the event ontology, the linguistic information accessible through the original head is no longer explicitly exploited during training. In CL, where the supervision available at each learning step covers only a subset of the event ontology, retaining access to such information provides an additional means of supporting representation learning.
 
-The proposed Language Model Head Preservation (LMHP) addresses this issue by retaining the pre-trained LM head alongside the event classifier. Given the boundary representations $\mathbf{u}_s$ and $\mathbf{u}_e$ of an event trigger (Equation~\eqref{eq:c1-ed}), we construct its vocabulary-level distribution by averaging the predictions of the LM head at the two boundaries:
+The proposed LMHP addresses this issue by retaining the pretrained LMH alongside the event classifier. Given the boundary representations $\mathbf{u}_s$ and $\mathbf{u}_e$ of an event trigger (Equation~\eqref{eq:c1-ed}), we construct its vocabulary-level distribution by averaging the predictions of the LMH at the two boundaries:
 \begin{equation}\label{eq:c2-lmh}
     \mathbf{p}^{\mathrm{lm}}=\frac{1}{2}\left[
     \operatorname{softmax}\left(\frac{\mathrm{LMH}(\mathbf{u}_s)}{\tau_{\mathrm{lm}}}\right)
@@ -137,7 +137,7 @@ The proposed Language Model Head Preservation (LMHP) addresses this issue by ret
 \end{equation}
 where $\tau_{\mathrm{lm}}$ controls the smoothness of the resulting distribution. The same trigger is also associated with a classification distribution $\mathbf{p}^{\mathrm{cls}}=p_\theta(\cdot\mid x)$ produced by the event classifier (Equation~\eqref{eq:c1-ed}).
 
-The two distributions characterise the trigger from different perspectives. The vocabulary distribution $\mathbf{p}^{\mathrm{lm}}\in\Delta^{|V|}$ captures contextual linguistic information through the pre-trained LM head, whereas the classification distribution $\mathbf{p}^{\mathrm{cls}}\in\Delta^{|\mathcal{Y}|}$ expresses its membership in the event ontology; here $\Delta^{n}=\{\mathbf{p}\in\mathbb{R}^{n}_{\ge0}:\sum_{i}p_i=1\}$ denotes the probability simplex with $n$ entries. LMHP seeks to establish a correspondence between these two distributions so that the acquisition of task-specific knowledge remains informed by pre-trained linguistic knowledge.
+The two distributions characterize the trigger from different perspectives. The vocabulary distribution $\mathbf{p}^{\mathrm{lm}}\in\Delta^{|V|}$ captures contextual linguistic information through the pretrained LMH, whereas the classification distribution $\mathbf{p}^{\mathrm{cls}}\in\Delta^{|\mathcal{Y}|}$ expresses its membership in the event ontology; here $\Delta^{n}=\{\mathbf{p}\in\mathbb{R}^{n}_{\ge0}:\sum_{i}p_i=1\}$ denotes the probability simplex with $n$ entries. LMHP seeks to establish a correspondence between these two distributions so that the acquisition of task-specific knowledge remains informed by pretrained linguistic knowledge.
 The main difficulty lies in the discrepancy between their supports: vocabulary tokens and event types constitute two distinct semantic spaces. We investigate three alternative mechanisms for establishing this correspondence, ranging from explicit distribution matching to learning statistical and semantic relationships between the two spaces.
 
 \paragraph{Explicit distribution matching via KL divergence.}
@@ -152,13 +152,13 @@ The first approach resolves the discrepancy between the two spaces by introducin
     f_\varphi(\mathbf{p}^{\mathrm{cls}})
     \right).
 \end{equation}
-The projection learns to associate event label probabilities with vocabulary probabilities, while the alignment objective encourages the classifier to retain information expressed by the LM head. This approach provides a computationally inexpensive mechanism for connecting the two distributions.
+The projection learns to associate event label probabilities with vocabulary probabilities, while the alignment objective encourages the classifier to retain information expressed by the LMH. This approach provides a computationally inexpensive mechanism for connecting the two distributions.
 
 \paragraph{Instance-level association via mutual information.}
 
 An alternative to matching probability values directly is to encourage statistical dependence between the two distributions. Specifically, the classification distribution of a trigger should exhibit a stronger association with its own vocabulary distribution than with those of other triggers.
 
-To operationalise this principle, we adopt the InfoNCE lower bound on mutual information \cite{oord2018}. Given a mini-batch of $B$ instances, we treat distributions derived from the same trigger as a positive pair and those derived from different triggers as negative pairs. Their association is measured by a trainable bilinear critic:
+To operationalize this principle, we adopt the InfoNCE lower bound on MI \cite{oord2018}. Given a mini-batch of $B$ instances, we treat distributions derived from the same trigger as a positive pair and those derived from different triggers as negative pairs. Their association is measured by a trainable bilinear critic:
 \begin{equation}
     \psi(\mathbf{a},\mathbf{b})
     =
@@ -181,7 +181,7 @@ Unlike the KL-based approach, this objective does not require an explicit transf
 
 \paragraph{Semantic correspondence via optimal transport.}\phantomsection\label{sec:c2-ot}
 
-The preceding approaches establish correspondence either through a learned projection or through instance-level statistical dependence. Optimal transport (OT) offers a different perspective by explicitly modelling the relationships between individual elements of the two distribution supports.
+The preceding approaches establish correspondence either through a learned projection or through instance-level statistical dependence. Optimal transport (OT) offers a different perspective by explicitly modeling the relationships between individual elements of the two distribution supports.
 In the context of LMHP, OT can be interpreted as transporting probability mass from vocabulary tokens to event labels, where the transportation cost reflects the semantic discrepancy between them. For example, transporting probability mass associated with the token ``acquired'' to the event type \textit{Acquisition} should ideally incur a lower cost than transporting it to an unrelated event type.
 
 Formally, given two distributions $\mathbf{p}\in\Delta^{n}$ and $\mathbf{q}\in\Delta^{n'}$, possibly on different supports, and a cost matrix $\mathbf{M}\in\mathbb{R}_{\ge0}^{n\times n'}$ whose entry $m_{ij}$ is the cost of moving a unit of mass from element $i$ to element $j$, OT seeks the transport plan $\mathbf{P}$ that moves $\mathbf{p}$ onto $\mathbf{q}$ at the lowest total cost. Adding an entropy term to this problem yields the Sinkhorn distance \cite{cuturi2013}:
@@ -195,9 +195,9 @@ Formally, given two distributions $\mathbf{p}\in\Delta^{n}$ and $\mathbf{q}\in\D
 \end{equation}
 where $U(\mathbf{p},\mathbf{q})=\{\mathbf{P}\in\mathbb{R}_{\ge0}^{n\times n'}:\mathbf{P}\mathbf{1}=\mathbf{p},\ \mathbf{P}^{\top}\mathbf{1}=\mathbf{q}\}$ is the set of feasible transport plans, $\langle\cdot,\cdot\rangle$ is the Frobenius inner product, and
 $H(\mathbf{P})=-\sum_{i,j}P_{ij}(\log P_{ij}-1)$.
-Entropy regularisation enables efficient approximation of the transport plan through Sinkhorn iterations.
+Entropy regularization enables efficient approximation of the transport plan through Sinkhorn iterations.
 
-Since the semantic relationships between vocabulary tokens and event labels are not explicitly available, we parameterise the cost matrix using two trainable embedding matrices, $E_V\in\mathbb{R}^{|V|\times D}$ and $E_{\mathcal{Y}}\in\mathbb{R}^{|\mathcal{Y}|\times D}$, where $D$ is the embedding dimension. For a vocabulary token $v$ and an event label $c$, the transportation cost is defined as
+Since the semantic relationships between vocabulary tokens and event labels are not explicitly available, we parameterize the cost matrix using two trainable embedding matrices, $E_V\in\mathbb{R}^{|V|\times D}$ and $E_{\mathcal{Y}}\in\mathbb{R}^{|\mathcal{Y}|\times D}$, where $D$ is the embedding dimension. For a vocabulary token $v$ and an event label $c$, the transportation cost is defined as
 \begin{equation}
     m_{vc}=1-\cos(\mathbf{e}_v,\mathbf{e}'_c),
 \end{equation}
@@ -224,7 +224,7 @@ Computing the transportation objective over the entire vocabulary would introduc
 
 \paragraph{Maintaining semantic correspondence across learning steps.}
 
-The continual expansion of the event ontology introduces an additional challenge for the OT-based alignment. As new event labels are incorporated, updating the label embeddings may alter the semantic correspondence previously established between old labels and vocabulary tokens. To constrain such changes, we regularise the embeddings of previously learned labels towards their values at the preceding learning step:
+The continual expansion of the event ontology introduces an additional challenge for the OT-based alignment. As new event labels are incorporated, updating the label embeddings may alter the semantic correspondence previously established between old labels and vocabulary tokens. To constrain such changes, we regularize the embeddings of previously learned labels towards their values at the preceding learning step:
 \begin{equation}\label{eq:c2-reg}
     \mathcal{L}_{\mathrm{reg}}
     =
@@ -237,21 +237,21 @@ where the comparison is restricted to labels shared between the two consecutive 
 
 Throughout the remainder of this chapter, $\mathcal{L}_{\mathrm{LMH}}$ denotes the selected alignment objective from $\{\mathcal{L}_{\mathrm{KL}},\mathcal{L}_{\mathrm{MI}},\mathcal{L}_{\mathrm{OT}}\}$. Although all three formulations instantiate the same underlying principle, they differ in how the correspondence between linguistic and task-specific information is established. Their relative effectiveness and computational costs are examined experimentally, with the OT-based formulation adopted in the complete \textsc{Mozila} framework.
 
-From the perspective of continual learning, LMHP serves a complementary role to replay and knowledge distillation. While these mechanisms primarily preserve knowledge acquired from previous tasks, LMHP exploits the linguistic information accessible through the original pre-trained LM head. Combining these sources of supervision allows representation learning to benefit from both previously acquired task-specific knowledge and pre-trained linguistic knowledge.
+From the perspective of CL, LMHP serves a complementary role to replay and KD. While these mechanisms primarily preserve knowledge acquired from previous tasks, LMHP exploits the linguistic information accessible through the original pretrained LMH. Combining these sources of supervision allows representation learning to benefit from both previously acquired task-specific knowledge and pretrained linguistic knowledge.
 
 \subsection{Sharpness-aware multi-objective optimization}\label{sec:c2-samoo}
 
-With the introduction of LMHP (Section \ref{sec:c2-lmhp}), the learning process comprises six objectives, indexed by $\mathcal{I}=\{\mathrm{C},\mathrm{KT},\mathrm{R},\mathrm{KD},\mathrm{LMH},\mathrm{reg}\}$. A conventional approach to optimizing these objectives is to construct a scalar loss through a weighted sum:
+With the introduction of LMHP (Section~\ref{sec:c2-lmhp}), the learning process comprises six objectives, indexed by $\mathcal{I}=\{\mathrm{C},\mathrm{KT},\mathrm{R},\mathrm{KD},\mathrm{LMH},\mathrm{reg}\}$. A conventional approach to optimizing these objectives is to construct a scalar loss through a weighted sum:
 \begin{equation}\label{eq:c2-sum}
   \mathcal{L}=\mathcal{L}_{\mathrm{C}}+\mathcal{L}_{\mathrm{KT}}+\mathcal{L}_{\mathrm{R}}+\mathcal{L}_{\mathrm{KD}}+\mathcal{L}_{\mathrm{LMH}}+\lambda_{\mathrm{reg}}\mathcal{L}_{\mathrm{reg}},
 \end{equation}
-where $\lambda_{\mathrm{reg}}$ controls the contribution of class embedding regularization. As discussed in Section~\ref{sec:c2-moo}, gradient-based multi-objective optimization (MOO) provides an alternative to fixed-weight aggregation by explicitly accounting for the interactions among individual learning objectives. However, its application to continual learning introduces additional challenges arising from the sequential nature of the learning process.
+where $\lambda_{\mathrm{reg}}$ controls the contribution of class embedding regularization. As discussed in Section~\ref{sec:c2-moo}, gradient-based MOO provides an alternative to fixed-weight aggregation by explicitly accounting for the interactions among individual learning objectives. However, its application to CL introduces additional challenges arising from the sequential nature of the learning process.
 
 \paragraph{Limitations of conventional multi-objective optimization.}
 
-To investigate whether existing MOO techniques are directly applicable to continual information extraction, we first incorporate five representative gradient aggregation methods into the KT baseline without modifying its learning objectives or replay mechanism. Figure~\ref{fig:c2-naive} summarizes the performance after learning the final task, while detailed results are reported in the upper part of Table~\ref{tab:c2-moo}.
+To investigate whether existing MOO techniques are directly applicable to continual IE, we first incorporate five representative gradient aggregation methods into the KT baseline without modifying its learning objectives or replay mechanism. Figure~\ref{fig:c2-naive} summarizes the performance after learning the final task, while detailed results are reported in the left columns of Table~\ref{tab:c2-moo}.
 
-Contrary to the expected benefits of adaptive gradient aggregation, all five methods yield lower final-task performance than the original KT baseline on both MAVEN and ACE. The degradation ranges from $0.62$ percentage points for FairGrad on ACE to $9.29$ percentage points for PCGrad on MAVEN. Similar limitations have been observed in continual relation extraction \cite{le2024crest}, suggesting that the difficulty extends beyond a particular dataset or extraction task.
+Contrary to the expected benefits of adaptive gradient aggregation, all five methods yield lower final-task performance than the original KT baseline on both MAVEN and ACE. The degradation ranges from $0.62$ percentage points for FairGrad on ACE to $9.29$ percentage points for PCGrad on MAVEN. Similar limitations have been observed in CRE \cite{le2024crest}, suggesting that the difficulty extends beyond a particular dataset or extraction task.
 
 \begin{figure}[!htbp]
   \centering
@@ -260,13 +260,13 @@ Contrary to the expected benefits of adaptive gradient aggregation, all five met
   \label{fig:c2-naive}
 \end{figure}
 
-We identify two characteristics of continual learning that may account for these observations. First, the individual objectives are supported by substantially different amounts of training data. While current-task objectives benefit from newly available training examples, replay-based objectives rely on a limited collection of historical instances. Consequently, the gradients associated with knowledge retention may provide less reliable estimates of the underlying objectives. Gradient aggregation alone does not resolve this discrepancy and may assign substantial influence to poorly estimated gradients.
+We identify two characteristics of CL that may account for these observations. First, the individual objectives are supported by substantially different amounts of training data. While current-task objectives benefit from newly available training examples, replay-based objectives rely on a limited collection of historical instances. Consequently, the gradients associated with knowledge retention may provide less reliable estimates of the underlying objectives. Gradient aggregation alone does not resolve this discrepancy and may assign substantial influence to poorly estimated gradients.
 
-Second, conventional MOO methods primarily seek a compromise among the objectives available at the current learning step. In continual learning, however, such a compromise is only an intermediate solution, as the model will undergo further optimization when subsequent tasks become available. A solution that effectively balances the current objectives may nevertheless be highly sensitive to future parameter updates. Therefore, beyond balancing competing objectives, continual learning requires an optimization criterion that accounts for the robustness of the resulting solution to subsequent changes in model parameters.
+Second, conventional MOO methods primarily seek a compromise among the objectives available at the current learning step. In CL, however, such a compromise is only an intermediate solution, as the model will undergo further optimization when subsequent tasks become available. A solution that effectively balances the current objectives may nevertheless be highly sensitive to future parameter updates. Therefore, beyond balancing competing objectives, CL requires an optimization criterion that accounts for the robustness of the resulting solution to subsequent changes in model parameters.
 
-\paragraph{Loss landscape geometry and sharpness-aware optimization.}\label{sec:c3-sam}
+\paragraph{Loss landscape geometry and sharpness-aware optimization.}\label{sec:c2-sam}
 
-The second limitation motivates the consideration of loss landscape geometry in multi-objective learning. In particular, previous studies have associated flatter regions of the loss landscape with improved knowledge retention in continual learning \cite{mirzadeh2020}.
+The second limitation motivates the consideration of loss landscape geometry in multi-objective learning. In particular, previous studies have associated flatter regions of the loss landscape with improved knowledge retention in CL \cite{mirzadeh2020}.
 
 To illustrate this relationship, consider a loss function $\mathcal{L}_i$ associated with previously acquired knowledge and a stationary point $\theta^{*}$. When subsequent learning displaces the model parameters by $\boldsymbol{\delta}$, a second-order Taylor approximation gives
 \begin{equation}
@@ -281,9 +281,9 @@ To illustrate this relationship, consider a loss function $\mathcal{L}_i$ associ
 \end{equation}
 This expression indicates that the sensitivity of the loss to parameter displacement depends on the local curvature of its landscape. In regions with low curvature, moderate parameter updates are less likely to substantially increase the loss associated with previously learned knowledge.
 
-From a continual learning perspective, flatness therefore provides a complementary criterion to Pareto optimality. While Pareto optimality characterizes the trade-offs among competing objectives, flatness characterizes the local robustness of a solution to parameter perturbations. Incorporating both considerations allows the optimization process to seek solutions that balance the currently available objectives while remaining less sensitive to subsequent parameter updates.
+From a CL perspective, flatness therefore provides a complementary criterion to Pareto optimality. While Pareto optimality characterizes the trade-offs among competing objectives, flatness characterizes the local robustness of a solution to parameter perturbations. Incorporating both considerations allows the optimization process to seek solutions that balance the currently available objectives while remaining less sensitive to subsequent parameter updates.
 
-Sharpness-aware minimization (SAM) \cite{foret2021} operationalizes this principle by replacing empirical loss minimization with a neighborhood-based optimization problem:
+SAM \cite{foret2021} operationalizes this principle by replacing empirical loss minimization with a neighborhood-based optimization problem:
 \begin{equation}\label{eq:c2-sam}
   \min_\theta\ \max_{\|\boldsymbol{\epsilon}\|_2\leq\rho}\ \mathcal{L}(\theta+\boldsymbol{\epsilon}),
 \end{equation}
@@ -304,14 +304,14 @@ The model is subsequently updated using the gradient evaluated at the perturbed 
 \end{equation}
 where $\eta$ denotes the learning rate. This procedure requires two gradient evaluations but avoids explicitly computing the Hessian of the loss function.
 
-The integration of SAM into multi-objective learning has previously been investigated in static multi-task settings \cite{phan2022}, where sharpness-aware gradients are independently computed for individual objectives before aggregation. This provides a foundation for incorporating loss landscape geometry into continual learning. Nevertheless, the sequential nature of continual learning necessitates a reconsideration of which objectives should undergo sharpness-aware optimization.
+The integration of SAM into multi-objective learning has previously been investigated in static multi-task settings \cite{phan2022}, where sharpness-aware gradients are independently computed for individual objectives before aggregation. This provides a foundation for incorporating loss landscape geometry into CL. Nevertheless, the sequential nature of CL necessitates a reconsideration of which objectives should undergo sharpness-aware optimization.
 
 \paragraph{Selective sharpness-aware optimization for sequential learning.}
 
-Unlike conventional multi-task learning, in which all tasks are jointly optimized, continual learning involves objectives that serve different roles at different learning stages. Current-task objectives primarily facilitate adaptation to newly introduced knowledge, whereas replay-based objectives constrain this adaptation to preserve previously acquired knowledge.
+Unlike conventional multi-task learning, in which all tasks are jointly optimized, CL involves objectives that serve different roles at different learning stages. Current-task objectives primarily facilitate adaptation to newly introduced knowledge, whereas replay-based objectives constrain this adaptation to preserve previously acquired knowledge.
 If earlier learning steps have already encouraged solutions in flat regions, repeatedly applying sharpness-aware perturbations to replay-based objectives may provide limited additional benefits. More importantly, the restricted number of historical examples makes the estimation of their worst-case perturbations potentially unreliable. Such perturbations may reflect the characteristics of individual replay samples rather than the underlying distribution of previously learned classes.
 
-Based on these considerations, we introduce Sharpness-Aware Multi-Objective Optimization (SaMOO), which selectively incorporates sharpness-aware gradients into the multi-objective learning process. Specifically, SAM is applied only to objectives computed exclusively from current-task data (Section \ref{sec:c2-objectives}), namely the classification and knowledge transfer losses:
+Based on these considerations, we introduce SaMOO, which selectively incorporates sharpness-aware gradients into the multi-objective learning process. Specifically, SAM is applied only to objectives computed exclusively from current-task data (Section~\ref{sec:c2-objectives}), namely the classification and knowledge transfer losses:
 \begin{equation}
   \mathcal{I}_{\mathrm{cur}}
   =
@@ -328,7 +328,7 @@ For each objective indexed by $i\in\mathcal{I}$, its gradient is computed as
     & i\in\mathcal{I}\setminus\mathcal{I}_{\mathrm{cur}},
   \end{cases}
 \end{equation}
-where the objective-specific perturbation $\boldsymbol{\epsilon}_i^{*}$ is defined as in Equation \ref{eq:c2-sam-eps}
+where the objective-specific perturbation $\boldsymbol{\epsilon}_i^{*}$ is defined as in Equation~\eqref{eq:c2-sam-eps}
 \begin{equation}
   \boldsymbol{\epsilon}_i^{*}
   =
@@ -354,14 +354,14 @@ This formulation separates two complementary aspects of the optimization process
   \label{fig:c2-samloss}
 \end{figure}
 
-The empirical results in Figure~\ref{fig:c2-samloss} support this design choice. Applying SAM uniformly to all learning objectives leads to a slight performance degradation compared with its selective application to current-task objectives. This observation further suggests that the effectiveness of sharpness-aware optimization in continual learning depends not only on the geometry of the loss landscape but also on the characteristics of the data supporting each objective. The relationship between data availability and the reliability of sharpness-aware optimization is investigated further in Chapter~\ref{ch:three}, where the problem becomes particularly pronounced under few-shot supervision.
+The empirical results in Figure~\ref{fig:c2-samloss} support this design choice. Applying SAM uniformly to all learning objectives leads to a slight performance degradation compared with its selective application to current-task objectives. This observation further suggests that the effectiveness of sharpness-aware optimization in CL depends not only on the geometry of the loss landscape but also on the characteristics of the data supporting each objective. The relationship between data availability and the reliability of sharpness-aware optimization is investigated further in Chapter~\ref{ch:three}, where the problem becomes particularly pronounced under few-shot supervision.
 
-While SaMOO addresses the robustness of multi-objective optimization to sequential parameter updates, the imbalance between current-task and replay data remains an important limitation. The following subsection introduces synthetic representation generation as a complementary mechanism for alleviating this imbalance and improving the reliability of replay-based learning.
+While SaMOO addresses the robustness of MOO to sequential parameter updates, the imbalance between current-task and replay data remains an important limitation. The following subsection introduces synthetic representation generation as a complementary mechanism for alleviating this imbalance and improving the reliability of replay-based learning.
 
 \subsection{Synthetic representations}\label{sec:c2-sr}
-The effectiveness of multi-objective optimization in continual learning depends partly on the quality of the training data supporting individual objectives. As the number of previously learned event types increases, the limited capacity of the replay buffer restricts its ability to represent their underlying distributions. To alleviate this imbalance, we propose augmenting the replay data with synthetic instances of previously learned event types.
+The effectiveness of MOO in CL depends partly on the quality of the training data supporting individual objectives. As the number of previously learned event types increases, the limited capacity of the replay buffer restricts its ability to represent their underlying distributions. To alleviate this imbalance, we propose augmenting the replay data with synthetic instances of previously learned event types.
 
-Rather than generating synthetic sentences directly in the discrete input space, we perform generation in the continuous representation space, following the approaches investigated in continual relation extraction \cite{le2024crest} and continual event detection \cite{le2024sharpseq}. Generating textual instances requires maintaining both contextual coherence and the semantic validity of the annotated event triggers. Representation-level generation avoids these difficulties by directly approximating the distribution of contextualized trigger representations $\mathbf{h}_x$ associated with each event type.
+Rather than generating synthetic sentences directly in the discrete input space, we perform generation in the continuous representation space, following the approaches investigated in CRE \cite{le2024crest} and CED \cite{le2024sharpseq}. Generating textual instances requires maintaining both contextual coherence and the semantic validity of the annotated event triggers. Representation-level generation avoids these difficulties by directly approximating the distribution of contextualized trigger representations $\mathbf{h}_x$ associated with each event type.
 Specifically, upon completing the learning of task $t$, we train a class-specific generative model $\mathrm{GM}_c$ for each newly introduced event type $c\in\mathcal{Y}_t$, using the representations of its corresponding training instances. We investigate three generative architectures for modeling these distributions: Gaussian mixture models (GMM) \cite{reynolds2009}, variational autoencoders (VAE) \cite{kingma2013}, and conditional variational autoencoders (cVAE) \cite{sohn2015}. Their relative effectiveness is examined in Section~\ref{sec:c2-sr-analysis}.
 
 During subsequent learning steps, the generative models associated with previously learned event types are used to sample synthetic representations. Let $\tilde{\mathcal{M}}_{<t}$ denote the resulting collection of synthetic representation--label pairs. By combining these representations with those of the original replay instances, we construct an augmented replay memory:
@@ -372,7 +372,7 @@ During subsequent learning steps, the generative models associated with previous
 \end{equation}
 where the original replay instances are represented by their corresponding contextualized vectors when computing the representation-level objectives.
 
-The augmented memory provides additional supervision for preserving previously acquired knowledge through both experience replay and knowledge distillation. Accordingly, the two replay-based objectives are reformulated as
+The augmented memory provides additional supervision for preserving previously acquired knowledge through both experience replay and KD. Accordingly, the two replay-based objectives are reformulated as
 \begin{align}
     \mathcal{L}_{\mathrm{R}}
     &=
@@ -391,14 +391,14 @@ The augmented memory provides additional supervision for preserving previously a
 \end{align}
 where $p_\theta(\cdot\mid\mathbf{h})$ denotes the probability distribution produced by the classifier given a representation $\mathbf{h}$.
 
-Beyond increasing the number of replay instances, synthetic representation generation provides a means of recovering part of the distributional diversity that cannot be adequately captured by a small collection of stored exemplars. This is particularly important for multi-objective optimization, as broader coverage of previously learned classes can improve the reliability of gradient estimates associated with knowledge retention. Moreover, synthetic representations can be generated on demand by retaining the parameters of the generative models, without requiring additional storage of historical sentences.
-The Synthetic Representation (SR) module thus complements SaMOO by improving the data support for replay-based objectives, while SaMOO coordinates their interactions with current-task objectives. Together, these components address both data imbalance and optimization robustness in memory-based continual learning.
+Beyond increasing the number of replay instances, synthetic representation generation provides a means of recovering part of the distributional diversity that cannot be adequately captured by a small collection of stored exemplars. This is particularly important for MOO, as broader coverage of previously learned classes can improve the reliability of gradient estimates associated with knowledge retention. Moreover, synthetic representations can be generated on demand by retaining the parameters of the generative models, without requiring additional storage of historical sentences.
+The SR module thus complements SaMOO by improving the data support for replay-based objectives, while SaMOO coordinates their interactions with current-task objectives. Together, these components address both data imbalance and optimization robustness in memory-based CL.
 
 \subsection{Training procedure}\label{sec:c2-algo}
 Algorithms~\ref{alg:c2-train} and~\ref{alg:c2-samoo} summarize the training procedure of \textsc{Mozila} for each task and its parameter update mechanism, respectively. The framework integrates LMHP, SaMOO, and SR in a modular manner. Disabling these components and replacing adaptive gradient aggregation with uniform summation recovers the KT baseline, enabling controlled ablation studies.
 
 \begin{algorithm}[!htbp]
-\caption{Training procedure of \textsc{Mozila} for task $\mathcal{T}_t$}
+\caption{Training procedure of \textsc{Mozila} for task $\mathcal{T}_t$.}
 \label{alg:c2-train}
 \begin{algorithmic}[1]
 \Require Parameters $\theta_{t-1}$; replay buffer $\mathcal{M}_{<t}$; generators $\{\mathrm{GM}_c\}_{c\in\mathcal{Y}_{<t}}$; training data $\mathcal{D}_t^{\mathrm{train}}$; aggregation rule $\mathcal{A}$; radius $\rho$; learning rate $\eta$; replay budget $m$; synthetic sample size $\tilde{n}$
@@ -423,7 +423,7 @@ Algorithms~\ref{alg:c2-train} and~\ref{alg:c2-samoo} summarize the training proc
 \end{algorithm}
 
 \begin{algorithm}[!htbp]
-\caption{Sharpness-aware multi-objective optimization step}
+\caption{Sharpness-aware multi-objective optimization step.}
 \label{alg:c2-samoo}
 \begin{algorithmic}[1]
 \Require Parameters $\theta$; objectives $\{\mathcal{L}_i\}_{i\in\mathcal{I}}$; current-task objectives $\mathcal{I}_{\mathrm{cur}}=\{\mathrm{C},\mathrm{KT}\}$; aggregation rule $\mathcal{A}$; radius $\rho$; learning rate $\eta$
@@ -450,12 +450,12 @@ The theoretical properties of existing MOO and SAM methods are generally establi
 %% ==========================================================================================
 \section{Experiments}\label{sec:c2-exp}
 
-\subsection{Experimental Setup}\label{sec:c2-settings}
-Following the continual learning setting described in Section~\ref{sec:c1-data}, we partition each of the four event detection datasets into five tasks with disjoint sets of event types, as detailed in Table~\ref{tab:c2-split}. For ACE and MAVEN, we adopt the task partitions established by \citet{yu2021}. To ensure a fair comparison, all methods use the same preprocessed data and follow the oracle-negative evaluation protocol. To account for the influence of task ordering, we conduct experiments using five different task sequences. We report the micro-F1 scores after each learning task, averaged across the five task orders.
+\subsection{Experimental setup}\label{sec:c2-settings}
+Following the CL setting described in Section~\ref{sec:c1-data}, we partition each of the four ED datasets into five tasks with disjoint sets of event types, as detailed in Table~\ref{tab:c2-split}. For ACE and MAVEN, we adopt the task partitions established by \citet{yu2021}. To ensure a fair comparison, all methods use the same preprocessed data and follow the oracle-negative evaluation protocol. To account for the influence of task ordering, we conduct experiments using five different task sequences. We report the micro-F1 scores after each learning task, averaged across the five task orders.
 
 \begin{table}[!htbp]
   \centering
-  \caption{Number of event types (\#T) and mentions (\#M) in each of the five tasks of the continual sequences}\label{tab:c2-split}
+  \caption{Number of event types (\#T) and mentions (\#M) in each of the five tasks of the continual sequences.}\label{tab:c2-split}
   \begin{tabular}{c rr rr rr rr}
     \toprule
     & \multicolumn{2}{c}{MAVEN} & \multicolumn{2}{c}{ACE} & \multicolumn{2}{c}{RAMS} & \multicolumn{2}{c}{GENEVA}\\
@@ -471,19 +471,18 @@ Following the continual learning setting described in Section~\ref{sec:c1-data},
   \end{tabular}
 \end{table}
 
-\paragraph{Baselines.} Three generic continual learners are adapted to ED: iCaRL \cite{rebuffi2017}, EEIL \cite{castro2018} and BIC \cite{wu2019bic}. Five methods were designed for CED: KCN \cite{cao2020}, KT \cite{yu2021}, EMP \cite{liu2022emp}, ESCO \cite{qin2024esco} and SCR \cite{wang2023scr}, that are detailed in Section \ref{sec:c1-review}. Plain fine-tuning and joint training on all tasks (upper bound) delimit the range. On RAMS and GENEVA, whose runs are costly, the five strongest methods on the other corpora are retained.
+\paragraph{Baselines.} Three generic continual learners are adapted to ED: iCaRL \cite{rebuffi2017}, EEIL \cite{castro2018} and BIC \cite{wu2019bic}. Five methods were designed for CED: KCN \cite{cao2020}, KT \cite{yu2021}, EMP \cite{liu2022emp}, ESCO \cite{qin2024esco} and SCR \cite{wang2023scr}, that are detailed in Section~\ref{sec:c1-review}. Plain fine-tuning and joint training on all tasks (upper bound) delimit the range. On RAMS and GENEVA, whose runs are costly, the five strongest methods on the other corpora are retained.
 
-\paragraph{Implementation.} The encoder is BERT-base, trained by AdamW \cite{loshchilov2019} with learning rate $10^{-4}$, weight decay $10^{-2}$ and batch size $128$; training stops after five epochs without improvement on the development set. The memory holds $m=20$ instances per type, chosen by herding \cite{welling2009}. A grid search selects the ratio $r\in\{2,5,10,20\}$ of synthetic to stored vectors, the number of epochs in $\{15,30\}$, the weight $\nu\in\{\tfrac45,\tfrac{10}{11},\tfrac{20}{21},\tfrac{30}{31},\tfrac{40}{41}\}$ and the number $g\in\{2,4,6,8\}$ of mixture components, doubled for types with more than $600$ instances. The code uses PyTorch \cite{paszke2019} and runs on NVIDIA A100 and V100 GPUs. Unless stated otherwise, \textsc{Mozila} uses OT for the alignment, NashMTL for the aggregation and GMM for the generation.
+\paragraph{Implementation.} The encoder is BERT-base, trained by AdamW \cite{loshchilov2019} with learning rate $10^{-4}$, weight decay $10^{-2}$ and batch size $128$; training stops after five epochs without improvement on the development set. The memory holds $m=20$ instances per type, chosen by herding \cite{welling2009}. A grid search selects the number of synthetic representations per type $\tilde{n}\in\{40,100,200,400\}$, the number of epochs in $\{15,30\}$, the weight $\nu\in\{\tfrac45,\tfrac{10}{11},\tfrac{20}{21},\tfrac{30}{31},\tfrac{40}{41}\}$ and the number $g\in\{2,4,6,8\}$ of mixture components, doubled for types with more than $600$ instances. The code uses PyTorch \cite{paszke2019} and runs on NVIDIA A100 and V100 GPUs. Unless stated otherwise, \textsc{Mozila} uses OT for the alignment, NashMTL for the aggregation and GMM for the generation.
 
 \subsection{Comparison with existing methods}\label{sec:c2-main}
 
-In this experiment, we evaluate the effectiveness of \textsc{Mozila} in improving continual event detection performance and mitigating catastrophic forgetting compared with existing methods.
+In this experiment, we evaluate the effectiveness of \textsc{Mozila} in improving CED performance and mitigating catastrophic forgetting compared with existing methods.
 
 \begin{table}[!htbp]
   \centering
-  \caption{F1 score (\%) after each task on MAVEN and ACE. ``w/o X'' removes module X from \textsc{Mozila}. The upper bound trains on all tasks jointly}\label{tab:c2-main}
-  \small
-  \setlength{\tabcolsep}{3.2pt}
+  \caption{F1 score (\%) after each task on MAVEN and ACE. ``w/o X'' removes module X from \textsc{Mozila}. The upper bound trains on all tasks jointly.}\label{tab:c2-main}
+  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{l ccccc ccccc}
     \toprule
     & \multicolumn{5}{c}{MAVEN} & \multicolumn{5}{c}{ACE}\\
@@ -509,13 +508,12 @@ In this experiment, we evaluate the effectiveness of \textsc{Mozila} in improvin
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:c2-main} presents the comparative results on MAVEN and ACE. Although SCR achieves substantially higher performance on the initial task, where no continual learning is involved, its advantage diminishes as new tasks are introduced. From the third task onward, \textsc{Mozila} consistently outperforms all competing methods on both datasets, achieving final F1 scores of $61.49$ on MAVEN and $64.27$ on ACE. These results represent improvements of $5.43$ and $4.45$ percentage points over the strongest baselines, respectively, reducing the performance gaps relative to joint training to only $1.97$ and $3.68$ points.
+Table~\ref{tab:c2-main} presents the comparative results on MAVEN and ACE. Although SCR achieves substantially higher performance on the initial task, where no CL is involved, its advantage diminishes as new tasks are introduced. From the third task onward, \textsc{Mozila} consistently outperforms all competing methods on both datasets, achieving final F1 scores of $61.49$ on MAVEN and $64.27$ on ACE. These results represent improvements of $5.43$ and $4.45$ percentage points over the strongest baselines, respectively, reducing the performance gaps relative to joint training to only $1.97$ and $3.68$ points.
 
 \begin{table}[!htbp]
   \centering
-  \caption{F1 score (\%) after each task on RAMS and GENEVA}\label{tab:c2-main2}
-  \small
-  \setlength{\tabcolsep}{3.2pt}
+  \caption{F1 score (\%) after each task on RAMS and GENEVA.}\label{tab:c2-main2}
+  \setlength{\tabcolsep}{3pt}
   \begin{tabular}{l ccccc ccccc}
     \toprule
     & \multicolumn{5}{c}{RAMS} & \multicolumn{5}{c}{GENEVA}\\
@@ -535,7 +533,7 @@ Table~\ref{tab:c2-main} presents the comparative results on MAVEN and ACE. Altho
   \end{tabular}
 \end{table}
 
-Table~\ref{tab:c2-main2} further demonstrates the effectiveness of \textsc{Mozila} across datasets with different characteristics. On RAMS, event detection remains challenging due to longer input contexts and semantically similar event types. Nevertheless, \textsc{Mozila} achieves the highest final F1 of $42.69$, outperforming ESCO by $1.58$ F1 points. On GENEVA, where the background category is less dominant, the advantage of \textsc{Mozila} is particularly evident in its performance stability. While competing methods exhibit considerable performance degradation as tasks accumulate, \textsc{Mozila} maintains F1 scores between $81.4$ and $83.1$ throughout the learning sequence, achieving a final score of $82.94$. The contribution of SaMOO is particularly pronounced on this dataset, as its removal reduces the final F1 to $78.91$, slightly below ESCO ($79.09$).
+Table~\ref{tab:c2-main2} further demonstrates the effectiveness of \textsc{Mozila} across datasets with different characteristics. On RAMS, ED remains challenging due to longer input contexts and semantically similar event types. Nevertheless, \textsc{Mozila} achieves the highest final F1 of $42.69$, outperforming ESCO by $1.58$ F1 points. On GENEVA, where the background category is less dominant, the advantage of \textsc{Mozila} is particularly evident in its performance stability. While competing methods exhibit considerable performance degradation as tasks accumulate, \textsc{Mozila} maintains F1 scores between $81.4$ and $83.1$ throughout the learning sequence, achieving a final score of $82.94$. The contribution of SaMOO is particularly pronounced on this dataset, as its removal reduces the final F1 to $78.91$, slightly below ESCO ($79.09$).
 
 \paragraph{Significance.} To assess the consistency of the improvements across task orders, we employ the Wilcoxon signed-rank test and Cliff's $\delta$. At the fourth and fifth tasks, nearly all comparisons with KT and ESCO yield $p=0.0625$, the smallest attainable two-sided exact $p$-value with five paired runs, except for ESCO on RAMS at the final task ($p=0.125$). Although statistical significance at the $0.05$ level is not established, the effect sizes range from $0.52$ to $1.00$. On ACE, Cliff's $\delta$ against KT increases from $-0.04$ at the second task to $0.60$ and $0.52$ at the last two tasks, suggesting that the benefits of \textsc{Mozila} become more pronounced as tasks accumulate.
 
@@ -544,7 +542,7 @@ To assess knowledge retention, we track the macro-F1 scores of event types intro
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=\textwidth]{figures/ch2_forgetting.pdf}
-  \caption{Macro-F1 of the event types introduced at each task, followed through the later stages (source: \pubref{mozila})}\label{fig:c2-forget}
+  \caption{Macro-F1 of the event types introduced at each task, followed through the later stages (source: \pubref{mozila}).}\label{fig:c2-forget}
 \end{figure}
 
 \subsection{Analysis of framework components}\label{sec:c2-ablation}
@@ -555,19 +553,19 @@ In this subsection, we investigate the individual and complementary contribution
 We first investigate whether synthetic representations enhance the effectiveness of LMHP. As shown in the left panel of Figure~\ref{fig:c2-comp}, incorporating LMHP with OT into KT improves performance by $0.34$ and $1.65$ percentage points on MAVEN and ACE, respectively. Further incorporating SR yields an additional improvement of approximately three points on both datasets. These results suggest that enriching the representations of previously learned event types provides more comprehensive supervision for LMHP, thereby strengthening its ability to preserve acquired knowledge.
 
 \paragraph{Effectiveness of sharpness-aware multi-objective optimization.}
-The right panel of Figure~\ref{fig:c2-comp} examines the individual contributions of the components within SaMOO. Directly applying NashMTL to KT leads to performance degradation, highlighting the limitations of conventional MOO in continual learning. Incorporating SR alleviates this degradation by reducing the imbalance between current and historical training data. Further introducing SAM substantially improves performance beyond the KT baseline. These results support our motivation in Section~\ref{sec:c2-samoo}: effective multi-objective optimization in continual learning benefits from both more representative historical supervision and optimization toward flatter regions of the loss landscape.
+The right panel of Figure~\ref{fig:c2-comp} examines the individual contributions of the components within SaMOO. Directly applying NashMTL to KT leads to performance degradation, highlighting the limitations of conventional MOO in CL. Incorporating SR alleviates this degradation by reducing the imbalance between current and historical training data. Further introducing SAM substantially improves performance beyond the KT baseline. These results support our motivation in Section~\ref{sec:c2-samoo}: effective MOO in CL benefits from both more representative historical supervision and optimization toward flatter regions of the loss landscape.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.95\textwidth]{figures/ch2_components.pdf}
-  \caption{Final-task F1 when LMHP with OT (left) and aggregation with NashMTL (right) are added to KT, with and without SR and SAM (source: \pubref{mozila})}\label{fig:c2-comp}
+  \caption{Final-task F1 when LMHP with OT (left) and aggregation with NashMTL (right) are added to KT, with and without SR and SAM (source: \pubref{mozila}).}\label{fig:c2-comp}
 \end{figure}
 
-\paragraph{Effect of different MOO methods.} To investigate whether the effectiveness of SaMOO depends on a particular MOO method, we compare five representative approaches before and after their integration into the proposed framework. As shown in Table~\ref{tab:c2-moo}, all five methods benefit from the proposed adaptation, although the magnitude of improvement varies considerably. FairGrad achieves the highest final-task F1 scores of $60.52$ on MAVEN and $63.31$ on ACE, followed closely by NashMTL. ExcessMTL and PCGrad also outperform the KT baseline on both datasets. In contrast, IMTL provides only a marginal improvement of $1.06$ percentage points on MAVEN and remains $2.84$ points below KT on ACE. One possible explanation is that enforcing equal projections across objective gradients may be overly restrictive in continual learning, where knowledge acquisition and retention objectives differ in their roles and available supervision. This observation is consistent with previous findings in continual relation extraction \cite{le2024crest}.
+\paragraph{Effect of different MOO methods.} To investigate whether the effectiveness of SaMOO depends on a particular MOO method, we compare five representative approaches before and after their integration into the proposed framework. As shown in Table~\ref{tab:c2-moo}, all five methods benefit from the proposed adaptation, although the magnitude of improvement varies considerably. FairGrad achieves the highest final-task F1 scores of $60.52$ on MAVEN and $63.31$ on ACE, followed closely by NashMTL. ExcessMTL and PCGrad also outperform the KT baseline on both datasets. In contrast, IMTL provides only a marginal improvement of $1.06$ percentage points on MAVEN and remains $2.84$ points below KT on ACE. One possible explanation is that enforcing equal projections across objective gradients may be overly restrictive in CL, where knowledge acquisition and retention objectives differ in their roles and available supervision. This observation is consistent with previous findings in CRE \cite{le2024crest}.
 
 \begin{table}[!htbp]
   \centering
-  \caption{Final-task F1 (\%) of the MOO methods, applied directly to KT and inside \textsc{Mozila} without LMHP (SaMOO with SR)}\label{tab:c2-moo}
+  \caption{Final-task F1 (\%) of the MOO methods, applied directly to KT and inside \textsc{Mozila} without LMHP (SaMOO with SR).}\label{tab:c2-moo}
   \begin{tabular}{l cc cc}
     \toprule
     & \multicolumn{2}{c}{Applied directly to KT} & \multicolumn{2}{c}{Inside SaMOO}\\
@@ -585,12 +583,12 @@ The right panel of Figure~\ref{fig:c2-comp} examines the individual contribution
   \end{tabular}
 \end{table}
 
-\paragraph{Comparison of alignment mechanisms.} To investigate the effectiveness of different alignment mechanisms for LMHP, we independently incorporate KL divergence, mutual information (MI), and optimal transport (OT) into the framework without LMHP and SaMOO. As shown in Figure~\ref{fig:c2-align}, all three mechanisms improve performance over the baseline, with OT achieving the best results on MAVEN and MI yielding the highest final-task F1 on ACE. Although KL divergence provides smaller improvements, it incurs substantially lower computational overhead. As reported in Table~\ref{tab:c2-time}, KL divergence increases the training time on MAVEN by only $17\%$, whereas OT and MI require approximately $3.3$ and $5.5$ times the baseline training time, respectively. Considering the trade-off between extraction performance and computational efficiency, we adopt OT as the default alignment mechanism, while KL divergence remains a viable alternative under computational resource constraints.
+\paragraph{Comparison of alignment mechanisms.} To investigate the effectiveness of different alignment mechanisms for LMHP, we independently incorporate KL divergence, MI, and OT into the framework without LMHP and SaMOO. As shown in Figure~\ref{fig:c2-align}, all three mechanisms improve performance over the baseline, with OT achieving the best results on MAVEN and MI yielding the highest final-task F1 on ACE. Although KL divergence provides smaller improvements, it incurs substantially lower computational overhead. As reported in Table~\ref{tab:c2-time}, KL divergence increases the training time on MAVEN by only $17\%$, whereas OT and MI require approximately $3.3$ and $5.5$ times the baseline training time, respectively. Considering the trade-off between extraction performance and computational efficiency, we adopt OT as the default alignment mechanism, while KL divergence remains a viable alternative under computational resource constraints.
 
 \begin{figure}[!htbp]
   \centering
   \includegraphics[width=0.85\textwidth]{figures/ch2_alignments.pdf}
-  \caption{F1 after each task for the three alignment losses (source: \pubref{mozila})}\label{fig:c2-align}
+  \caption{F1 after each task for the three alignment losses (source: \pubref{mozila}).}\label{fig:c2-align}
 \end{figure}
 
 % \paragraph{Sensitivity.} When $\tau_{\mathrm{lm}}$ varies between $0.01$ and $5$, the final F1 varies by $0.58$ points on MAVEN and $2.07$ on ACE. When $\lambda_{\mathrm{reg}}$ varies between $0.1$ and $1$, the variation is $0.51$ and $0.93$ points. LMHP thus needs little tuning.
@@ -623,19 +621,19 @@ We further investigate the effectiveness of different generative models and the 
   \caption{Visualization of original and synthetic trigger representations generated by GMM and VAE for two frequent and two rare event types in MAVEN (source: \pubref{mozila}).}\label{fig:c2-tsne}
 \end{figure}
 
-We also examine the sensitivity of SR to the generation ratio $r$ and the number of Gaussian components $g$. As reported in Table~\ref{tab:c2-ratio}, increasing the number of synthetic representations does not necessarily lead to better performance, with the optimal ratios being $r=10$ on MAVEN and $r=20$ on ACE among the evaluated settings. One possible explanation is that excessive synthetic sampling may introduce noise into the optimization process, offsetting the benefits of increased representation diversity. Regarding the number of Gaussian components, the performance variation is relatively small on MAVEN ($0.49$ percentage points) but more pronounced on ACE ($2.06$ percentage points). Nevertheless, no consistent relationship between the number of components and extraction performance is observed. These results suggest that SR is generally robust to the choice of hyperparameters, particularly on MAVEN, although the optimal configuration remains dataset-dependent.
+We also examine the sensitivity of SR to the number of synthetic representations per type $\tilde{n}$ and the number of Gaussian components $g$. As reported in Table~\ref{tab:c2-ratio}, increasing the number of synthetic representations does not necessarily lead to better performance, with the optimal values being $\tilde{n}=200$ on MAVEN and $\tilde{n}=400$ on ACE among the evaluated settings. One possible explanation is that excessive synthetic sampling may introduce noise into the optimization process, offsetting the benefits of increased representation diversity. Regarding the number of Gaussian components, the performance variation is relatively small on MAVEN ($0.49$ percentage points) but more pronounced on ACE ($2.06$ percentage points). Nevertheless, no consistent relationship between the number of components and extraction performance is observed. These results suggest that SR is generally robust to the choice of hyperparameters, particularly on MAVEN, although the optimal configuration remains dataset-dependent.
 
 \begin{table}[!htbp]
   \centering
-  \caption{Sensitivity of SaMOO without LMHP to the generation ratio $r$ and the number of GMM components $g$, measured by final-task F1 (\%).}\label{tab:c2-ratio}
+  \caption{Sensitivity of SaMOO without LMHP to the number of synthetic representations per type $\tilde{n}$ and the number of GMM components $g$, measured by final-task F1 (\%).}\label{tab:c2-ratio}
   \begin{tabular}{l cc c l cc}
     \toprule
-    $r$ & MAVEN & ACE & & $g$ & MAVEN & ACE\\
+    $\tilde{n}$ & MAVEN & ACE & & $g$ & MAVEN & ACE\\
     \cmidrule(lr){1-3}\cmidrule(lr){5-7}
-    20 & 60.02 & \textbf{62.60} & & 2 & 59.78 & 60.54\\
-    10 & \textbf{60.27} & 60.78 & & 4 & \textbf{60.27} & 62.34\\
-    5 & 60.03 & 61.16 & & 6 & 60.20 & 61.54\\
-    2 & 59.38 & 60.11 & & 8 & 60.20 & \textbf{62.60}\\
+    400 & 60.02 & \textbf{62.60} & & 2 & 59.78 & 60.54\\
+    200 & \textbf{60.27} & 60.78 & & 4 & \textbf{60.27} & 62.34\\
+    100 & 60.03 & 61.16 & & 6 & 60.20 & 61.54\\
+    40 & 59.38 & 60.11 & & 8 & 60.20 & \textbf{62.60}\\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -665,8 +663,8 @@ Table~\ref{tab:c2-time} compares the computational costs of individual component
   \centering
   \caption{Representative examples of semantic confusion between event types in continual event detection. Event triggers are highlighted in pink, with their predicted and corresponding gold event types presented for comparison.}
   \label{tab:fail_examples}
-  \begin{adjustbox}{width=\textwidth}
-    \begin{tabular}{cp{9.5cm}p{3.5cm}p{3.5cm}}
+  \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}c>{\raggedright\arraybackslash}p{6.8cm}>{\raggedright\arraybackslash}p{3.45cm}>{\raggedright\arraybackslash}p{3.45cm}@{}}
       \toprule
       \textbf{ID} & \textbf{Sentence} & \textbf{Predicted type} & \textbf{Gold type} \\
       \midrule
@@ -696,7 +694,6 @@ Table~\ref{tab:c2-time} compares the computational costs of individual component
       & transaction.\allowbreak transfermoney.\allowbreak purchase \\
       \bottomrule
     \end{tabular}
-  \end{adjustbox}
 \end{table*}
 
 Despite the substantial improvements achieved by \textsc{Mozila}, several challenges remain in continual event detection. To better understand the limitations of the proposed framework, we examine two prominent categories of errors after the final learning task: background misclassification and semantic confusion between event types.
@@ -710,7 +707,7 @@ Another prominent source of errors arises from the difficulty of distinguishing 
 This challenge is particularly pronounced in continual learning, where semantically related event types may be introduced in different tasks. Limited access to historical examples makes it difficult to jointly learn and preserve the discriminative features necessary to distinguish these types. Similar observations have been reported in continual relation extraction \cite{wang2022adv,zhao2023}, suggesting that semantic confusion represents a broader challenge in continual information extraction.
 
 
-% \paragraph{Does head preservation blur fine distinctions?} Since the head carries general knowledge, the alignment might favour coarse categories. To measure this we define a \emph{semantic error rate} (SER). Let $C_{ij}$ be the number of instances of type $i$ predicted as $j$, let $\mathcal{C}$ contain the types involved in the ten most frequent confusions, and let $\mathcal{S}(i)$ be the types with which $i$ is confused in that list. With $n_i$ the number of instances of type $i$,
+% \paragraph{Does head preservation blur fine distinctions?} Since the head carries general knowledge, the alignment might favor coarse categories. To measure this we define a \emph{semantic error rate} (SER). Let $C_{ij}$ be the number of instances of type $i$ predicted as $j$, let $\mathcal{C}$ contain the types involved in the ten most frequent confusions, and let $\mathcal{S}(i)$ be the types with which $i$ is confused in that list. With $n_i$ the number of instances of type $i$,
 % \begin{equation}\label{eq:c2-ser}
 %   \mathrm{SER}=\frac{\sum_{i\in\mathcal{C}}\sum_{j\in\mathcal{S}(i)}C_{ij}}{\sum_{i\in\mathcal{C}}n_i}.
 % \end{equation}
@@ -726,21 +723,21 @@ This challenge is particularly pronounced in continual learning, where semantica
 \section{Discussion}\label{sec:c2-discussion}
 
 \paragraph{Multi-objective optimization in continual learning.}
-The findings of this chapter highlight a fundamental difference between conventional multi-task learning and continual learning. While the former seeks a compromise among simultaneously observed objectives, the latter requires such a compromise to remain robust to subsequent learning tasks. The performance degradation observed when directly applying existing MOO methods, consistent with previous findings in continual relation extraction \cite{le2024crest}, suggests that effective coordination of competing objectives does not necessarily translate into better knowledge retention. The effectiveness of SaMOO highlights the importance of accounting for both the reliability of gradient estimates and the geometry of the loss landscape. More broadly, these findings suggest that MOO in continual learning should be investigated from a temporal perspective, where an optimization solution is evaluated not only by its ability to accommodate current objectives but also by its robustness to future adaptation.
+The findings of this chapter highlight a fundamental difference between conventional multi-task learning and CL. While the former seeks a compromise among simultaneously observed objectives, the latter requires such a compromise to remain robust to subsequent learning tasks. The performance degradation observed when directly applying existing MOO methods, consistent with previous findings in CRE \cite{le2024crest}, suggests that effective coordination of competing objectives does not necessarily translate into better knowledge retention. The effectiveness of SaMOO highlights the importance of accounting for both the reliability of gradient estimates and the geometry of the loss landscape. More broadly, these findings suggest that MOO in CL should be investigated from a temporal perspective, where an optimization solution is evaluated not only by its ability to accommodate current objectives but also by its robustness to future adaptation.
 
 \paragraph{Beyond the preservation of task-specific predictions.}
-Knowledge preservation in continual learning is commonly formulated as maintaining the predictions of previously learned models. However, predictive distributions capture only one aspect of the knowledge acquired by a model. The effectiveness of LMHP suggests that preserving knowledge beyond task-specific predictions can provide complementary benefits for continual learning. This raises a broader question of what knowledge should be preserved and how it should be represented. Depending on the extraction formulation, such knowledge may encompass general linguistic knowledge, semantic relationships among representations, or structural dependencies among extracted information. This question becomes particularly relevant when moving from classification-based to end-to-end generative extraction, where previously acquired knowledge is expressed not only through label predictions but also through the ability to generate complete and structurally consistent records. Chapter~\ref{ch:four} further investigates this perspective by examining knowledge preservation at both the token level and the level of structural relationships among record fields.
+Knowledge preservation in CL is commonly formulated as maintaining the predictions of previously learned models. However, predictive distributions capture only one aspect of the knowledge acquired by a model. The effectiveness of LMHP suggests that preserving knowledge beyond task-specific predictions can provide complementary benefits for CL. This raises a broader question of what knowledge should be preserved and how it should be represented. Depending on the extraction formulation, such knowledge may encompass general linguistic knowledge, semantic relationships among representations, or structural dependencies among extracted information. This question becomes particularly relevant when moving from classification-based to end-to-end generative extraction, where previously acquired knowledge is expressed not only through label predictions but also through the ability to generate complete and structurally consistent records. Chapter~\ref{ch:four} further investigates this perspective by examining knowledge preservation at both the token level and the level of structural relationships among record fields.
 
 \paragraph{Trade-off between effectiveness and computational efficiency.}
 The improvements achieved by \textsc{Mozila} come at the expense of additional training computations. Nevertheless, its modular design allows different configurations to be adopted according to computational constraints. SaMOO alone provides substantial improvements with less than twice the per-epoch training time of the baseline, while KL divergence offers a computationally efficient alternative to OT for knowledge alignment. Furthermore, the additional computations do not alter the inference architecture. An important direction for future research is therefore to investigate adaptive strategies that selectively activate learning objectives and knowledge preservation mechanisms according to the characteristics of each task, rather than maintaining the same computational complexity throughout the learning process.
 
 \paragraph{Semantic discrimination under limited supervision.}
-Although \textsc{Mozila} substantially alleviates catastrophic forgetting, confusion between semantically similar event types remains an important source of extraction errors. This observation suggests that knowledge retention alone is insufficient to ensure that closely related classes remain distinguishable throughout continual learning. The challenge also arises in relation extraction, where different relations frequently share similar linguistic expressions and entity configurations. Although the formulation of \textsc{Mozila} is applicable to classification-based relation extraction, its complete framework has been empirically evaluated only on event detection.
-These challenges become more pronounced in few-shot continual learning, where limited supervision makes it difficult to construct discriminative class representations, estimate reliable gradients, and model the underlying distribution of each class. Consequently, mechanisms such as synthetic representation generation and sharpness-aware optimization may become less effective when directly applied under severe data scarcity. Addressing this setting requires not only preserving previously acquired knowledge but also extracting more informative discriminative signals from limited observations and adapting optimization strategies to the reliability of available data. These considerations motivate Chapter~\ref{ch:three}, which investigates discriminative representation learning and reliability-aware optimization in few-shot continual relation extraction.
+Although \textsc{Mozila} substantially alleviates catastrophic forgetting, confusion between semantically similar event types remains an important source of extraction errors. This observation suggests that knowledge retention alone is insufficient to ensure that closely related classes remain distinguishable throughout CL. The challenge also arises in RE, where different relations frequently share similar linguistic expressions and entity configurations. Although the formulation of \textsc{Mozila} is applicable to classification-based RE, its complete framework has been empirically evaluated only on ED.
+These challenges become more pronounced in few-shot CL, where limited supervision makes it difficult to construct discriminative class representations, estimate reliable gradients, and model the underlying distribution of each class. Consequently, mechanisms such as synthetic representation generation and sharpness-aware optimization may become less effective when directly applied under severe data scarcity. Addressing this setting requires not only preserving previously acquired knowledge but also extracting more informative discriminative signals from limited observations and adapting optimization strategies to the reliability of available data. These considerations motivate Chapter~\ref{ch:three}, which investigates discriminative representation learning and reliability-aware optimization in FCRE.
 
 %% ==========================================================================================
 \section{Conclusions of the chapter}\label{sec:c2-summary}
 
-This chapter established a multi-task learning perspective on memory-based continual information extraction and investigated the limitations of conventional multi-objective optimization in sequential learning. The findings highlight that effective coordination of competing objectives requires consideration of both the imbalance between current and historical training data and the robustness of optimization solutions to subsequent task updates. To address these challenges, the proposed \textsc{Mozila} framework integrates sharpness-aware multi-objective optimization, synthetic representation generation, and language model head preservation. These complementary mechanisms improve the reliability of gradient estimation, promote optimization toward flatter regions of the loss landscape, and preserve linguistic knowledge beyond task-specific predictions. Extensive experiments demonstrate the effectiveness of \textsc{Mozila} in mitigating catastrophic forgetting, achieving the highest final F1 scores among competing continual learning methods across four event detection benchmarks and approaching joint training performance on MAVEN.
+This chapter established a multi-task learning perspective on memory-based continual IE and investigated the limitations of conventional MOO in sequential learning. The findings highlight that effective coordination of competing objectives requires consideration of both the imbalance between current and historical training data and the robustness of optimization solutions to subsequent task updates. To address these challenges, the proposed \textsc{Mozila} framework integrates sharpness-aware multi-objective optimization, synthetic representation generation, and LMHP. These complementary mechanisms improve the reliability of gradient estimation, promote optimization toward flatter regions of the loss landscape, and preserve linguistic knowledge beyond task-specific predictions. Extensive experiments demonstrate the effectiveness of \textsc{Mozila} in mitigating catastrophic forgetting, achieving the highest final F1 scores among competing CL methods across four ED benchmarks and approaching joint training performance on MAVEN.
 
-Despite these advances, maintaining discriminative representations for semantically similar classes remains a challenge, particularly when the available supervision is limited. Moreover, the effectiveness of representation generation and sharpness-aware optimization may be constrained by the reliability of training data under severe data scarcity. These limitations motivate the investigation of discriminative representation learning and reliability-aware optimization in few-shot continual information extraction, which constitutes the focus of Chapter~\ref{ch:three}.
+Despite these advances, maintaining discriminative representations for semantically similar classes remains a challenge, particularly when the available supervision is limited. Moreover, the effectiveness of representation generation and sharpness-aware optimization may be constrained by the reliability of training data under severe data scarcity. These limitations motivate the investigation of discriminative representation learning and reliability-aware optimization in few-shot continual IE, which constitutes the focus of Chapter~\ref{ch:three}.
